@@ -164,6 +164,11 @@ input:focus, textarea:focus { border-color: #d4af37; }
 .quest-dot { display: inline-block; width: 8px; height: 8px; background: #ff3b3b; border-radius: 50%; margin-right: 4px; box-shadow: 0 0 6px #ff3b3b; }
 .party-chip { display: inline-flex; align-items: center; gap: 6px; background: #232838; border: 1px solid #48526e; padding: 4px 8px; border-radius: 6px; font-size: 11px; margin: 3px 3px 0 0; }
 .ally-box { background: #151822; border: 1px solid #2e3446; border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 11px; }
+<style>
+  .app { display: block !important; min-height: auto !important; height: auto !important; }
+  .app > .screen { display: none !important; }
+  .app > .screen.active { display: block !important; padding: 12px !important; margin: 0 !important; }
+  .app > .screen.active > .card { margin-bottom: 12px !important; margin-top: 0 !important; }
 </style>
 </head>
 <body>
