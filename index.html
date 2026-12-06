@@ -80,7 +80,7 @@ body { background: #0c0d10; color: #e2e4ea; height: 100dvh; overflow: hidden; di
 .top-bar { background: #1a1d26; padding: 10px 14px; border-bottom: 1px solid #2c3140; display: flex; justify-content: space-between; align-items: center; font-size: 12px; flex-shrink: 0; }
 .badge { background: #262b38; padding: 4px 8px; border-radius: 6px; color: #d4af37; font-weight: 600; border: 1px solid #3a4052; }
 .screen { display: none; flex: 1; overflow-y: auto; padding: 14px; padding-bottom: 110px !important; flex-direction: column; gap: 12px; }
-.screen.active { display: flex; }
+.screen.active { display: flex !important; flex-direction: column !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 12px !important; transform: none !important; position: relative !important; left: 0 !important; min-height: 75vh; }
 .card { background: #1c1f29; border: 1px solid #2d3242; border-radius: 10px; padding: 12px; }
 h2 { font-size: 17px; color: #f0c850; margin-bottom: 6px; }
 h3 { font-size: 14px; color: #b8bfd1; margin-bottom: 8px; }
