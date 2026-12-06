@@ -226,7 +226,6 @@ input:focus, textarea:focus { border-color: #d4af37; }
     </div>
     <button class="btn btn-gold" onclick="openMenuSub('screenMenu')">Назад в главное меню</button>
   </div>
-</div>
 <div class="screen" id="screenCreate">
     <div class="card" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -1067,14 +1066,13 @@ openMenuSub('screenExpedition');
   addExpLog('gm', intro); expState.history.push({ role: 'assistant', content: intro });
 saveHero();
 }
-
 function returnToGuildFromExp() {
   if (hero.hp <= 0) {
     hero.hp = 1;
     addChatMsg('npc', 'Гаррет хмуро качает головой: «Еле живым тебя притащили с тракта, парень. Отдышись и залатай раны».');
-expState.active = false;
-}
-localStorage.removeItem('argus_exp_save');  
+  }
+  expState.active = false;
+  localStorage.removeItem('argus_exp_save');
   openMenuSub('guildHub');
   openGuildHub();
 }
@@ -1171,7 +1169,7 @@ function commandAlly(idx, useSkill) {
 }
 function updateExpBars() {
   const b = document.getElementById('expBars');
-  const arm = (hero.equipped.chest ? hero.equipped.chest.absorb : 0) + (hero.equipped.offHand ? hero.equipped.offHand.absorb : 0);
+  const arm = Object.values(hero.equipped || {}).reduce((sum, it) => sum + (it ? (it.absorb || 0) : 0), 0);
   const acTotal = getHeroAc(0).total;
   b.innerHTML = '<span class="exp-pill">HP: <b>' + hero.hp + '/' + hero.maxHp + '</b></span>' +
     '<span class="exp-pill">КД: <b>' + acTotal + '</b> (броня ' + arm + ')</span>' +
@@ -1355,11 +1353,13 @@ const heroLabel = hero.name || 'Герой';
     const finalDmg = roll === 20 ? dmgRoll * 2 : dmgRoll;
     if (txtLow.includes('удар щитом') || txtLow.includes('оглуш') || txtLow.includes('подсеч')) stunned = true;
     if (qId === 'goblin_cave') {
-      if (targetName === 'Гоблин-разведчик' && lairState.alive.scouts > 0 && finalDmg >= 7) killTag = ' [KILL:scouts]';
-      else if (targetName === 'Гоблин-воин' && lairState.alive.warriors > 0 && finalDmg >= 10) killTag = ' [KILL:warriors]';
-      else if (targetName === 'Гоблин-шаман' && lairState.alive.shaman > 0 && finalDmg >= 9) killTag = ' [KILL:shaman]';
+      const hpAdd = lairState.hpBonus || 0;
+      if (targetName === 'Гоблин-разведчик' && lairState.alive.scouts > 0 && finalDmg >= 7 + hpAdd) killTag = ' [KILL:scouts]';
+      else if (targetName === 'Гоблин-воин' && lairState.alive.warriors > 0 && finalDmg >= 10 + hpAdd) killTag = ' [KILL:warriors]';
+      else if (targetName === 'Гоблин-шаман' && lairState.alive.shaman > 0 && finalDmg >= 9 + hpAdd) killTag = ' [KILL:shaman]';
+      else if (targetName === 'Хобгоблин-вожак' && lairState.alive.hobgoblin > 0 && finalDmg >= 14 + hpAdd) killTag = ' [KILL:hobgoblin]';
     }
-    playerRes = ' — ' + (roll === 20 ? 'КРИТИЧЕСКОЕ ПРОБИТИЕ КД!' : 'КД ПРОБИТА!') + ' Урон: ' + finalDmg + ' ед.' + (stunned ? ' Враг оглушён и пропускает удар!' : '') + (killTag ?' Враг повержен!' : '');
+        playerRes = ' — ' + (roll === 20 ? 'КРИТИЧЕСКОЕ ПРОБИТИЕ КД!' : 'КД ПРОБИТА!') + ' Урон: ' + finalDmg + ' ед.' + (stunned ? ' Враг оглушён и пропускает удар!' : '') + (killTag ?' Враг повержен!' : '');
   }
   let alarmMsg = '';
   if (qId === 'goblin_cave') {
