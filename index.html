@@ -6,6 +6,30 @@
 <title>Щит Аргуса — Тёмное фэнтези RPG</title>
 
 <style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+html, body {
+  background: #0c0d10;
+  color: #e2e4ea;
+  min-height: 100%;
+  height: auto;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  min-height: 100vh;
+  height: auto;
+  background: #14161c;
+  border-left: 1px solid #262934;
+  border-right: 1px solid #262934;
+  position: relative;
+  overflow-x: hidden;
+}
 #screenMenu {
   background: radial-gradient(circle at 50% 0%, rgba(212, 168, 67, 0.16), transparent 60%), linear-gradient(180deg, #161822 0%, #0d0e14 100%);
   border: 2px solid #6e5218;
@@ -15,36 +39,19 @@
   text-align: center;
   position: relative;
 }
-.fantasy-crest {
-  font-size: 38px;
-  line-height: 1;
-  margin-bottom: 8px;
-  filter: drop-shadow(0 0 10px rgba(240, 200, 80, 0.45));
-}
+.fantasy-crest { font-size: 38px; line-height: 1; margin-bottom: 8px; filter: drop-shadow(0 0 10px rgba(240, 200, 80, 0.45)); }
 .fantasy-title {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 26px;
   font-weight: bold;
   letter-spacing: 2px;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #fff0b3 0%, #e0b044 55%, #9c6e14 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #f0c850;
+  text-shadow: 0 2px 10px rgba(240, 200, 80, 0.45);
   margin: 0 0 4px 0;
 }
-.fantasy-sub {
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: 12px;
-  color: #a89f8c;
-  letter-spacing: 0.8px;
-  margin-bottom: 16px;
-}
-.fantasy-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #8f6810, #f0c850, #8f6810, transparent);
-  margin: 12px 0 16px 0;
-}
+.fantasy-sub { font-family: Georgia, serif; font-style: italic; font-size: 12px; color: #a89f8c; letter-spacing: 0.8px; margin-bottom: 16px; }
+.fantasy-divider { height: 1px; background: linear-gradient(90deg, transparent, #8f6810, #f0c850, #8f6810, transparent); margin: 12px 0 16px 0; }
 .menu-btn-fantasy {
   width: 100%;
   padding: 13px 14px;
@@ -69,18 +76,41 @@
   border: 1px solid #ffe494;
   box-shadow: 0 4px 16px rgba(212, 168, 67, 0.35), inset 0 1px 0 rgba(255,255,255,0.5);
 }
-.menu-btn-fantasy.danger {
-  color: #ff9c9c;
-  border-color: #5c2323;
-  background: linear-gradient(180deg, #2b181b 0%, #1a0f11 100%);
+.menu-btn-fantasy.danger { color: #ff9c9c; border-color: #5c2323; background: linear-gradient(180deg, #2b181b 0%, #1a0f11 100%); }
+.top-bar {
+  background: #1a1d26;
+  padding: 10px 14px;
+  border-bottom: 1px solid #2c3140;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  flex-shrink: 0;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
-body { background: #0c0d10; color: #e2e4ea; height: 100dvh; overflow: hidden; display: flex; justify-content: center; }
-.app { width: 100%; max-width: 480px; height: 100dvh; background: #14161c; display: flex; flex-direction: column; border-left: 1px solid #262934; border-right: 1px solid #262934; position: relative; }
-.top-bar { background: #1a1d26; padding: 10px 14px; border-bottom: 1px solid #2c3140; display: flex; justify-content: space-between; align-items: center; font-size: 12px; flex-shrink: 0; }
 .badge { background: #262b38; padding: 4px 8px; border-radius: 6px; color: #d4af37; font-weight: 600; border: 1px solid #3a4052; }
-.screen { display: none; flex: 1; overflow-y: auto; padding: 14px; padding-bottom: 110px !important; flex-direction: column; gap: 12px; }
-.screen.active { display: flex !important; flex-direction: column !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 12px !important; transform: none !important; position: relative !important; left: 0 !important; min-height: 75vh; }
+.screen {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  padding-bottom: 110px !important;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.screen.active {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  transform: none !important;
+  position: relative !important;
+  left: 0 !important;
+  min-height: 75vh;
+}
 .card { background: #1c1f29; border: 1px solid #2d3242; border-radius: 10px; padding: 12px; }
 h2 { font-size: 17px; color: #f0c850; margin-bottom: 6px; }
 h3 { font-size: 14px; color: #b8bfd1; margin-bottom: 8px; }
@@ -130,14 +160,6 @@ input:focus, textarea:focus { border-color: #d4af37; }
 .quest-dot { display: inline-block; width: 8px; height: 8px; background: #ff3b3b; border-radius: 50%; margin-right: 4px; box-shadow: 0 0 6px #ff3b3b; }
 .party-chip { display: inline-flex; align-items: center; gap: 6px; background: #232838; border: 1px solid #48526e; padding: 4px 8px; border-radius: 6px; font-size: 11px; margin: 3px 3px 0 0; }
 .ally-box { background: #151822; border: 1px solid #2e3446; border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 11px; }
-.main-menu-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 10px; }
-.menu-title { text-align: center; padding: 18px 10px; background: radial-gradient(circle, #242118 0%, #14161c 100%); border: 1px solid #594618; border-radius: 12px; margin-bottom: 8px; }
-.menu-btn { padding: 14px; font-size: 15px; letter-spacing: 0.5px; }
-html, body { min-height: 100%; height: auto; width: 100%; overflow-x: hidden; overflow-y: auto; }
-.app { display: flex; flex-direction: column; width: 100%; max-width: 600px; margin: 0 auto; min-height: 100vh; height: auto; overflow-x: hidden; }
-.screen { display: none; width: 100%; box-sizing: border-box; }
-.screen.active { display: flex; flex-direction: column; width: 100%; min-height: 75vh; }
-.fantasy-title { background: none !important; -webkit-text-fill-color: #f0c850 !important; color: #f0c850 !important; text-shadow: 0 2px 10px rgba(240, 200, 80, 0.45); }
 </style>
 </head>
 <body>
@@ -158,7 +180,7 @@ html, body { min-height: 100%; height: auto; width: 100%; overflow-x: hidden; ov
     <div class="fantasy-divider"></div>
     <div style="font-size:11px; color:#8a806c; font-style:italic;">«В глубине катакомб выживает лишь тот, кто считает каждый факел и каждый шаг»</div>
   </div>  
-  </div>
+  
   <div class="screen" id="screenVoice">
     <div class="card">
       <h2>Настройка озвучки ИИ</h2>
@@ -1141,8 +1163,9 @@ function commandAlly(idx, useSkill) {
 function updateExpBars() {
   const b = document.getElementById('expBars');
   const arm = (hero.equipped.chest ? hero.equipped.chest.absorb : 0) + (hero.equipped.offHand ? hero.equipped.offHand.absorb : 0);
+  const acTotal = getHeroAc(0).total;
   b.innerHTML = '<span class="exp-pill">HP: <b>' + hero.hp + '/' + hero.maxHp + '</b></span>' +
-    '<span class="exp-pill">Броня: <b>' + arm + '</b></span>' +
+    '<span class="exp-pill">КД: <b>' + acTotal + '</b> (броня ' + arm + ')</span>' +
     '<span class="exp-pill">Свет: <b>' + (expState.light ? 'Горит' : 'Тьма (-3)') + '</b></span>' +
     '<span class="exp-pill">Свиток: <b>' + (expState.scroll ? 'Цел' : 'Уничтожен!') + '</b></span>';
   document.getElementById('topResources').innerText = 'День ' + (hero.day || 1) + ' | HP: ' + hero.hp + '/' + hero.maxHp + ' | ' + hero['gold'] + ' з.';
@@ -1157,6 +1180,7 @@ function addExpLog(cls, text) {
     const heroName = (hero && hero.name) ? hero.name : 'Герой';
     const escHero = heroName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     let html = text
+      .replace(/\[[^\]]+\]/g, '')
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/\s*\|\|\s*/g, '')
       .replace(new RegExp('(^|)(' + escHero + ':)', 'g'), '$1<b style="color:#f0c850;">$2</b>')
@@ -1167,7 +1191,7 @@ function addExpLog(cls, text) {
   }
   log.appendChild(d);
   log.scrollTop = log.scrollHeight;
-} 
+}
 function sendCustomExp() {
   const inp = document.getElementById('expCustomInput');
   const v = inp.value.trim(); if (!v) return;
