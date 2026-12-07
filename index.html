@@ -16,8 +16,8 @@ html, body { background: #0c0d10; color: #e2e4ea; min-height: 100%; width: 100%;
 .menu-btn-fantasy { width: 100%; padding: 13px 14px; margin-bottom: 10px; font-family: Georgia, serif; font-size: 14px; font-weight: bold; letter-spacing: 0.8px; text-transform: uppercase; color: #e8e0cf; background: linear-gradient(180deg, #252938 0%, #171a24 100%); border: 1px solid #594722; border-radius: 8px; cursor: pointer; }
 .menu-btn-fantasy:active { transform: scale(0.98); }
 .menu-btn-fantasy.primary { color: #1a1203; background: linear-gradient(180deg, #f5d376 0%, #c89428 100%); border: 1px solid #ffe494; }
-.top-bar { background: #1a1d26; padding: 10px 14px; border-bottom: 1px solid #2c3140; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
-.badge { background: #262b38; padding: 4px 8px; border-radius: 6px; color: #d4af37; font-weight: 600; border: 1px solid #3a4052; }
+.top-bar { background: #1a1d26; padding: 10px 14px; border-bottom: 1px solid #2c3140; display: flex; justify-content: space-between; align-items: center; font-size: 11px; gap: 6px; }
+.badge { background: #262b38; padding: 4px 8px; border-radius: 6px; color: #d4af37; font-weight: 600; border: 1px solid #3a4052; white-space: nowrap; }
 .screen { display: none; flex: 1; overflow-y: auto; padding: 12px; padding-bottom: 85px; flex-direction: column; gap: 12px; width: 100%; }
 .screen.active { display: flex; }
 .card { background: #1c1f29; border: 1px solid #2d3242; border-radius: 10px; padding: 12px; }
@@ -43,7 +43,7 @@ input:focus, textarea:focus { border-color: #d4af37; }
 .nav-tab { flex: 1; padding: 9px 4px; font-size: 11px; text-align: center; background: #202430; border-radius: 6px; color: #9aa2b8; cursor: pointer; border: 1px solid transparent; }
 .nav-tab.active { background: #2b271c; color: #f0c850; border-color: #8f6810; font-weight: 600; }
 .stat-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #252936; font-size: 13px; }
-.stat-line { font-size: 12px; padding: 4px 8px; border-radius: 6px; margin-bottom: 4px; }
+.stat-line { font-size: 12px; padding: 5px 8px; border-radius: 6px; margin-bottom: 4px; }
 .stat-line.buff { background: rgba(46,138,87,0.18); color: #6ee7a8; border: 1px solid rgba(46,138,87,0.4); }
 .stat-line.debuff { background: rgba(180,50,50,0.18); color: #f28b8b; border: 1px solid rgba(180,50,50,0.4); }
 .doll-wrap { display: grid; grid-template-columns: 1fr 110px 1fr; gap: 6px; align-items: center; }
@@ -54,8 +54,8 @@ input:focus, textarea:focus { border-color: #d4af37; }
 .doll-center { height: 190px; background: #111319; border: 1px solid #2e3446; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .doll-center img { width: 100%; height: 100%; object-fit: cover; }
 .inv-item { display: flex; justify-content: space-between; align-items: center; background: #151822; border: 1px solid #2a3040; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; gap: 8px; }
-.chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: #101217; border: 1px solid #282d3d; border-radius: 8px; min-height: 200px; max-height: 360px; }
-.msg { padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.45; max-width: 92%; white-space: pre-wrap; }
+.chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: #101217; border: 1px solid #282d3d; border-radius: 8px; min-height: 160px; max-height: 280px; }
+.msg { padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.45; max-width: 94%; white-space: pre-wrap; }
 .msg.me { align-self: flex-end; background: #2b354d; color: #fff; }
 .msg.npc, .msg.gm { align-self: flex-start; background: #1e222d; border: 1px solid #32384a; color: #e2e4ea; }
 .msg.sys { align-self: center; background: rgba(212,175,55,0.12); color: #e8c766; font-size: 11px; text-align: center; border: 1px solid rgba(212,175,55,0.3); }
@@ -63,25 +63,31 @@ input:focus, textarea:focus { border-color: #d4af37; }
 .npc-header img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; border: 1px solid #8f6810; }
 .exp-bars { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; }
 .exp-pill { background: #1d212c; border: 1px solid #333a4d; padding: 4px 8px; border-radius: 6px; }
-.map-box { position: relative; background: #12161f; border: 1px solid #3a4256; border-radius: 10px; height: 220px; margin-bottom: 10px; overflow: hidden; background-image: radial-gradient(#242b3d 1px, transparent 1px); background-size: 16px 16px; }
-.map-node { position: absolute; transform: translate(-50%, -50%); background: #1d2230; border: 1px solid #525d7a; border-radius: 8px; padding: 4px 7px; font-size: 10px; color: #e2e4ea; cursor: pointer; text-align: center; white-space: nowrap; }
-.map-node.selected { border-color: #f0c850; background: #2b2618; }
-.quest-dot { display: inline-block; width: 8px; height: 8px; background: #ff3b3b; border-radius: 50%; margin-right: 4px; box-shadow: 0 0 6px #ff3b3b; }
 .party-chip { display: inline-flex; align-items: center; gap: 6px; background: #232838; border: 1px solid #48526e; padding: 4px 8px; border-radius: 6px; font-size: 11px; margin: 3px 3px 0 0; }
-.ally-box { background: #151822; border: 1px solid #2e3446; border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 11px; }
+.world-canvas-wrap { position: relative; border: 2px solid #6e5218; border-radius: 10px; overflow: hidden; background: #0d1017; }
+canvas { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; }
+.hud-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #151822; border: 1px solid #3a4256; border-radius: 10px; padding: 8px; margin-top: 6px; }
+.medallion-row { display: flex; gap: 6px; align-items: center; }
+.medallion { width: 38px; height: 38px; border-radius: 50%; background: #1d2230; border: 2px solid #48526e; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; position: relative; }
+.medallion.active { border-color: #f0c850; box-shadow: 0 0 10px rgba(240,200,80,0.6); }
+.medallion.acted { opacity: 0.45; }
+.ap-dots { display: flex; gap: 3px; }
+.ap-dot { width: 10px; height: 16px; border-radius: 3px; background: #1c2436; border: 1px solid #365a8a; }
+.ap-dot.on { background: #4da6ff; box-shadow: 0 0 6px #4da6ff; }
+.skill-popup { display: none; background: #171b26; border: 1px solid #d4af37; border-radius: 10px; padding: 10px; margin-top: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.85); }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="top-bar">
     <span class="badge" id="topBadge">Щит Аргуса</span>
-    <span id="topResources" style="color:#b8bfd1;">День 1 | HP: 14/14 | 15 з.</span>
+    <span id="topResources" style="color:#b8bfd1;">День 1 (Утро) | HP: 16/16 | 15 з.</span>
   </div>
 
   <div class="screen active" id="screenMenu">
     <div class="fantasy-crest">[ ЩИТ АРГУСА ]</div>
     <h1 class="fantasy-title">Щит Аргуса</h1>
-    <div class="fantasy-sub">Гильдия авантюристов Пограничья</div>
+    <div class="fantasy-sub">Хроники Пограничья • Мир Четырёх Углов</div>
     <div class="fantasy-divider"></div>
     <button class="menu-btn-fantasy primary" id="btnContinueGame" style="display:none;" onclick="continueSavedGame()">Продолжить путь</button>
     <button class="menu-btn-fantasy primary" onclick="openMenuSub('screenCreate')">Начать новую летопись</button>
@@ -89,18 +95,19 @@ input:focus, textarea:focus { border-color: #d4af37; }
     <button class="menu-btn-fantasy" onclick="openMenuSub('screenVoice')">Голос Хрониста (Озвучка)</button>
     <button class="menu-btn-fantasy" onclick="openMenuSub('screenFeedback')">Письмо Мастеру (Отзывы)</button>
     <div class="fantasy-divider"></div>
-    <div style="font-size:11px; color:#8a806c; font-style:italic;">«В глубине катакомб выживает лишь тот, кто считает каждый факел и каждый шаг»</div>
+    <div style="font-size:11px; color:#8a806c; font-style:italic;">«Боги кидают кости, но выживает лишь тот, кто проверяет каждый тёмный угол и считает факелы»</div>
   </div>
+
   <div class="screen" id="screenAiSetup">
     <div class="card">
       <h2>Настройка ИИ-Мастера</h2>
-      <p style="font-size:12px; color:#9aa2b8; margin-bottom:10px;">Выберите нейросеть или играйте в демо-режиме с локальным движком боя.</p>
+      <p style="font-size:12px; color:#9aa2b8; margin-bottom:10px;">Выберите нейросеть для живого описания мира, случайных встреч и создания новых приёмов.</p>
       <label>Режим работы Мастера</label>
       <select id="aiMode" onchange="toggleApiInput()">
-        <option value="proxyapi">ProxyAPI (GPT-4o-mini)</option>
+        <option value="proxyapi">ProxyAPI (GPT-4o-mini / Claude)</option>
         <option value="openrouter">OpenRouter (GPT-4o-mini)</option>
         <option value="deepseek">DeepSeek API (deepseek-chat)</option>
-        <option value="demo" selected>Демо-режим (без API-ключа)</option>
+        <option value="demo" selected>Демо-режим (локальный движок без ключа)</option>
       </select>
       <div id="apiKeyWrap" style="margin-top:8px;">
         <label>API-ключ</label>
@@ -116,7 +123,7 @@ input:focus, textarea:focus { border-color: #d4af37; }
     <div class="card">
       <h2>Настройка озвучки ИИ</h2>
       <label><input type="checkbox" id="voiceEnabled" style="width:auto; margin-right:6px;" onchange="saveVoiceSettings()"> Включить голосовую озвучку ответов ИИ</label>
-      <h3 style="margin-top:12px;">Голос ИИ-Мастера (Рассказчик)</h3>
+      <h3 style="margin-top:12px;">Голос ИИ-Мастера</h3>
       <label>Высота голоса: <span id="gmPitchVal">0.9</span></label>
       <input type="range" id="gmPitch" min="0.5" max="1.5" step="0.1" value="0.9" oninput="saveVoiceSettings()">
       <label style="margin-top:6px;">Скорость речи: <span id="gmRateVal">1.0</span></label>
@@ -133,7 +140,7 @@ input:focus, textarea:focus { border-color: #d4af37; }
   <div class="screen" id="screenFeedback">
     <div class="card">
       <h2>Отзывы и предложения</h2>
-      <p style="font-size:13px; color:#b8bfd1; line-height:1.45; margin-bottom:10px;">Игра в разработке. Нашли ошибку или есть идея? Напишите автору:</p>
+      <p style="font-size:13px; color:#b8bfd1; line-height:1.45; margin-bottom:10px;">Нашли ошибку в бою или идею для нового монстра? Напишите автору:</p>
       <div style="background:#151822; border:1px solid #2e3446; border-radius:8px; padding:10px; margin-bottom:8px;">
         <span style="font-size:11px; color:#9aa2b8;">Электронная почта:</span>
         <b id="contactEmailText" style="color:#f0c850; font-size:13px;"></b>
@@ -146,26 +153,30 @@ input:focus, textarea:focus { border-color: #d4af37; }
     </div>
     <button class="btn btn-gold" onclick="openMenuSub('screenMenu')">Назад в главное меню</button>
   </div>
-
   <div class="screen" id="screenCreate">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="margin:0;">1. Класс героя</h2>
+        <h2 style="margin:0;">1. Раса (Мир Четырёх Углов)</h2>
         <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="openMenuSub('screenMenu')">В меню</button>
       </div>
-      <div class="class-grid" id="classGrid" style="margin-top:8px;"></div>
+      <div class="class-grid" id="raceGrid" style="margin-top:8px;"></div>
+      <div id="racePreview" style="margin-top:8px; padding:8px; background:#13161e; border-radius:6px; font-size:11px; color:#6ee7a8;"></div>
     </div>
     <div class="card">
-      <h2 id="schoolSectionTitle">2. Школа клинка / специализация</h2>
+      <h2>2. Класс и путь</h2>
+      <div class="class-grid" id="classGrid"></div>
+    </div>
+    <div class="card">
+      <h2 id="schoolSectionTitle">3. Школа клинка / специализация</h2>
       <div class="class-grid" id="schoolGrid"></div>
       <div id="schoolPreview" style="margin-top:8px; padding:8px; background:#13161e; border-radius:6px; font-size:11px; color:#b8bfd1;"></div>
     </div>
     <div class="card">
-      <h2>3. Имя и характер</h2>
-      <label>Имя персонажа</label>
+      <h2>4. Имя и предыстория</h2>
+      <label>Имя авантюриста</label>
       <input type="text" id="heroName" value="Роланд">
-      <label style="margin-top:8px;">4. Предыстория</label>
-      <textarea id="heroBackstory" rows="2">Бывший стражник тракта, ищущий честную плату в гильдии «Щит Аргуса».</textarea>
+      <label style="margin-top:8px;">Предыстория (почему пришли в Пограничье)</label>
+      <textarea id="heroBackstory" rows="2">Бывший стражник тракта, получивший фарфоровый жетон в гильдии «Щит Аргуса».</textarea>
     </div>
     <div class="btn-row" style="margin-bottom:24px;">
       <button class="btn" onclick="finishCreation(false)">Сразу в гильдию</button>
@@ -176,33 +187,51 @@ input:focus, textarea:focus { border-color: #d4af37; }
   <div class="screen" id="screenTest">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <h2>Тест личности</h2>
+        <h2>Испытание характера</h2>
         <span class="badge" id="testProgress">1 / 15</span>
       </div>
       <p id="testQuestion" style="font-size:14px; line-height:1.45; margin-bottom:12px;"></p>
       <div id="testAnswers" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </div>
+
   <div class="screen" id="guildHub" style="padding:0;">
     <div class="screen active" id="tabHero">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h2 id="heroHeaderName">Роланд</h2>
-          <span class="badge" id="heroRankBadge">Ранг: Фарфор (Ур. 1)</span>
+          <span class="badge" id="heroRankBadge">Ранг: Фарфор (0/30)</span>
         </div>
         <div id="heroSchoolBadge" style="font-size:12px; color:#f0c850; margin-top:2px;"></div>
         <div id="statsContainer" style="margin-top:6px;"></div>
       </div>
       <div class="card">
-        <h3>Навыки и приёмы школы</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="margin:0;">Навыки и авторские приёмы</h3>
+          <button class="btn btn-gold" style="padding:4px 8px; font-size:11px;" onclick="openSkillCreator()">+ Создать приём</button>
+        </div>
+        <div id="skillCreatorBox" style="display:none; background:#13161e; border:1px solid #8f6810; border-radius:8px; padding:8px; margin-bottom:8px;">
+          <label>Название авторского навыка</label>
+          <input type="text" id="newSkillName" placeholder="Например: Удар рукоятью в висок">
+          <label style="margin-top:6px;">Суть и тактика приёма</label>
+          <input type="text" id="newSkillDesc" placeholder="Оглушает врага в узком коридоре без размаха">
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn btn-gold" onclick="createCustomSkill()">Освоить (10 з. / 1 день)</button>
+            <button class="btn" onclick="document.getElementById('skillCreatorBox').style.display='none'">Отмена</button>
+          </div>
+        </div>
         <div id="heroSkillsBox"></div>
       </div>
       <div class="card">
-        <h3>Состояния, баффы и дебаффы</h3>
+        <h3>Мирные ремёсла (растут от практики)</h3>
+        <div id="craftSkillsBox"></div>
+      </div>
+      <div class="card">
+        <h3>Черты характера и расовые особенности</h3>
         <div id="modifiersSummary"></div>
       </div>
       <div class="card">
-        <h3>Психологический портрет</h3>
+        <h3>Летопись героя</h3>
         <p id="portraitBox" style="font-size:13px; color:#b8bfd1; line-height:1.4;"></p>
       </div>
       <div class="btn-row" style="margin-top:4px;">
@@ -210,7 +239,6 @@ input:focus, textarea:focus { border-color: #d4af37; }
         <button class="btn btn-red" onclick="deleteHero()">Удалить героя</button>
       </div>
     </div>
-
     <div class="screen" id="tabInv">
       <div class="card">
         <h3>Кукла снаряжения (нажмите слот для снятия)</h3>
@@ -233,7 +261,7 @@ input:focus, textarea:focus { border-color: #d4af37; }
         </div>
       </div>
       <div class="card">
-        <h3>Рюкзак и припасы</h3>
+        <h3>Рюкзак, припасы и добытые трофеи</h3>
         <div id="invList"></div>
       </div>
     </div>
@@ -244,24 +272,31 @@ input:focus, textarea:focus { border-color: #d4af37; }
           <img src="images/bartender.png" alt="Бармен Гаррет" onerror="this.style.display='none'">
           <div>
             <b style="color:#f0c850; font-size:14px;">Бармен Гаррет</b>
-            <p style="font-size:11px; color:#9aa2b8;">Трактирщик «Щита Аргуса». Знает все слухи у тракта.</p>
+            <p style="font-size:11px; color:#9aa2b8;">Трактирщик «Щита Аргуса». Отдых у камина лечит раны за 3 з.</p>
           </div>
         </div>
-        <div class="chat-box" id="tavernChat" style="margin-top:8px; max-height:180px;"></div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn btn-green" onclick="restAtTavern()">Переночевать (полное HP + новый день, 3 з.)</button>
+        </div>
+        <div class="chat-box" id="tavernChat" style="margin-top:8px; max-height:160px;"></div>
         <div class="btn-row" style="margin-top:8px;">
           <input type="text" id="tavernInput" placeholder="Спросить Гаррета..." onkeydown="if(event.key==='Enter')sendTavernMsg()">
           <button class="btn btn-gold" style="flex:0 0 70px;" onclick="sendTavernMsg()">Сказать</button>
         </div>
       </div>
       <div class="card">
+        <h3>Кузница и Кожевня (Крафт из трофеев)</h3>
+        <p style="font-size:11px; color:#9aa2b8; margin-bottom:8px;">Переработка шкур, клыков и хитина монстров в снаряжение.</p>
+        <div id="craftRecipesList"></div>
+      </div>
+      <div class="card">
         <h3>Зал Наставников (Обучение = 1 день)</h3>
-        <p style="font-size:11px; color:#9aa2b8; margin-bottom:8px;">Повышение уровня навыка занимает целый день (гонорар + материалы 2 з. + постой 2 з.).</p>
         <div id="trainerList"></div>
       </div>
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <h3 style="margin:0;">Биржа наёмников (<span id="tavernPartyCount">1</span>/4)</h3>
-          <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="refreshMercs()">Обновить список</button>
+          <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="refreshMercs()">Обновить</button>
         </div>
         <div id="mercList"></div>
       </div>
@@ -276,14 +311,20 @@ input:focus, textarea:focus { border-color: #d4af37; }
         <h3>Текущий отряд (<span id="partyCount">1</span>/4)</h3>
         <div id="partyList"></div>
       </div>
-      <div class="card">
-        <h2>Карта Пограничья (Аргус)</h2>
-        <p style="font-size:11px; color:#9aa2b8; margin-bottom:6px;">Нажмите на зону для разведки. <span class="quest-dot"></span> — заказы ранга F.</p>
-        <div class="map-box" id="worldMap"></div>
-        <div id="zoneDetailBox" style="background:#151822; border:1px solid #2e3446; border-radius:8px; padding:8px; font-size:12px;"></div>
+      <div class="card" style="background:linear-gradient(135deg,#232018,#181b24); border-color:#8f6810;">
+        <h2>Ворота Пограничья (Открытый мир)</h2>
+        <p style="font-size:12px; color:#b8bfd1; margin-bottom:8px;">Выйдите из города на большую карту Пограничья. Вы сами прокладываете маршрут по дорогам и лесам, разбиваете привалы и вступаете в бой.</p>
+        <button class="btn btn-gold" style="width:100%;" onclick="enterOpenWorld()">Выйти за ворота города (Открытый мир)</button>
       </div>
       <div class="card">
-        <h3>Доска поручений (Ранг F — Фарфор)</h3>
+        <h3>Регистратура Гильдии — Активный контракт</h3>
+        <div id="activeQuestBox" style="font-size:12px; color:#9aa2b8; margin-bottom:6px;">Нет взятого контракта.</div>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="margin:0;">Доска поручений (Ранг: <span id="boardRankLabel">Фарфор</span>)</h3>
+          <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="generateNewBoardQuest()">Новые заказы (1 день)</button>
+        </div>
         <div id="questsList"></div>
       </div>
     </div>
@@ -292,62 +333,141 @@ input:focus, textarea:focus { border-color: #d4af37; }
       <div class="nav-tab active" onclick="switchTab('tabHero', this)">1. Герой</div>
       <div class="nav-tab" onclick="switchTab('tabInv', this)">2. Рюкзак</div>
       <div class="nav-tab" onclick="switchTab('tabGuild', this)">3. Таверна</div>
-      <div class="nav-tab" onclick="switchTab('tabQuests', this)">4. Заказы</div>
+      <div class="nav-tab" onclick="switchTab('tabQuests', this)">4. Поход</div>
     </div>
   </div>
-  <div class="screen" id="screenExpedition">
+  <!-- ЭКРАН ОТКРЫТОГО МИРА (Глобальная карта map.png) -->
+  <div class="screen" id="screenWorld">
     <div class="card" style="padding:10px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <h2 id="expTitle" style="font-size:15px; margin:0;">Вылазка</h2>
-        <button class="btn btn-red" style="padding:4px 8px; font-size:11px;" onclick="returnToGuildFromExp()">В город</button>
+        <h2 style="font-size:15px; margin:0;" id="worldZoneTitle">Пограничье (У ворот города)</h2>
+        <button class="btn btn-gold" id="btnEnterCity" style="padding:4px 8px; font-size:11px;" onclick="returnToCityFromWorld()">Войти в город</button>
+      </div>
+      <div class="exp-bars" id="worldBars"></div>
+    </div>
+
+    <div class="world-canvas-wrap">
+      <canvas id="worldCanvas" width="560" height="360"></canvas>
+    </div>
+    <div style="font-size:11px; color:#9aa2b8; text-align:center;">Нажмите в любую точку карты, чтобы отряд двинулся туда. Светлый круг — обзор отряда.</div>
+
+    <div class="chat-box" id="worldLog" style="max-height:170px;"></div>
+
+    <div class="card" style="padding:10px;">
+      <div class="btn-row" style="margin-bottom:6px;">
+        <button class="btn btn-gold" id="btnExploreNode" style="padding:6px; font-size:11px; display:none;" onclick="exploreCurrentZone()">Войти в локацию</button>
+        <button class="btn" style="padding:6px; font-size:11px;" onclick="worldFreeAction('Осматриваю местность вокруг, ищу следы и засады')">Осмотр</button>
+        <button class="btn" style="padding:6px; font-size:11px;" onclick="worldFreeAction('Залезаю на высокое дерево / уступ, чтобы разведать карту вокруг')">Разведка сверху</button>
+        <button class="btn btn-green" style="padding:6px; font-size:11px;" onclick="campRest()">Привал (+3 HP, 1 факел)</button>
+      </div>
+      <div class="btn-row">
+        <input type="text" id="worldCustomInput" placeholder="Свободное действие в пути (охота, поиск трав, костёр)..." onkeydown="if(event.key==='Enter')sendWorldCustom()">
+        <button class="btn btn-gold" style="flex:0 0 70px;" onclick="sendWorldCustom()">Ход</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ИЗОМЕТРИЧЕСКОЙ АРЕНЫ БОЯ (2.5D Canvas) -->
+  <div class="screen" id="screenExpedition">
+    <div class="card" style="padding:8px 10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <h2 id="expTitle" style="font-size:14px; margin:0;">Схватка</h2>
+        <button class="btn btn-red" style="padding:4px 8px; font-size:11px;" onclick="retreatFromBattle()">Отступить на карту</button>
       </div>
       <div class="exp-bars" id="expBars"></div>
     </div>
-    <div class="chat-box" id="expLog"></div>
-    <div class="card" style="padding:10px;">
-      <div class="btn-row" style="margin-bottom:6px;">
-        <button class="btn" style="padding:5px 6px; font-size:11px;" onclick="sendExpAction('Осматриваю местность и ищу ловушки')">Осмотр</button>
-        <button class="btn" style="padding:5px 6px; font-size:11px;" onclick="sendExpAction('Атакую ближайшего врага')">Атака</button>
-        <button class="btn" style="padding:5px 6px; font-size:11px;" onclick="toggleTorch()">Факел</button>
-        <button class="btn btn-green" style="padding:5px 6px; font-size:11px;" onclick="lootEnemies()">Обыскать</button>
-        <button class="btn btn-gold" style="padding:5px 6px; font-size:11px;" onclick="openExpBag()">Инвентарь</button>
+
+    <div class="world-canvas-wrap">
+      <canvas id="isoArena" width="560" height="330"></canvas>
+    </div>
+
+    <!-- Тактический HUD и всплывающее меню навыков по клику на бойца -->
+    <div class="hud-bar">
+      <div class="medallion-row" id="partyMedallions"></div>
+      <div style="text-align:center;">
+        <div style="font-size:11px; color:#f0c850; font-weight:bold;" id="activeFighterLabel">Ход: Роланд</div>
+        <div class="ap-dots" id="apDotsBox" style="justify-content:center; margin-top:3px;"></div>
       </div>
-      <div id="expBagModal" style="display:none; background:#151822; border:1px solid #8f6810; border-radius:8px; padding:8px; margin-bottom:8px;">
+      <button class="btn btn-gold" style="padding:6px 10px; font-size:11px;" onclick="endBattleRound()">Конец раунда (Zzz)</button>
+    </div>
+
+    <!-- Контекстное меню навыков выбранного бойца (открывается при клике на фишку или медальон) -->
+    <div class="skill-popup" id="fighterSkillPopup">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <b style="font-size:12px; color:#f0c850;" id="popupFighterTitle">Приёмы бойца</b>
+        <button class="btn" style="padding:2px 8px; font-size:10px;" onclick="document.getElementById('fighterSkillPopup').style.display='none'">Скрыть</button>
+      </div>
+      <div id="popupSkillsList" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+    </div>
+
+    <div class="chat-box" id="expLog" style="max-height:160px;"></div>
+
+    <div class="card" style="padding:8px 10px;">
+      <div class="btn-row" style="margin-bottom:6px;">
+        <button class="btn" style="padding:5px; font-size:11px;" onclick="toggleTorch()">Факел</button>
+        <button class="btn btn-green" style="padding:5px; font-size:11px;" onclick="skinAndLootEnemies()">Разделать / Обыскать</button>
+        <button class="btn btn-gold" style="padding:5px; font-size:11px;" onclick="openExpBag()">Рюкзак</button>
+      </div>
+      <div id="expBagModal" style="display:none; background:#151822; border:1px solid #8f6810; border-radius:8px; padding:8px; margin-bottom:6px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <b style="font-size:12px; color:#f0c850;">Рюкзак в походе</b>
+          <b style="font-size:12px; color:#f0c850;">Припасы в бою</b>
           <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="document.getElementById('expBagModal').style.display='none'">Закрыть</button>
         </div>
         <div id="expBagList"></div>
       </div>
-      <div id="heroExpSkillsRow" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;"></div>
-      <div id="expItemsRow" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;"></div>
-      <div id="expPartyControls"></div>
       <div class="btn-row">
-        <input type="text" id="expCustomInput" placeholder="Своё действие или тактика..." onkeydown="if(event.key==='Enter')sendCustomExp()">
+        <input type="text" id="expCustomInput" placeholder="Нестандартный трюк (напр. опрокинуть жаровню)..." onkeydown="if(event.key==='Enter')sendCustomExp()">
         <button class="btn btn-gold" style="flex:0 0 70px;" onclick="sendCustomExp()">Ход</button>
       </div>
     </div>
   </div>
 </div>
-
 <script>
-window.onerror = function(msg, url, line, col) { alert('Ошибка в строке ' + line + ':' + col + '\n' + msg); };
+window.onerror = function(msg, url, line, col) { console.error('Ошибка:', line, col, msg); };
 const CONTACTS = { email: 'argus.rpg.dev@gmail.com', vk: 'https://vk.com' };
 
+// 10 рангов гильдии из вселенной Goblin Slayer
+const GUILD_RANKS = [
+  { name: 'Фарфор', minRep: 0 },
+  { name: 'Обсидиан', minRep: 30 },
+  { name: 'Сталь', minRep: 75 },
+  { name: 'Сапфир', minRep: 140 },
+  { name: 'Изумруд', minRep: 220 },
+  { name: 'Рубин', minRep: 320 },
+  { name: 'Бронза', minRep: 450 },
+  { name: 'Серебро', minRep: 600 },
+  { name: 'Золото', minRep: 800 },
+  { name: 'Платина', minRep: 1000 }
+];
+
+// 5 играбельных рас Мира Четырёх Углов
+const RACES = [
+  { id: 'Человек', icon: '🧑', desc: '+1 Восприятие, +5 з. Быстрее качает навыки.', hpMod: 0, goldMod: 5, darkVision: false, statsMod: { Восприятие: 1 },
+    trait: { text: 'Адаптивность (Человек): +15% опыта навыков от практики', type: 'buff' } },
+  { id: 'Высший Эльф', icon: '🧝', desc: '+2 Ловкость, +1 Восприятие, -1 Выносл. Видит в сумерках.', hpMod: -2, goldMod: 0, darkVision: true, statsMod: { Ловкость: 2, Восприятие: 1, Выносливость: -1 },
+    trait: { text: 'Острый взор Эльфа: штраф темноты -1 вместо -3, +1 к лукам', type: 'buff' } },
+  { id: 'Дварф', icon: '🧔', desc: '+2 Выносливость, +1 Сила, -1 Ловкость. Ночное зрение.', hpMod: 3, goldMod: 0, darkVision: true, statsMod: { Выносливость: 2, Сила: 1, Ловкость: -1 },
+    trait: { text: 'Подземное чутьё Дварфа: видит в темноте без факела, +2 против ядов', type: 'buff' } },
+  { id: 'Ящеролюд', icon: '🦎', desc: '+2 Сила, +1 Выносливость, -1 Интеллект. Чешуя (+1 КД).', hpMod: 2, goldMod: 0, darkVision: false, acMod: 1, statsMod: { Сила: 2, Выносливость: 1, Интеллект: -1 },
+    trait: { text: 'Чешуя и когти Ящеролюда: +1 к КД, нет штрафа в воде и болотах', type: 'buff' } },
+  { id: 'Рея', icon: '👣', desc: '+2 Ловкость, +1 Восприятие, -1 Сила. Скрытность и уворот.', hpMod: -2, goldMod: 2, darkVision: false, statsMod: { Ловкость: 2, Восприятие: 1, Сила: -1 },
+    trait: { text: 'Ловкость Реи: +2 к скрытности, нет штрафа за низкий потолок пещер', type: 'buff' } }
+];
+
 const CLASSES = [
-  { id: 'Воин', schoolTitle: '2. Школа клинка', desc: 'Тяжёлый боец. Высокое HP и броня.', hp: 16, stats: { Сила: 3, Ловкость: 1, Выносливость: 3, Интеллект: 0, Восприятие: 1 }, items: [
+  { id: 'Воин', icon: '🛡️', schoolTitle: '3. Школа клинка', desc: 'Тяжёлый боец. Высокое HP и броня.', hp: 16, stats: { Сила: 3, Ловкость: 1, Выносливость: 3, Интеллект: 0, Восприятие: 1 }, items: [
     { name: 'Железный меч', slot: 'mainHand', dmg: 3, sharp: 0 }, { name: 'Деревянный щит', slot: 'offHand', absorb: 1 },
     { name: 'Клёпаная кираса', slot: 'chest', absorb: 2 }, { name: 'Бинты (2 шт.)', type: 'bandage', count: 2 }, { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
   ]},
-  { id: 'Следопыт', schoolTitle: '2. Путь охоты', desc: 'Лучник и разведчик. Ловкость и засады.', hp: 13, stats: { Сила: 1, Ловкость: 3, Выносливость: 1, Интеллект: 1, Восприятие: 3 }, items: [
-    { name: 'Охотничий лук', slot: 'mainHand', dmg: 3, sharp: 0 }, { name: 'Кожаный плащ', slot: 'chest', absorb: 1 },
+  { id: 'Следопыт', icon: '🏹', schoolTitle: '3. Путь охоты', desc: 'Лучник и разведчик. Ловкость и засады.', hp: 13, stats: { Сила: 1, Ловкость: 3, Выносливость: 1, Интеллект: 1, Восприятие: 3 }, items: [
+    { name: 'Охотничий лук', slot: 'mainHand', dmg: 3, sharp: 0, range: 4 }, { name: 'Кожаный плащ', slot: 'chest', absorb: 1 },
     { name: 'Охотничий капкан', type: 'trap', count: 1 }, { name: 'Бинты (2 шт.)', type: 'bandage', count: 2 }, { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
   ]},
-  { id: 'Маг', schoolTitle: '2. Школа магии (1-й круг)', desc: 'Стихийные чары. Нет магии лечения на старте!', hp: 11, stats: { Сила: 0, Ловкость: 1, Выносливость: 1, Интеллект: 4, Восприятие: 2 }, items: [
-    { name: 'Посох искр', slot: 'mainHand', dmg: 3, sharp: 0 }, { name: 'Мантия ученика', slot: 'chest', absorb: 1 },
+  { id: 'Маг', icon: '🔮', schoolTitle: '3. Школа магии (1-й круг)', desc: 'Стихийные чары. Нет магии лечения на старте!', hp: 11, stats: { Сила: 0, Ловкость: 1, Выносливость: 1, Интеллект: 4, Восприятие: 2 }, items: [
+    { name: 'Посох искр', slot: 'mainHand', dmg: 3, sharp: 0, range: 3 }, { name: 'Мантия ученика', slot: 'chest', absorb: 1 },
     { name: 'Зелье лечения (+6 HP)', type: 'potion', count: 1 }, { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
   ]},
-  { id: 'Ремесленник', schoolTitle: '2. Ремесленная ветвь', desc: 'Мастер ловушек, заточки и бомб.', hp: 14, stats: { Сила: 2, Ловкость: 2, Выносливость: 2, Интеллект: 2, Восприятие: 1 }, items: [
+  { id: 'Ремесленник', icon: '⚒️', schoolTitle: '3. Ремесленная ветвь', desc: 'Мастер ловушек, свежевания и бомб.', hp: 14, stats: { Сила: 2, Ловкость: 2, Выносливость: 2, Интеллект: 2, Восприятие: 1 }, items: [
     { name: 'Тяжёлый молот', slot: 'mainHand', dmg: 3, sharp: 0 }, { name: 'Фартук кузнеца', slot: 'chest', absorb: 2 },
     { name: 'Дымовая шашка', type: 'smoke', count: 1 }, { name: 'Бинты (2 шт.)', type: 'bandage', count: 2 }, { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
   ]}
@@ -355,100 +475,127 @@ const CLASSES = [
 const SCHOOLS = {
   'Воин': [
     { id: 'Железная Стена', desc: 'Щит, строй и защита отряда.', skills: [
-      { name: 'Удар щитом', cd: 2, desc: 'Оглушает врага и срывает его замах/стойку' },
-      { name: 'Глухая стена', cd: 3, desc: 'Закрывает отряд щитом, режет урон на 1 ход' },
-      { name: 'Провокация', cd: 2, desc: 'Вынуждает ближайших врагов бить по Воину' }
+      { name: 'Удар щитом', cd: 2, range: 1, dmg: 3, desc: 'Оглушает врага на 1 ход' },
+      { name: 'Глухая стена', cd: 3, range: 0, dmg: 0, desc: '+3 КД отряду на 1 раунд' },
+      { name: 'Провокация', cd: 2, range: 2, dmg: 0, desc: 'Вынуждает врагов бить по Воину' }
     ]},
     { id: 'Алый Вихрь', desc: 'Тяжёлый клинок и пробитие брони.', skills: [
-      { name: 'Сокрушающий удар', cd: 2, desc: 'Игнорирует броню (кольчуги и щиты)' },
-      { name: 'Круговой выпад', cd: 3, desc: 'Задевает 2 врагов (в узкой пещере — пробивной укол)' },
-      { name: 'Кровавый натиск', cd: 2, desc: 'Мощный удар с бонусом урона, но снижает защиту' }
+      { name: 'Сокрушающий удар', cd: 2, range: 1, dmg: 6, desc: 'Пробивает тяжёлую броню (-2 КД цели)' },
+      { name: 'Круговой выпад', cd: 3, range: 1, dmg: 4, desc: 'Задевает врагов вокруг (в пещере — укол)' },
+      { name: 'Кровавый натиск', cd: 2, range: 1, dmg: 7, desc: 'Мощный удар с риском для своей защиты' }
     ]},
     { id: 'Теневой Выпад', desc: 'Дуэлянт, парирование и уколы в сочленения.', skills: [
-      { name: 'Укол в сочленение', cd: 2, desc: 'Точный удар в обход брони, вызывает кровотечение' },
-      { name: 'Рипост', cd: 2, desc: 'Парирует первую ближнюю атаку и бьёт в ответ' },
-      { name: 'Подсечка', cd: 2, desc: 'Сбивает врага с ног или выбивает факел/оружие' }
+      { name: 'Укол в сочленение', cd: 2, range: 1, dmg: 5, desc: 'Точный удар в обход брони' },
+      { name: 'Рипост', cd: 2, range: 1, dmg: 4, desc: 'Контратака в ближнем бою' },
+      { name: 'Подсечка', cd: 2, range: 1, dmg: 3, desc: 'Сбивает врага с ног' }
     ]},
     { id: 'Волчья Схватка', desc: 'Тактик-командир и добивание раненых.', skills: [
-      { name: 'Командный рывок', cd: 3, desc: 'Даёт союзнику внеочередную атаку или выход из окружения' },
-      { name: 'Добивающий удар', cd: 2, desc: 'Повышенный урон по оглушённым и раненым целям' },
-      { name: 'Боевой клич', cd: 3, desc: 'Снимает страх с отряда и пугает мелких тварей' }
+      { name: 'Командный рывок', cd: 3, range: 2, dmg: 0, desc: 'Даёт союзнику +1 ОД' },
+      { name: 'Добивающий удар', cd: 2, range: 1, dmg: 6, desc: 'Усиленный урон по раненым врагам' },
+      { name: 'Боевой клич', cd: 3, range: 3, dmg: 0, desc: 'Снимает страх и пугает мелких тварей' }
     ]}
   ],
   'Следопыт': [
     { id: 'Меткий Стрелок', desc: 'Дальний бой и контроль дистанции.', skills: [
-      { name: 'Калечащий выстрел', cd: 2, desc: 'Стрела в ногу: замедляет врага и снижает его точность' },
-      { name: 'Выстрел в уязвимость', cd: 3, desc: 'Прицельный выстрел в щель брони (высокий крит)' },
-      { name: 'Двойной залп', cd: 3, desc: 'Выпускает две стрелы подряд по врагам' }
+      { name: 'Калечащий выстрел', cd: 2, range: 4, dmg: 4, desc: 'Стрела в ногу: замедляет врага' },
+      { name: 'Выстрел в уязвимость', cd: 3, range: 4, dmg: 7, desc: 'Прицельный выстрел в щель брони' },
+      { name: 'Двойной залп', cd: 3, range: 4, dmg: 5, desc: 'Две стрелы подряд' }
     ]},
     { id: 'Ловчий', desc: 'Капканы, сети и дымовые завесы.', skills: [
-      { name: 'Установка капкана', cd: 2, desc: 'Ставит скрытый капкан под ноги наступающему врагу' },
-      { name: 'Дымовая завеса', cd: 3, desc: 'Скрывает отряд от вражеских лучников на 1 ход' },
-      { name: 'Подсекающая сеть', cd: 3, desc: 'Опутывает опасного врага, мешая колдовать и бить' }
+      { name: 'Установка капкана', cd: 2, range: 1, dmg: 4, desc: 'Ставит капкан под ноги врагу' },
+      { name: 'Дымовая завеса', cd: 3, range: 2, dmg: 0, desc: 'Скрывает отряд от вражеских стрелков' },
+      { name: 'Подсекающая сеть', cd: 3, range: 3, dmg: 2, desc: 'Опутывает врага на 1 раунд' }
     ]},
-    { id: 'Лесной Призрак', desc: 'Скрытность, парные клинки и бой в темноте.', skills: [
-      { name: 'Удар из тени', cd: 2, desc: 'Мощный удар в спину из тени (без штрафа в темноте)' },
-      { name: 'Ослепляющий бросок', cd: 2, desc: 'Песок/зола в глаза: срывает замах врага' },
-      { name: 'Уход в тень', cd: 3, desc: 'Разрывает ближний бой и скрывает Следопыта' }
+    { id: 'Лесной Призрак', desc: 'Скрытность и бой в темноте.', skills: [
+      { name: 'Удар из тени', cd: 2, range: 1, dmg: 6, desc: 'Удар из тени без штрафа темноты' },
+      { name: 'Ослепляющий бросок', cd: 2, range: 2, dmg: 2, desc: 'Зола в глаза: срывает замах врага' },
+      { name: 'Уход в тень', cd: 3, range: 0, dmg: 0, desc: 'Скрывает Следопыта от врагов' }
     ]},
     { id: 'Зверобой', desc: 'Яды, травы и знание повадок монстров.', skills: [
-      { name: 'Отравленное лезвие', cd: 2, desc: 'Накладывает яд, наносящий урон каждый ход' },
-      { name: 'Знание повадок', cd: 3, desc: 'Даёт всему отряду +1 к точности и защите против тварей' },
-      { name: 'Полевой отвар', cd: 3, desc: 'Снимает яд/удушье и восстанавливает союзнику +3 HP' }
+      { name: 'Отравленное лезвие', cd: 2, range: 1, dmg: 5, desc: 'Отравляет цель на 2 раунда' },
+      { name: 'Знание повадок', cd: 3, range: 0, dmg: 0, desc: '+1 к точности отряда против тварей' },
+      { name: 'Полевой отвар', cd: 3, range: 1, dmg: 0, heal: 3, desc: 'Лечит союзнику +3 HP и снимает яд' }
     ]}
   ],
   'Маг': [
-    { id: 'Огонь', desc: '1-й круг: пламя, свет и ослепляющие вспышки.', skills: [
-      { name: 'Огненная стрела', cd: 2, desc: 'Точный огненный выстрел, поджигает грязь/масло и укрытия' },
-      { name: 'Свет', cd: 3, desc: 'Парящий огонёк (не гаснет от ветра, воды и перца гоблинов)' },
-      { name: 'Вспышка', cd: 2, desc: 'Ослепляющий блик: срывает вражеский замах или заклинание' }
+    { id: 'Огонь', desc: '1-й круг: пламя, свет и вспышки.', skills: [
+      { name: 'Огненная стрела', cd: 2, range: 4, dmg: 5, desc: 'Поджигает врага и троллей' },
+      { name: 'Свет', cd: 3, range: 0, dmg: 0, desc: 'Парящий огонёк (не гаснет от ветра)' },
+      { name: 'Вспышка', cd: 2, range: 3, dmg: 2, desc: 'Ослепляет врагов вблизи' }
     ]},
-    { id: 'Вода и Лёд', desc: '1-й круг: ливни, обледенение и ледяные доспехи.', skills: [
-      { name: 'Дождь', cd: 3, desc: 'Тушит огонь, смывает перец/мрак и делает врагов мокрыми' },
-      { name: 'Ледяной луч', cd: 2, desc: 'Замедляет врага, а мокрого заковывает в лёд на 1 ход' },
-      { name: 'Доспех льда', cd: 3, desc: 'Ледяная корка на союзника: поглощает урон и морозит вблизи' }
+    { id: 'Вода и Лёд', desc: '1-й круг: ливни и обледенение.', skills: [
+      { name: 'Дождь', cd: 3, range: 4, dmg: 1, desc: 'Тушит огонь, делает врагов мокрыми' },
+      { name: 'Ледяной луч', cd: 2, range: 3, dmg: 4, desc: 'Замедляет или морозит мокрую цель' },
+      { name: 'Доспех льда', cd: 3, range: 1, dmg: 0, desc: '+2 КД союзнику на 2 раунда' }
     ]},
-    { id: 'Земля', desc: '1-й круг: трясина, камни и волшебные ягоды.', skills: [
-      { name: 'Грязь', cd: 2, desc: 'Вязкая трясина под ногами врагов: снижает скорость и уклонение' },
-      { name: 'Каменный снаряд', cd: 2, desc: 'Тяжёлый осколок камня: пробивает щиты и сбивает стойку' },
-      { name: 'Волшебные ягоды', cd: 3, desc: 'Горсть лесных ягод: снимает усталость и лечит +2 HP в бою' }
+    { id: 'Земля', desc: '1-й круг: трясина, камни и ягоды.', skills: [
+      { name: 'Грязь', cd: 2, range: 3, dmg: 1, desc: 'Трясина: снижает скорость и уворот' },
+      { name: 'Каменный снаряд', cd: 2, range: 3, dmg: 5, desc: 'Пробивает щиты и сбивает стойку' },
+      { name: 'Волшебные ягоды', cd: 3, range: 0, dmg: 0, heal: 3, desc: 'Восстанавливает +3 HP в бою' }
     ]},
-    { id: 'Воздух', desc: '1-й круг: порывы ветра, левитация и толчки.', skills: [
-      { name: 'Поток ветра', cd: 2, desc: 'Сдувает дым, удушливый мрак, перец и сбивает вражеские стрелы' },
-      { name: 'Парение / Левитация', cd: 3, desc: 'Поднимает над землёй: обход капканов, грязи и подъём на уступ' },
-      { name: 'Толчок', cd: 2, desc: 'Удар сжатым воздухом: отбрасывает врага, сбивая «Толпу»' }
+    { id: 'Воздух', desc: '1-й круг: ветер, левитация и толчки.', skills: [
+      { name: 'Поток ветра', cd: 2, range: 3, dmg: 2, desc: 'Сдувает дым, газы и стрелы' },
+      { name: 'Парение', cd: 3, range: 0, dmg: 0, desc: 'Позволяет игнорировать грязь и ловушки' },
+      { name: 'Толчок', cd: 2, range: 2, dmg: 3, desc: 'Отбрасывает врага на 2 клетки' }
     ]}
   ],
   'Ремесленник': [
-    { id: 'Оружейник и Бронник', desc: 'Правка стали и укрепление щитов в бою.', skills: [
-      { name: 'Экспресс-заточка', cd: 3, desc: 'Правит клинок союзника (+1 урон до конца вылазки)' },
-      { name: 'Укрепление щита', cd: 3, desc: 'Ставит накладку на броню/щит союзника (+2 поглощения на бой)' },
-      { name: 'Удар в заклёпки', cd: 2, desc: 'Прицельный удар молотом: ломает щит и снижает броню врага' }
+    { id: 'Оружейник и Бронник', desc: 'Правка стали и укрепление щитов.', skills: [
+      { name: 'Экспресс-заточка', cd: 3, range: 1, dmg: 0, desc: '+1 урон оружию союзника' },
+      { name: 'Укрепление щита', cd: 3, range: 1, dmg: 0, desc: '+2 КД союзнику на бой' },
+      { name: 'Удар в заклёпки', cd: 2, range: 1, dmg: 4, desc: 'Ломает щит и снижает броню врага' }
     ]},
     { id: 'Алхимик', desc: 'Кислота, дымовые склянки и эликсиры.', skills: [
-      { name: 'Кислотная склянка', cd: 3, desc: 'Разъедает броню врага и наносит урон по области' },
-      { name: 'Дымовая бомба', cd: 3, desc: 'Мгновенная завеса, скрывающая отряд от стрелков' },
-      { name: 'Бодрящий эликсир', cd: 3, desc: 'Снимает оглушение/удушье и даёт союзнику +3 HP' }
+      { name: 'Кислотная склянка', cd: 3, range: 3, dmg: 5, desc: 'Разъедает броню и жжёт троллей' },
+      { name: 'Дымовая бомба', cd: 3, range: 2, dmg: 0, desc: 'Дымовая завеса для отряда' },
+      { name: 'Бодрящий эликсир', cd: 3, range: 1, dmg: 0, heal: 4, desc: 'Снимает оглушение и лечит +4 HP' }
     ]},
-    { id: 'Механик', desc: 'Боевые капканы, растяжки и сапёрное дело.', skills: [
-      { name: 'Боевой капкан', cd: 2, desc: 'Ставит капкан прямо на пути наступающего врага' },
-      { name: 'Сигнальная растяжка', cd: 3, desc: 'Защищает тыл отряда от засады в спину' },
-      { name: 'Разрядка ловушек', cd: 2, desc: 'Обезвреживает вражеские капканы и обрушивает завалы на врагов' }
+    { id: 'Механик', desc: 'Боевые капканы и растяжки.', skills: [
+      { name: 'Боевой капкан', cd: 2, range: 1, dmg: 4, desc: 'Ставит капкан на пути врага' },
+      { name: 'Сигнальная растяжка', cd: 3, range: 0, dmg: 0, desc: 'Защищает тыл от засады' },
+      { name: 'Разрядка ловушек', cd: 2, range: 2, dmg: 4, desc: 'Обрушивает камни или ловушки на врага' }
     ]},
-    { id: 'Подрывник', desc: 'Горючее масло, петарды и направленные заряды.', skills: [
-      { name: 'Масляная бутыль', cd: 2, desc: 'Разливает масло (от искры или огня вспыхивает стена пламени!)' },
-      { name: 'Шумовая петарда', cd: 3, desc: 'Оглушает мелких тварей (гоблинов, волков, крыс) и сбивает строй' },
-      { name: 'Направленный заряд', cd: 3, desc: 'Пробивает запертые двери, баррикады и щитовые стены' }
+    { id: 'Подрывник', desc: 'Горючее масло и направленные заряды.', skills: [
+      { name: 'Масляная бутыль', cd: 2, range: 3, dmg: 3, desc: 'Разливает масло (вспыхивает от огня)' },
+      { name: 'Шумовая петарда', cd: 3, range: 3, dmg: 2, desc: 'Оглушает гоблинов, волков и крыс' },
+      { name: 'Направленный заряд', cd: 3, range: 2, dmg: 6, desc: 'Пробивает щиты и укрытия' }
     ]}
   ]
 };
 
+// Расширенный бестиарий из вселенной Goblin Slayer (с экологией биомов и трофеями для свежевания)
+const MONSTERS_DB = [
+  { id: 'goblin_scout', name: 'Гоблин-разведчик', icon: '🗡️', rank: 0, hp: 7, ac: 13, dmg: 3, range: 1, biomes: ['cave', 'forest', 'ruins'], loot: { name: 'Гоблинский ушной трофей', cost: 2, type: 'material' } },
+  { id: 'goblin_archer', name: 'Гоблин-лучник', icon: '🏹', rank: 0, hp: 6, ac: 12, dmg: 3, range: 4, biomes: ['cave', 'forest', 'ruins'], loot: { name: 'Отравленные наконечники', cost: 3, type: 'material' } },
+  { id: 'giant_rat', name: 'Гигантская крыса', icon: '🐀', rank: 0, hp: 6, ac: 11, dmg: 2, range: 1, biomes: ['cave', 'flooded', 'ruins'], loot: { name: 'Крысиный хвост', cost: 1, type: 'material' } },
+  { id: 'dire_wolf', name: 'Лютый волк', icon: '🐺', rank: 0, hp: 9, ac: 13, dmg: 4, range: 1, biomes: ['forest', 'road'], loot: { name: 'Шкура лютоволка', cost: 5, type: 'material' } },
+  { id: 'skeleton', name: 'Скелет-страж', icon: '💀', rank: 0, hp: 9, ac: 14, dmg: 4, range: 1, biomes: ['ruins', 'flooded'], loot: { name: 'Древний костяной амулет', cost: 4, type: 'material' } },
+  { id: 'wolf_rider', name: 'Гоблин на волке', icon: '🐺', rank: 1, hp: 13, ac: 14, dmg: 5, range: 1, biomes: ['forest', 'road'], loot: { name: 'Волчья шкура и седло', cost: 7, type: 'material' } },
+  { id: 'hobgoblin', name: 'Хобгоблин', icon: '🪓', rank: 1, hp: 14, ac: 15, dmg: 5, range: 1, biomes: ['cave', 'ruins'], loot: { name: 'Клык хобгоблина', cost: 6, type: 'material' } },
+  { id: 'goblin_shaman', name: 'Гоблин-шаман', icon: '🔮', rank: 1, hp: 10, ac: 13, dmg: 5, range: 3, biomes: ['cave', 'ruins'], loot: { name: 'Посох-тотем гоблинов', cost: 8, type: 'material' } },
+  { id: 'ghoul', name: 'Гниющий упырь', icon: '🧟', rank: 1, hp: 12, ac: 13, dmg: 4, range: 1, biomes: ['ruins', 'flooded', 'swamp'], loot: { name: 'Коготь упыря', cost: 5, type: 'material' } },
+  { id: 'slime', name: 'Кислотный слизень', icon: '🟢', rank: 1, hp: 14, ac: 10, dmg: 4, range: 1, trait: 'corrode', biomes: ['cave', 'flooded'], loot: { name: 'Желе слизня', cost: 7, type: 'material' } },
+  { id: 'alligator', name: 'Болотный аллигатор', icon: '🐊', rank: 2, hp: 18, ac: 15, dmg: 6, range: 1, biomes: ['swamp', 'flooded'], loot: { name: 'Толстая шкура аллигатора', cost: 12, type: 'material' } },
+  { id: 'rock_eater', name: 'Камнеед', icon: '🪱', rank: 2, hp: 20, ac: 16, dmg: 6, range: 1, biomes: ['mountain', 'cave'], loot: { name: 'Пластина хитина камнееда', cost: 14, type: 'material' } },
+  { id: 'troll', name: 'Пещерный тролль', icon: '👹', rank: 2, hp: 24, ac: 14, dmg: 7, range: 1, trait: 'regen', biomes: ['mountain', 'cave', 'swamp'], loot: { name: 'Кровь и шкура тролля', cost: 16, type: 'material' } },
+  { id: 'ogre', name: 'Огр-маг', icon: '👿', rank: 3, hp: 30, ac: 16, dmg: 8, range: 3, biomes: ['mountain', 'forest'], loot: { name: 'Рог огра', cost: 22, type: 'material' } },
+  { id: 'beholder', name: 'Гигантский глаз', icon: '👁️', rank: 3, hp: 26, ac: 15, dmg: 8, range: 4, biomes: ['ruins', 'cave'], loot: { name: 'Око созерцателя', cost: 25, type: 'material' } }
+];
+
+// Рецепты крафта в кузнице и кожевне из добытых материалов
+const CRAFT_RECIPES = [
+  { id: 'wolf_cloak', name: 'Плащ из шкуры лютоволка (+2 броня)', needMat: 'Шкура лютоволка', needCount: 2, goldCost: 4, result: { name: 'Плащ лютоволка (+2 броня)', slot: 'chest', absorb: 2 } },
+  { id: 'fang_blade', name: 'Укрепление оружия клыками (+2 урон)', needMat: 'Клык хобгоблина', needCount: 1, goldCost: 5, result: { name: 'Клыкастый тесак (+4 урон)', slot: 'mainHand', dmg: 4, sharp: 1 } },
+  { id: 'gator_armor', name: 'Чешуйчатый панцирь аллигатора (+3 броня)', needMat: 'Толстая шкура аллигатора', needCount: 1, goldCost: 8, result: { name: 'Панцирь аллигатора (+3 броня)', slot: 'chest', absorb: 3 } },
+{ id: 'chitin_shield', name: 'Щит из хитина камнееда (+3 броня)', needMat: 'Пластина хитина камнееда', needCount: 1, goldCost: 8, result: { name: 'Хитиновый башенный щит (+3 броня)', slot: 'offHand', absorb: 3 } }
+];
 const MERC_NAMES = {
   'Воин': ['Борис', 'Гаррик', 'Рогнар', 'Торн'],
   'Следопыт': ['Кира', 'Финн', 'Лира', 'Вен'],
   'Маг': ['Алдар', 'Элена', 'Мира', 'Сорин'],
   'Ремесленник': ['Томас', 'Марта', 'Бром', 'Грета']
 };
+
 const QUESTIONS = [
   { q: '1. Вы заметили дым на тракте и крики о помощи, но у вас мало припасов. Ваши действия?', a: [
     { t: 'Брошусь на выручку — людей нельзя бросать', trait: 'Самоотверженность', type: 'buff', desc: '+1 к проверкам защиты союзников' },
@@ -536,27 +683,56 @@ const SHOP_ITEMS = [
   { name: 'Кольчуга стражи (+3 броня)', slot: 'chest', absorb: 3, cost: 18 }
 ];
 
-const QUESTS = [
-  { id: 'goblin_cave', zoneId: 'goblin_cave', title: 'Логово у Старого тракта', rank: 'F (Фарфор)', reward: 15, targetKills: 4, desc: 'Перебить не менее 4 тварей в логове у тракта. Берегите свиток контракта!' },
-  { id: 'church_crypt', zoneId: 'church_crypt', title: 'Склеп старого Храма', rank: 'F (Фарфор)', reward: 18, targetKills: 3, desc: 'Упокоить 3 нежити в тревожном склепе. Реликвии брать запрещено.' },
-  { id: 'wolf_pack', zoneId: 'forest', title: 'Волчья стая у лесопилки', rank: 'F (Фарфор)', reward: 12, targetKills: 3, desc: 'Перебить 3 матёрых волков на опушке Тёмного леса.' }
+// Локации на вашей карте мира map.png (с привязкой к биомам для экологии монстров)
+const MAP_NODES = [
+  { id: 'argus', name: 'Пограничный город (Южный)', x: 71, y: 76, biome: 'city', dist: 0, minRank: 0, desc: 'Гильдия «Щит Аргуса», таверна Гаррета, кузница и Храм Матери-Земли.' },
+  { id: 'tract', name: 'Старый тракт', x: 64, y: 65, biome: 'road', dist: 1, minRank: 0, desc: 'Пыльная дорога между фермами и городом. Встречаются разбойники и волки.' },
+  { id: 'forest', name: 'Ферма и Тёмный бор', x: 58, y: 55, biome: 'forest', dist: 1, minRank: 0, desc: 'Пастбища на опушке леса. Ночью сюда выходят гоблины и стаи волков.' },
+  { id: 'goblin_cave', name: 'Гоблинская нора', x: 53, y: 63, biome: 'cave', dist: 2, minRank: 0, desc: 'Узкие низкие тоннели в скалах. Длинный меч цепляет свод!' },
+  { id: 'water_ruins', name: 'Затопленные руины у реки', x: 79, y: 60, biome: 'flooded', dist: 2, minRank: 0, desc: 'Сырые катакомбы по пояс в воде. Сухопутных пауков здесь нет, но бродят упыри и крысы.' },
+  { id: 'swamp', name: 'Болото Ящеролюдов', x: 83, y: 31, biome: 'swamp', dist: 3, minRank: 1, desc: 'Ядовитые топи на востоке. Обитают гигантские аллигаторы и тролли.' },
+  { id: 'dwarf_mines', name: 'Шахты Дварфов', x: 51, y: 20, biome: 'mountain', dist: 3, minRank: 1, desc: 'Глубокие горные штольни, где водятся камнееды и огры.' }
 ];
-
-const WORLD_ZONES = [
-  { id: 'argus', name: 'Пограничный город', x: 20, y: 74, threat: 'Безопасно', mobs: 'Гильдия авантюристов, Кузница, Храм', questId: null, desc: 'Город на краю Пограничья. Здесь выдают жетоны и принимают заказы.' },
-  { id: 'tract', name: 'Старый тракт', x: 46, y: 58, threat: 'Низкая (Ур. 1)', mobs: 'Разбойники, дикие кабаны', questId: null, desc: 'Пыльный тракт между фермами и городом. Свободная разведка.' },
-  { id: 'forest', name: 'Ферма и Тёмный бор', x: 28, y: 26, threat: 'Средняя (Ур. 1)', mobs: 'Волчья стая, гоблины-разведчики', questId: 'wolf_pack', desc: 'Пастбища на опушке леса. По ночам сюда выходят хищники.' },
-  { id: 'goblin_cave', name: 'Гоблинская нора', x: 76, y: 26, threat: 'Смертельная (Ур. 1+)', mobs: 'Гоблины, шаман, Хобгоблин-вожак', questId: 'goblin_cave', desc: 'Узкие низкие тоннели в скалах. Длинный меч здесь цепляет потолок!' },
-  { id: 'church_crypt', name: 'Старые катакомбы', x: 78, y: 74, threat: 'Высокая (Ур. 1)', mobs: 'Скелеты, упыри, гигантские крысы', questId: 'church_crypt', desc: 'Сырые склепы под старым святилищем Матери-Земли.' }
-];
-let selectedClassIdx = 0, selectedSchoolIdx = 0, testIdx = 0, hero = null, marketMercs = [];
+let selectedRaceIdx = 0, selectedClassIdx = 0, selectedSchoolIdx = 0, testIdx = 0, hero = null, marketMercs = [];
 let voiceCfg = JSON.parse(localStorage.getItem('argus_voice_cfg') || 'null') || { enabled: false, gmPitch: 0.9, gmRate: 1.0, npcPitch: 0.7 };
-let expState = { active: false, quest: null, light: true, scroll: true, killsThisRun: 0, lootedCount: 0, turn: 0, alarm: false, history: [] };
-let lairState = JSON.parse(localStorage.getItem('argus_lair_state') || 'null') || {
-  alive: { scouts: 4, archers: 2, warriors: 4, shaman: 1, hobgoblin: 1 },
-  level: 1, hpBonus: 0, raids: 0, learnedTactics: [], trapsUpdated: false
+let questBoard = JSON.parse(localStorage.getItem('argus_quest_board') || 'null') || [];
+let activeQuest = JSON.parse(localStorage.getItem('argus_active_quest') || 'null');
+let completedQuestIds = JSON.parse(localStorage.getItem('argus_completed_quests') || '[]');
+
+// Состояние открытого мира (координаты отряда на map.png в процентах, время суток, туман войны)
+let worldState = JSON.parse(localStorage.getItem('argus_world_state') || 'null') || {
+  px: 71, py: 76, timeSlot: 0, fogCleared: [{ x: 71, y: 76, r: 16 }], history: []
 };
-function saveLair() { localStorage.setItem('argus_lair_state', JSON.stringify(lairState)); }
+const TIMES_OF_DAY = ['Утро', 'День', 'Вечер', 'Ночь'];
+
+// Состояние изометрического боя
+let battleState = {
+  active: false, biome: 'cave', round: 1, activeUnitIdx: 0, selectedSkillIdx: 0,
+  light: true, scroll: true, killsThisRun: 0, skinnedCount: 0, terrain: [], units: [], history: []
+};
+
+function saveAll() {
+  if (hero) localStorage.setItem('argus_hero_save', JSON.stringify(hero));
+  localStorage.setItem('argus_quest_board', JSON.stringify(questBoard));
+  localStorage.setItem('argus_active_quest', JSON.stringify(activeQuest));
+  localStorage.setItem('argus_completed_quests', JSON.stringify(completedQuestIds));
+  localStorage.setItem('argus_world_state', JSON.stringify(worldState));
+}
+
+function getRankObj(rep) {
+  let res = GUILD_RANKS[0];
+  for (let i = 0; i < GUILD_RANKS.length; i++) {
+    if ((rep || 0) >= GUILD_RANKS[i].minRep) res = GUILD_RANKS[i];
+  }
+  return res;
+}
+function getRankIndex(rep) {
+  let idx = 0;
+  for (let i = 0; i < GUILD_RANKS.length; i++) {
+    if ((rep || 0) >= GUILD_RANKS[i].minRep) idx = i;
+  }
+  return idx;
+}
 
 function openMenuSub(id) {
   document.querySelectorAll('.app > .screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
@@ -573,17 +749,6 @@ function continueSavedGame() {
   const saved = localStorage.getItem('argus_hero_save');
   if (!saved) return;
   hero = JSON.parse(saved);
-  const savedExp = JSON.parse(localStorage.getItem('argus_exp_save') || 'null');
-  if (savedExp && savedExp.active && savedExp.quest) {
-    expState = savedExp;
-    openMenuSub('screenExpedition');
-    document.getElementById('topBadge').innerText = 'Экспедиция: ' + expState.quest.title;
-    document.getElementById('expTitle').innerText = expState.quest.title;
-    updateExpBars(); renderExpControls();
-    const log = document.getElementById('expLog'); log.innerHTML = '';
-    (expState.history || []).forEach(m => addExpLog(m.role === 'user' ? 'me' : 'gm', m.content));
-    return;
-  }
   openMenuSub('guildHub'); openGuildHub();
 }
 
@@ -597,24 +762,19 @@ function saveVoiceSettings() {
   document.getElementById('npcPitchVal').innerText = voiceCfg.npcPitch;
   localStorage.setItem('argus_voice_cfg', JSON.stringify(voiceCfg));
 }
-
 function speakText(who, text) {
   if (!voiceCfg.enabled || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
   const clean = text.replace(/\[[^\]]+\]/g, '').trim();
   const u = new SpeechSynthesisUtterance(clean);
-  u.lang = 'ru-RU';
-  u.pitch = who === 'npc' ? voiceCfg.npcPitch : voiceCfg.gmPitch;
-  u.rate = voiceCfg.gmRate;
+  u.lang = 'ru-RU'; u.pitch = who === 'npc' ? voiceCfg.npcPitch : voiceCfg.gmPitch; u.rate = voiceCfg.gmRate;
   window.speechSynthesis.speak(u);
 }
-
 function testVoice(who) {
   const prev = voiceCfg.enabled; voiceCfg.enabled = true;
-  speakText(who, who === 'npc' ? 'Добро пожаловать в таверну Щит Аргуса, путник.' : 'Тьма сгущается в тоннелях. Приготовьте клинки.');
+  speakText(who, who === 'npc' ? 'Добро пожаловать в таверну Щит Аргуса, путник.' : 'Боги кидают кости, а мы считаем факелы.');
   voiceCfg.enabled = prev;
 }
-
 function copyContacts() {
   const txt = 'Почта: ' + CONTACTS.email + ' | ВК: ' + CONTACTS.vk;
   if (navigator.clipboard) navigator.clipboard.writeText(txt);
@@ -631,11 +791,22 @@ function init() {
   document.getElementById('gmPitchVal').innerText = voiceCfg.gmPitch;
   document.getElementById('gmRateVal').innerText = voiceCfg.gmRate;
   document.getElementById('npcPitchVal').innerText = voiceCfg.npcPitch;
+
+  const rGrid = document.getElementById('raceGrid'); rGrid.innerHTML = '';
+  RACES.forEach((r, idx) => {
+    const d = document.createElement('div');
+    d.className = 'class-card' + (idx === selectedRaceIdx ? ' selected' : '');
+    d.innerHTML = '<b>' + r.icon + ' ' + r.id + '</b><span>' + r.desc + '</span>';
+    d.onclick = () => { selectedRaceIdx = idx; init(); };
+    rGrid.appendChild(d);
+  });
+  document.getElementById('racePreview').innerText = RACES[selectedRaceIdx].trait.text;
+
   const grid = document.getElementById('classGrid'); grid.innerHTML = '';
   CLASSES.forEach((c, idx) => {
     const d = document.createElement('div');
     d.className = 'class-card' + (idx === selectedClassIdx ? ' selected' : '');
-    d.innerHTML = '<b>' + c.id + '</b><span>' + c.desc + '</span>';
+    d.innerHTML = '<b>' + c.icon + ' ' + c.id + '</b><span>' + c.desc + '</span>';
     d.onclick = () => { selectedClassIdx = idx; selectedSchoolIdx = 0; init(); };
     grid.appendChild(d);
   });
@@ -660,27 +831,44 @@ function toggleApiInput() {
   const mode = document.getElementById('aiMode').value;
   document.getElementById('apiKeyWrap').style.display = mode === 'demo' ? 'none' : 'block';
 }
+
 function finishCreation(withTest) {
+  const race = RACES[selectedRaceIdx];
   const cls = CLASSES[selectedClassIdx];
   const sc = (SCHOOLS[cls.id] || [])[selectedSchoolIdx];
   const name = document.getElementById('heroName').value.trim() || 'Роланд';
   const back = document.getElementById('heroBackstory').value.trim();
+
+  const stats = Object.assign({}, cls.stats);
+  Object.entries(race.statsMod || {}).forEach(([k, v]) => { stats[k] = Math.max(0, (stats[k] || 0) + v); });
+  const maxHp = Math.max(8, cls.hp + (race.hpMod || 0));
+
   hero = {
-    name, cls: cls.id, school: sc ? sc.id : '', backstory: back, level: 1, rank: 'Фарфор',
-    day: 1, hp: cls.hp, maxHp: cls.hp, gold: 15, party: [],
-    skills: sc ? sc.skills.map(s => ({ name: s.name, desc: s.desc, cdMax: s.cd, cd: 0, lvl: 1, xp: 0 })) : [],
-    stats: Object.assign({}, cls.stats),
+    name, race: race.id, raceIcon: race.icon, darkVision: race.darkVision, acMod: race.acMod || 0,
+    cls: cls.id, clsIcon: cls.icon, school: sc ? sc.id : '', backstory: back,
+    rep: 0, day: 1, hp: maxHp, maxHp: maxHp, gold: 15 + (race.goldMod || 0), party: [],
+    skills: sc ? sc.skills.map(s => ({ name: s.name, desc: s.desc, range: s.range || 1, dmg: s.dmg || 3, heal: s.heal || 0, cdMax: s.cd, cd: 0, lvl: 1, xp: 0 })) : [],
+    craftSkills: [
+      { name: 'Свежевание и трофеи', lvl: 1, xp: 0 },
+      { name: 'Разведка и атлетика', lvl: 1, xp: 0 },
+      { name: 'Выживание в темноте', lvl: 1, xp: 0 }
+    ],
+    stats,
     equipped: { head: null, chest: null, legs: null, mainHand: null, offHand: null, acc: null },
-    bag: [], states: [], traits: [], portrait: back
+    bag: [], states: [race.trait], traits: [], portrait: back
   };
   cls.items.forEach(it => {
     const copy = Object.assign({}, it);
     if (copy.slot && !hero.equipped[copy.slot]) hero.equipped[copy.slot] = copy;
     else hero.bag.push(copy);
   });
-  if (withTest) {
-    testIdx = 0; openMenuSub('screenTest'); renderQuestion();
-  } else {
+
+  questBoard = []; activeQuest = null; completedQuestIds = [];
+  worldState = { px: 71, py: 76, timeSlot: 0, fogCleared: [{ x: 71, y: 76, r: 16 }], history: [] };
+  ensureQuestBoard();
+
+  if (withTest) { testIdx = 0; openMenuSub('screenTest'); renderQuestion(); }
+  else {
     hero.states.push({ text: 'Нейтральный старт (без теста личности)', type: 'buff' });
     openMenuSub('guildHub'); openGuildHub();
   }
@@ -709,22 +897,181 @@ function renderQuestion() {
   });
 }
 
-function saveHero() {
-  if (hero) localStorage.setItem('argus_hero_save', JSON.stringify(hero));
-  localStorage.setItem('argus_exp_save', JSON.stringify(expState));
-}
-
 function deleteHero() {
   if (!confirm('Удалить текущего персонажа и весь его прогресс?')) return;
-  localStorage.removeItem('argus_hero_save');
-  localStorage.removeItem('argus_exp_save');
-  hero = null; openMenuSub('screenMenu');
+  localStorage.clear(); hero = null; openMenuSub('screenMenu');
+}
+// Прокачка боевых и мирных навыков от практики
+function gainSkillXp(sk, amount = 1) {
+  if (!sk || sk.lvl >= 10) return;
+  const mult = (hero && hero.race === 'Человек') ? 1.15 : 1;
+  sk.xp = Math.round(((sk.xp || 0) + amount * mult) * 10) / 10;
+  const need = sk.lvl * 3;
+  if (sk.xp >= need) {
+    sk.xp = 0; sk.lvl++;
+    const msg = '✨ Навык «' + sk.name + '» вырос от практики до Ур. ' + sk.lvl + '!';
+    if (battleState.active) addExpLog('sys', msg);
+    else addWorldLog('sys', msg);
+  }
 }
 
+function gainCraftXp(craftName, amount = 1) {
+  if (!hero || !hero.craftSkills) return;
+  const c = hero.craftSkills.find(x => x.name === craftName);
+  if (!c || c.lvl >= 10) return;
+  const mult = hero.race === 'Человек' ? 1.15 : 1;
+  c.xp = Math.round(((c.xp || 0) + amount * mult) * 10) / 10;
+  const need = c.lvl * 3;
+  if (c.xp >= need) {
+    c.xp = 0; c.lvl++;
+    const msg = '🔨 Ремесло «' + c.name + '» повысилось до Ур. ' + c.lvl + '!';
+    if (battleState.active) addExpLog('sys', msg);
+    else addWorldLog('sys', msg);
+  }
+}
+
+function openSkillCreator() {
+  const box = document.getElementById('skillCreatorBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+
+function createCustomSkill() {
+  const name = document.getElementById('newSkillName').value.trim();
+  const desc = document.getElementById('newSkillDesc').value.trim();
+  if (!name || !desc) return alert('Введите название и описание приёма!');
+  if (hero.gold < 10) return alert('Для отработки новой техники нужно 10 з. (инвентарь и день тренировок).');
+  hero.gold -= 10;
+  hero.day = (hero.day || 1) + 1;
+  const isRanged = desc.toLowerCase().includes('выстрел') || desc.toLowerCase().includes('луч') || desc.toLowerCase().includes('брос') || hero.cls === 'Маг';
+  const newSk = {
+    name, desc, range: isRanged ? 3 : 1, dmg: 4 + Math.floor((hero.stats['Сила'] || hero.stats['Интеллект'] || 1) / 2),
+    heal: desc.toLowerCase().includes('леч') || desc.toLowerCase().includes('перевяз') ? 3 : 0,
+    cdMax: 2, cd: 0, lvl: 1, xp: 0, custom: true
+  };
+  hero.skills.push(newSk);
+  document.getElementById('newSkillName').value = '';
+  document.getElementById('newSkillDesc').value = '';
+  document.getElementById('skillCreatorBox').style.display = 'none';
+  ensureQuestBoard();
+  renderAllTabs();
+  alert('Авторский приём «' + name + '» освоен и добавлен в список умений!');
+}
+
+// Формула честной цены контракта + экология биомов (без нелепых врагов)
+function createQuestForNode(node) {
+  const rIdx = getRankIndex(hero ? hero.rep : 0);
+  const baseRankGold = [6, 14, 30, 65, 110, 180, 260, 380, 520, 700][rIdx] || 6;
+  const distGold = (node.dist || 1) * 3;
+  const validMobs = MONSTERS_DB.filter(m => m.biomes.includes(node.biome) && m.rank <= rIdx + 1);
+  const mob = validMobs[Math.floor(Math.random() * validMobs.length)] || MONSTERS_DB[0];
+  const targetKills = 2 + Math.floor(Math.random() * 3);
+  const dangerGold = targetKills * (2 + mob.rank * 2);
+  const rewardGold = Math.round((baseRankGold + distGold + dangerGold) * 1.0);
+  const rewardRep = 10 + targetKills * 3 + mob.rank * 8;
+
+  return {
+    id: 'q_' + node.id + '_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+    title: 'Зачистка: ' + node.name + ' (' + mob.name + ')',
+    zoneId: node.id,
+    zoneName: node.name,
+    biome: node.biome,
+    mobId: mob.id,
+    mobName: mob.name,
+    rankName: getRankObj(hero ? hero.rep : 0).name,
+    status: 'available',
+    targetKills,
+    currentKills: 0,
+    rewardGold,
+    rewardRep,
+    desc: 'В районе «' + node.name + '» замечены твари (' + mob.name + '). Необходимо уничтожить не менее ' + targetKills + ' особей и вернуть целый свиток контракта в регистратуру.'
+  };
+}
+
+function ensureQuestBoard() {
+  if (!hero) return;
+  const rIdx = getRankIndex(hero.rep);
+  const validNodes = MAP_NODES.filter(n => n.id !== 'argus' && n.minRank <= rIdx);
+  while (questBoard.length < 3) {
+    const busyZones = questBoard.map(q => q.zoneId).concat(activeQuest ? [activeQuest.zoneId] : []);
+    const freeNodes = validNodes.filter(n => !busyZones.includes(n.id));
+    const pool = freeNodes.length ? freeNodes : validNodes;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    questBoard.push(createQuestForNode(chosen));
+  }
+  saveAll();
+}
+
+function generateNewBoardQuest() {
+  if (!hero) return;
+  hero.day = (hero.day || 1) + 1;
+  worldState.timeSlot = 0;
+  questBoard = [];
+  ensureQuestBoard();
+  renderAllTabs();
+  alert('Наступил День ' + hero.day + '. На доске гильдии вывешены свежие поручения!');
+}
+
+function acceptContract(qId) {
+  if (activeQuest) return alert('Сначала завершите или отмените текущий активный контракт!');
+  const idx = questBoard.findIndex(q => q.id === qId);
+  if (idx === -1) return;
+  activeQuest = questBoard[idx];
+  activeQuest.status = 'active';
+  questBoard.splice(idx, 1);
+  saveAll();
+  renderAllTabs();
+}
+
+function turnInCompletedContract() {
+  if (!activeQuest || activeQuest.currentKills < activeQuest.targetKills) return;
+  if (battleState.scroll === false) {
+    alert('Свиток контракта был уничтожен в походе! Гильдия отказала в выплате.');
+  } else {
+    hero.gold += activeQuest.rewardGold;
+    hero.rep = (hero.rep || 0) + activeQuest.rewardRep;
+    alert('Контракт сдан! Получено: +' + activeQuest.rewardGold + ' з. и +' + activeQuest.rewardRep + ' репутации Гильдии.');
+  }
+  completedQuestIds.push(activeQuest.id);
+  activeQuest = null;
+  battleState.scroll = true;
+  ensureQuestBoard();
+  renderAllTabs();
+}
+
+function restAtTavern() {
+  if (hero.gold < 3) return alert('Ночлег и ужин стоят 3 з.!');
+  hero.gold -= 3;
+  hero.hp = hero.maxHp;
+  hero.day = (hero.day || 1) + 1;
+  worldState.timeSlot = 0;
+  (hero.party || []).forEach(p => { p.hp = p.maxHp; });
+  ensureQuestBoard();
+  addChatMsg('npc', 'Гаррет выдаёт ключ от комнаты: «Выспись как следует. Наступил День ' + hero.day + ', отряд полностью восстановил силы».');
+  renderAllTabs();
+}
+
+function craftItemFromTrophies(recId) {
+  const rec = CRAFT_RECIPES.find(r => r.id === recId);
+  if (!rec) return;
+  if (hero.gold < rec.goldCost) return alert('Недостаточно золота для работы мастера (' + rec.goldCost + ' з.)!');
+  const matIdx = hero.bag.findIndex(it => it.name === rec.needMat && (it.count || 1) >= rec.needCount);
+  if (matIdx === -1) return alert('Не хватает трофеев: нужно «' + rec.needMat + '» (x' + rec.needCount + ')!');
+
+  hero.gold -= rec.goldCost;
+  const mat = hero.bag[matIdx];
+  mat.count = (mat.count || 1) - rec.needCount;
+  if (mat.count <= 0) hero.bag.splice(matIdx, 1);
+  hero.bag.push(Object.assign({}, rec.result));
+  alert('Кузнец изготовил: ' + rec.result.name + ' (убрано в рюкзак)!');
+  renderAllTabs();
+}
 function openGuildHub() {
   document.getElementById('topBadge').innerText = 'Гильдия «Щит Аргуса»';
   if (!marketMercs.length) refreshMercs();
-  renderAllTabs(); initGuildRooms();
+  ensureQuestBoard();
+  renderAllTabs();
+  const tc = document.getElementById('tavernChat');
+  if (!tc.innerHTML.trim()) addChatMsg('npc', 'Гаррет протирает кружку: «Новенький? В "Щите Аргуса" платят честно, но мёртвым золото ни к чему. На доске висят контракты, а у ворот начинается открытое Пограничье».');
 }
 
 function switchTab(tabId, el) {
@@ -735,78 +1082,49 @@ function switchTab(tabId, el) {
   renderAllTabs();
 }
 
-function gainSkillXp(sk) {
-  if (!sk || sk.lvl >= 5) return;
-  sk.xp = (sk.xp || 0) + 1;
-  const need = sk.lvl * 3;
-  if (sk.xp >= need) {
-    sk.xp = 0; sk.lvl++;
-    addExpLog('sys', 'Навык «' + sk.name + '» повысился до Ур. ' + sk.lvl + '!');
-  }
-}
-
-function renderTrainers() {
-  const box = document.getElementById('trainerList');
-  if (!box || !hero || !hero.skills) return;
-  box.innerHTML = '';
-  hero.skills.forEach((sk, idx) => {
-    const row = document.createElement('div'); row.className = 'inv-item';
-    if (sk.lvl >= 5) {
-      row.innerHTML = '<div><b>' + sk.name + '</b> — <span style="color:#f0c850;">Макс. уровень (Ур. 5)</span></div>';
-      box.appendChild(row); return;
-    }
-    const fee = sk.lvl * 4, mat = 2, stay = 2, total = fee + mat + stay;
-    row.innerHTML = '<div><b>' + sk.name + '</b> (Ур. ' + sk.lvl + ' → ' + (sk.lvl + 1) + ')<br><span style="color:#9aa2b8;font-size:11px;">Учитель: ' + fee + ' з. + мат-лы: ' + mat + ' з. + постой: ' + stay + ' з. = <b>' + total + ' з.</b></span></div>';
-    const b = document.createElement('button'); b.className = 'btn btn-gold';
-    b.style.padding = '6px 8px'; b.style.fontSize = '11px'; b.style.flexShrink = '0';
-    b.innerText = 'Учиться (1 день)';
-    b.onclick = () => trainSkill(idx, total);
-    row.appendChild(b); box.appendChild(row);
-  });
-}
-
-function trainSkill(idx, total) {
-  const sk = hero.skills[idx];
-  if (!sk || sk.lvl >= 5) return;
-  if (hero.gold < total) return alert('Недостаточно золота! Нужно ' + total + ' з.');
-  hero.gold -= total;
-  hero.day = (hero.day || 1) + 1;
-  sk.lvl++; sk.xp = 0;
-  if (lairState.raids > 0) { lairState.hpBonus += 2; lairState.trapsUpdated = true; saveLair(); }
-  addChatMsg('npc', 'Гаррет отмечает в журнале: «Прошёл целый день (День ' + hero.day + '). Навык «' + sk.name + '» вырос до Ур. ' + sk.lvl + '».');
-  renderAllTabs();
-}
 function renderAllTabs() {
   if (!hero) return;
-  if (!hero.day) hero.day = 1;
-  document.getElementById('topResources').innerText = 'День ' + hero.day + ' | HP: ' + hero.hp + '/' + hero.maxHp + ' | ' + hero.gold + ' з.';
-  document.getElementById('heroHeaderName').innerText = hero.name + ' (' + hero.cls + ')';
-  document.getElementById('heroRankBadge').innerText = 'Ранг: ' + hero.rank + ' (Ур. ' + hero.level + ')';
-  document.getElementById('heroSchoolBadge').innerText = hero.school ? ('Специализация: ' + hero.school) : '';
+  const rObj = getRankObj(hero.rep || 0);
+  const nextR = GUILD_RANKS[getRankIndex(hero.rep || 0) + 1];
+  const timeStr = TIMES_OF_DAY[worldState.timeSlot || 0];
+  document.getElementById('topResources').innerText = 'День ' + hero.day + ' (' + timeStr + ') | HP: ' + hero.hp + '/' + hero.maxHp + ' | ' + hero.gold + ' з.';
+  document.getElementById('heroHeaderName').innerText = (hero.raceIcon || '') + ' ' + hero.name + ' (' + hero.race + ' • ' + hero.cls + ')';
+  document.getElementById('heroRankBadge').innerText = 'Ранг: ' + rObj.name + ' (' + (hero.rep || 0) + (nextR ? '/' + nextR.minRep : '') + ')';
+  document.getElementById('heroSchoolBadge').innerText = hero.school ? ('Путь / Школа: ' + hero.school) : '';
+  document.getElementById('boardRankLabel').innerText = rObj.name;
+
   const sc = document.getElementById('statsContainer'); sc.innerHTML = '';
   Object.entries(hero.stats).forEach(r => {
     const d = document.createElement('div'); d.className = 'stat-row';
     d.innerHTML = '<span>' + r[0] + '</span><b>' + r[1] + '</b>';
     sc.appendChild(d);
   });
-  const skBox = document.getElementById('heroSkillsBox');
-  if (skBox) {
-    skBox.innerHTML = '';
-    (hero.skills || []).forEach(sk => {
-      const need = sk.lvl * 3;
-      const d = document.createElement('div'); d.className = 'stat-line buff';
-      d.innerHTML = '<b>' + sk.name + ' — Ур. ' + sk.lvl + '</b> ' + (sk.lvl < 5 ? '(Опыт: ' + (sk.xp || 0) + '/' + need + ')' : '(МАКС)') + '<br><span style="color:#b8bfd1;font-size:11px;">' + sk.desc + '</span>';
-      skBox.appendChild(d);
-    });
-  }
+
+  const skBox = document.getElementById('heroSkillsBox'); skBox.innerHTML = '';
+  (hero.skills || []).forEach(sk => {
+    const need = sk.lvl * 3;
+    const d = document.createElement('div'); d.className = 'stat-line buff';
+    d.innerHTML = '<b>' + (sk.custom ? '⭐ ' : '') + sk.name + ' — Ур. ' + sk.lvl + '</b> (Опыт: ' + (sk.xp || 0) + '/' + need + ')<br><span style="color:#b8bfd1;font-size:11px;">' + sk.desc + '</span>';
+    skBox.appendChild(d);
+  });
+
+  const crBox = document.getElementById('craftSkillsBox'); crBox.innerHTML = '';
+  (hero.craftSkills || []).forEach(c => {
+    const d = document.createElement('div'); d.className = 'stat-row';
+    d.innerHTML = '<span>' + c.name + '</span><b>Ур. ' + c.lvl + ' (' + (c.xp || 0) + '/' + (c.lvl * 3) + ')</b>';
+    crBox.appendChild(d);
+  });
+
   const ms = document.getElementById('modifiersSummary'); ms.innerHTML = '';
   hero.states.forEach(s => {
     const d = document.createElement('div'); d.className = 'stat-line ' + s.type;
     d.innerText = s.text; ms.appendChild(d);
   });
   document.getElementById('portraitBox').innerText = hero.portrait;
+
+  // Кукла снаряжения и рюкзак
   const imgMap = { 'Воин': 'images/warrior.png', 'Следопыт': 'images/ranger.png', 'Маг': 'images/mage.png', 'Ремесленник': 'images/craftsman.png' };
-  document.getElementById('dollCenterImg').innerHTML = '<img src="' + (imgMap[hero.cls] || 'images/warrior.png') + '" alt="' + hero.cls + '" onerror="this.parentNode.innerHTML=\'<span style=color:#7e87a1;font-size:12px>' + hero.cls + '</span>\'">';
+  document.getElementById('dollCenterImg').innerHTML = '<img src="' + (imgMap[hero.cls] || 'images/warrior.png') + '" alt="' + hero.cls + '" onerror="this.parentNode.innerHTML=\'<span style=font-size:34px>' + (hero.raceIcon || '🛡️') + '</span>\'">';
   ['head', 'chest', 'legs', 'mainHand', 'offHand', 'acc'].forEach(slot => {
     const it = hero.equipped[slot];
     const box = document.getElementById('slot-' + slot);
@@ -814,10 +1132,11 @@ function renderAllTabs() {
     if (it) { box.classList.add('filled'); val.innerText = it.name + (it.sharp ? ' +' + it.sharp : ''); }
     else { box.classList.remove('filled'); val.innerText = '—'; }
   });
+
   const inv = document.getElementById('invList'); inv.innerHTML = '';
   hero.bag.forEach((it, i) => {
     const row = document.createElement('div'); row.className = 'inv-item';
-    row.innerHTML = '<span>' + it.name + (it.count ? ' (x' + it.count + ')' : '') + '</span>';
+    row.innerHTML = '<span>' + it.name + (it.count > 1 ? ' (x' + it.count + ')' : '') + '</span>';
     const b = document.createElement('button'); b.className = 'btn'; b.style.padding = '4px 8px'; b.style.fontSize = '11px';
     if (it.slot) {
       b.innerText = 'Надеть';
@@ -825,133 +1144,41 @@ function renderAllTabs() {
     } else if (it.type === 'potion') {
       b.innerText = 'Выпить (+6 HP)';
       b.onclick = () => { hero.hp = Math.min(hero.maxHp, hero.hp + 6); it.count--; if (it.count <= 0) hero.bag.splice(i, 1); renderAllTabs(); };
+    } else if (it.type === 'material') {
+      b.innerText = 'Продать (' + it.cost + ' з.)';
+      b.onclick = () => { hero.gold += it.cost; it.count = (it.count || 1) - 1; if (it.count <= 0) hero.bag.splice(i, 1); renderAllTabs(); };
     } else {
       b.innerText = 'Взять';
-      b.onclick = () => alert('Предмет «' + it.name + '» готов к применению в бою!');
+      b.onclick = () => alert('Пригодится в походе!');
     }
     row.appendChild(b); inv.appendChild(row);
   });
-  renderTrainers(); renderPartyUI(); renderMercBoard(); saveHero();
-}
 
-function unequipSlot(slot) {
-  if (!hero.equipped[slot]) return;
-  hero.bag.push(hero.equipped[slot]); hero.equipped[slot] = null; renderAllTabs();
-}
-
-function sharpenWeapon() {
-  const w = hero.equipped.mainHand;
-  if (!w) return alert('Сначала возьмите оружие в правую руку!');
-  if (hero.gold < 4) return alert('Недостаточно золота (нужно 4 з.)!');
-  hero.gold -= 4; w.sharp = (w.sharp || 0) + 1; w.dmg = (w.dmg || 3) + 1; renderAllTabs();
-}
-
-function useBandage() {
-  const idx = hero.bag.findIndex(it => it.type === 'bandage' && it.count > 0);
-  if (idx === -1) return alert('В рюкзаке нет бинтов!');
-  hero.hp = Math.min(hero.maxHp, hero.hp + 4);
-  hero.bag[idx].count--; if (hero.bag[idx].count <= 0) hero.bag.splice(idx, 1); renderAllTabs();
-}
-
-function refreshMercs() {
-  marketMercs = [];
-  CLASSES.forEach((c, idx) => {
-    const names = MERC_NAMES[c.id];
-    const name = names[Math.floor(Math.random() * names.length)];
-    const scList = SCHOOLS[c.id];
-    const sc = scList[Math.floor(Math.random() * scList.length)];
-    const sk = sc.skills[Math.floor(Math.random() * sc.skills.length)];
-    const skLvl = 1 + Math.floor(Math.random() * 3);
-    const cost = 3 + skLvl * 2 + (c.id === 'Маг' ? 1 : 0);
-    marketMercs.push({ id: 'merc_' + idx + '_' + Date.now(), name, cls: c.id, school: sc.id, hp: c.hp - 1, cost, skill: sk.name, skillLvl: skLvl, skillDesc: sk.desc, cdMax: sk.cd });
-  });
-  renderMercBoard();
-}
-
-function renderMercBoard() {
-  const box = document.getElementById('mercList');
-  const cnt = document.getElementById('tavernPartyCount');
-  if (!box || !hero) return;
-  if (!hero.party) hero.party = [];
-  if (cnt) cnt.innerText = 1 + hero.party.length;
-  box.innerHTML = '';
-  marketMercs.forEach(m => {
-    const hired = hero.party.some(p => p.name === m.name);
+  // Рецепты кузницы, наставники, наёмники, лавка и доска квестов
+  const crList = document.getElementById('craftRecipesList'); crList.innerHTML = '';
+  CRAFT_RECIPES.forEach(rec => {
     const row = document.createElement('div'); row.className = 'inv-item';
-    row.innerHTML = '<div><b>' + m.name + '</b> (' + m.cls + ' • ' + m.school + ') — <b style="color:#f0c850;">' + m.cost + ' з.</b><br><span style="color:#9aa2b8;font-size:11px;">Навык: <b>' + m.skill + ' (Ур. ' + m.skillLvl + ')</b> — ' + m.skillDesc + '</span></div>';
-    const b = document.createElement('button');
-    b.className = 'btn ' + (hired ? '' : 'btn-gold');
-    b.style.padding = '6px 10px'; b.style.fontSize = '11px'; b.style.flexShrink = '0';
-    b.innerText = hired ? 'В отряде' : 'Нанять';
-    b.disabled = hired || hero.party.length >= 3;
-    b.onclick = () => hireMerc(m);
-    row.appendChild(b); box.appendChild(row);
+    row.innerHTML = '<div><b>' + rec.name + '</b><br><span style="color:#9aa2b8;font-size:11px;">Нужно: ' + rec.needMat + ' (x' + rec.needCount + ') + ' + rec.goldCost + ' з.</span></div>';
+    const b = document.createElement('button'); b.className = 'btn btn-gold'; b.style.padding = '5px 8px'; b.style.fontSize = '11px';
+    b.innerText = 'Сковать'; b.onclick = () => craftItemFromTrophies(rec.id);
+    row.appendChild(b); crList.appendChild(row);
   });
-}
 
-function hireMerc(m) {
-  if (hero.party.length >= 3) return alert('В отряде уже максимум 4 бойца!');
-  if (hero.gold < m.cost) return alert('Недостаточно золота (нужно ' + m.cost + ' з.)!');
-  hero.gold -= m.cost;
-  const tpl = CLASSES.find(c => c.id === m.cls) || CLASSES[0];
-  hero.party.push({ id: m.id, name: m.name, cls: m.cls, school: m.school, hp: m.hp, maxHp: m.hp, skill: m.skill, skillLvl: m.skillLvl, skillDesc: m.skillDesc, cdMax: m.cdMax, cd: 0, stats: Object.assign({}, tpl.stats) });
-  addChatMsg('npc', 'Гаррет кивает: «' + m.name + ' (' + m.cls + ') теперь в твоём отряде».');
-  renderAllTabs();
-}
-let selectedZoneId = 'goblin_cave';
-
-function renderPartyUI() {
-  if (!hero) return;
-  if (!hero.party) hero.party = [];
-  const cnt = document.getElementById('partyCount');
-  const pl = document.getElementById('partyList');
-  if (!cnt || !pl) return;
-  cnt.innerText = 1 + hero.party.length;
-  pl.innerHTML = '';
-  const meChip = document.createElement('span'); meChip.className = 'party-chip';
-  meChip.innerHTML = '<b>' + hero.name + '</b> (' + hero.cls + ')';
-  pl.appendChild(meChip);
-  hero.party.forEach((p, idx) => {
-    const ch = document.createElement('span'); ch.className = 'party-chip';
-    ch.innerHTML = '<b>' + p.name + '</b> (' + p.cls + ', ' + p.skill + ' Ур.' + (p.skillLvl || 1) + ') <span style="color:#f28b8b;cursor:pointer;" onclick="removeCompanion(' + idx + ')">×</span>';
-    pl.appendChild(ch);
+  const trBox = document.getElementById('trainerList'); trBox.innerHTML = '';
+  hero.skills.forEach((sk, idx) => {
+    const row = document.createElement('div'); row.className = 'inv-item';
+    const total = sk.lvl * 4 + 4;
+    row.innerHTML = '<div><b>' + sk.name + '</b> (Ур. ' + sk.lvl + ' → ' + (sk.lvl + 1) + ') — ' + total + ' з.</div>';
+    const b = document.createElement('button'); b.className = 'btn btn-gold'; b.style.padding = '4px 8px'; b.style.fontSize = '11px';
+    b.innerText = 'Учиться (1 д.)';
+    b.onclick = () => {
+      if (hero.gold < total) return alert('Нужно ' + total + ' з.');
+      hero.gold -= total; hero.day++; sk.lvl++; sk.xp = 0; ensureQuestBoard(); renderAllTabs();
+    };
+    row.appendChild(b); trBox.appendChild(row);
   });
-}
 
-function removeCompanion(idx) { hero.party.splice(idx, 1); renderAllTabs(); }
-
-function renderWorldMap() {
-  const map = document.getElementById('worldMap');
-  const box = document.getElementById('zoneDetailBox');
-  if (!map || !box) return;
-  map.innerHTML = '';
-  WORLD_ZONES.forEach(z => {
-    const node = document.createElement('div');
-    node.className = 'map-node' + (z.id === selectedZoneId ? ' selected' : '');
-    node.style.left = z.x + '%'; node.style.top = z.y + '%';
-    const hasQuest = QUESTS.some(q => q.zoneId === z.id);
-    node.innerHTML = (hasQuest ? '<span class="quest-dot"></span>' : '') + '<b>' + z.name + '</b>';
-    node.onclick = () => { selectedZoneId = z.id; renderWorldMap(); };
-    map.appendChild(node);
-  });
-  const cur = WORLD_ZONES.find(z => z.id === selectedZoneId) || WORLD_ZONES[0];
-  const q = QUESTS.find(item => item.zoneId === cur.id);
-  box.innerHTML = '<div style="display:flex;justify-content:space-between;margin-bottom:4px;"><b style="color:#f0c850;">' + cur.name + '</b><span style="color:#f28b8b;">Угроза: ' + cur.threat + '</span></div>' +
-    '<div style="color:#b8bfd1;margin-bottom:4px;"><b>Обитатели:</b> ' + cur.mobs + '</div>' +
-    '<div style="color:#9aa2b8;margin-bottom:8px;">' + cur.desc + '</div>';
-  if (cur.id !== 'argus') {
-    const btn = document.createElement('button');
-    btn.className = 'btn ' + (q ? 'btn-gold' : ''); btn.style.width = '100%';
-    btn.innerText = q ? ('Выступить по контракту: ' + q.title + ' (' + q.reward + ' з.)') : ('Свободная разведка: ' + cur.name);
-    btn.onclick = () => startExpedition(q ? Object.assign({}, q) : { id: cur.id, title: 'Разведка: ' + cur.name, reward: 0, targetKills: 0 });
-    box.appendChild(btn);
-  }
-}
-
-function initGuildRooms() {
-  renderPartyUI(); renderWorldMap(); renderMercBoard(); renderTrainers();
-  const tc = document.getElementById('tavernChat');
-  if (!tc.innerHTML.trim()) addChatMsg('npc', 'Гаррет протирает кружку: «Новенький? В "Щите Аргуса" платят честно, но мёртвым золото ни к чему. На бирже ниже сидят бойцы, а в зале наставников можно отточить приёмы».');
+  renderMercBoard(); renderPartyUI();
   const shop = document.getElementById('shopList'); shop.innerHTML = '';
   SHOP_ITEMS.forEach(it => {
     const row = document.createElement('div'); row.className = 'inv-item';
@@ -960,376 +1187,1000 @@ function initGuildRooms() {
     b.onclick = () => {
       if (hero.gold < it.cost) return alert('Не хватает золота!');
       hero.gold -= it.cost;
-      const existing = it.count ? hero.bag.find(x => x.name === it.name) : null;
-      if (existing) existing.count += it.count;
-      else hero.bag.push(Object.assign({}, it));
+      const ex = it.count ? hero.bag.find(x => x.name === it.name) : null;
+      if (ex) ex.count += it.count; else hero.bag.push(Object.assign({}, it));
       renderAllTabs();
     };
     row.appendChild(b); shop.appendChild(row);
   });
+
+  // Активный контракт и доска заказов
+  const aqBox = document.getElementById('activeQuestBox');
+  if (!activeQuest) {
+    aqBox.innerHTML = 'Нет взятого контракта. Выберите заказ ниже или отправляйтесь в свободную разведку.';
+  } else {
+    const done = activeQuest.currentKills >= activeQuest.targetKills;
+    aqBox.innerHTML = '<div style="color:#f0c850;font-weight:bold;">' + activeQuest.title + '</div>' +
+      '<div style="margin:4px 0;">Цель: <b>' + activeQuest.zoneName + '</b> | Прогресс: <b>' + activeQuest.currentKills + '/' + activeQuest.targetKills + '</b> | Награда: <b>' + activeQuest.rewardGold + ' з.</b></div>' +
+      (done ? '<button class="btn btn-green" style="width:100%;margin-top:6px;" onclick="turnInCompletedContract()">Сдать выполненный контракт и получить награду!</button>' : '<span style="font-size:11px;color:#6ee7a8;">Выйдите за ворота города и доберитесь до точки на карте!</span>');
+  }
+
   const ql = document.getElementById('questsList'); ql.innerHTML = '';
-  QUESTS.forEach(q => {
+  questBoard.forEach(q => {
     const c = document.createElement('div'); c.className = 'card'; c.style.marginBottom = '8px';
-    c.innerHTML = '<b>' + q.title + '</b> <span class="badge" style="float:right;">' + q.reward + ' з.</span><p style="font-size:12px; color:#9aa2b8; margin:6px 0;">' + q.desc + '</p>';
-    const b = document.createElement('button'); b.className = 'btn btn-gold'; b.style.width = '100%'; b.innerText = 'Взять контракт и выступить';
-    b.onclick = () => startExpedition(Object.assign({}, q));
+    c.innerHTML = '<b>' + q.title + '</b> <span class="badge" style="float:right;">' + q.rewardGold + ' з.</span><p style="font-size:12px; color:#9aa2b8; margin:6px 0;">' + q.desc + '</p>';
+    const b = document.createElement('button'); b.className = 'btn btn-gold'; b.style.width = '100%'; b.innerText = 'Взять контракт в работу';
+    b.onclick = () => acceptContract(q.id);
     c.appendChild(b); ql.appendChild(c);
+  });
+  saveAll();
+}
+
+function unequipSlot(slot) { if (hero.equipped[slot]) { hero.bag.push(hero.equipped[slot]); hero.equipped[slot] = null; renderAllTabs(); } }
+function sharpenWeapon() {
+  const w = hero.equipped.mainHand; if (!w) return alert('Возьмите оружие в руку!');
+  if (hero.gold < 4) return alert('Нужно 4 з.!');
+  hero.gold -= 4; w.sharp = (w.sharp || 0) + 1; w.dmg = (w.dmg || 3) + 1; renderAllTabs();
+}
+function useBandage() {
+  const idx = hero.bag.findIndex(it => it.type === 'bandage' && it.count > 0);
+  if (idx === -1) return alert('Нет бинтов!');
+  hero.hp = Math.min(hero.maxHp, hero.hp + 4); hero.bag[idx].count--; if (hero.bag[idx].count <= 0) hero.bag.splice(idx, 1); renderAllTabs();
+}
+function refreshMercs() {
+  marketMercs = [];
+  CLASSES.forEach((c, idx) => {
+    const names = MERC_NAMES[c.id]; const name = names[Math.floor(Math.random() * names.length)];
+    const sc = SCHOOLS[c.id][Math.floor(Math.random() * SCHOOLS[c.id].length)];
+    const sk = sc.skills[Math.floor(Math.random() * sc.skills.length)];
+const skLvl = 1 + Math.floor(Math.random() * 2);
+marketMercs.push({ id: 'm_' + idx + '_' + Date.now(), name, cls: c.id, icon: c.icon, school: sc.id, hp: c.hp - 1, cost: 4 + skLvl * 2, skill: sk.name, skillLvl: skLvl, skillDesc: sk.desc, range: sk.range || 1, dmg: sk.dmg || 3, heal: sk.heal || 0, cdMax: sk.cd });
+});
+renderMercBoard();
+}
+function renderMercBoard() {
+  const box = document.getElementById('mercList'); const cnt = document.getElementById('tavernPartyCount');
+  if (!box || !hero) return;
+  if (cnt) cnt.innerText = 1 + (hero.party || []).length;
+  box.innerHTML = '';
+  marketMercs.forEach(m => {
+    const hired = (hero.party || []).some(p => p.name === m.name);
+    const row = document.createElement('div'); row.className = 'inv-item';
+    row.innerHTML = '<div><b>' + m.icon + ' ' + m.name + '</b> (' + m.cls + ') — <b style="color:#f0c850;">' + m.cost + ' з.</b>
+<span style="color:#9aa2b8;font-size:11px;">Приём: <b>' + m.skill + ' Ур.' + m.skillLvl + '</b></span></div>';
+    const b = document.createElement('button'); b.className = 'btn ' + (hired ? '' : 'btn-gold'); b.style.padding = '5px 8px'; b.style.fontSize = '11px';
+    b.innerText = hired ? 'В отряде' : 'Нанять'; b.disabled = hired || hero.party.length >= 3;
+    b.onclick = () => {
+      if (hero.gold < m.cost) return alert('Нужно ' + m.cost + ' з.');
+      hero.gold -= m.cost;
+      hero.party.push(Object.assign({}, m, { maxHp: m.hp, cd: 0 }));
+      renderAllTabs();
+    };
+    row.appendChild(b); box.appendChild(row);
   });
 }
 
+function renderPartyUI() {
+  const cnt = document.getElementById('partyCount'); const pl = document.getElementById('partyList');
+  if (!cnt || !pl) return;
+  cnt.innerText = 1 + (hero.party || []).length; pl.innerHTML = '';
+  const me = document.createElement('span'); me.className = 'party-chip'; me.innerHTML = '<b>' + hero.name + '</b> (' + hero.race + ')'; pl.appendChild(me);
+  (hero.party || []).forEach((p, idx) => {
+    const ch = document.createElement('span'); ch.className = 'party-chip';
+    ch.innerHTML = '<b>' + p.name + '</b> (' + p.cls + ') <span style="color:#f28b8b;cursor:pointer;" onclick="hero.party.splice(' + idx + ',1);renderAllTabs()">×</span>';
+    pl.appendChild(ch);
+  });
+}
 function addChatMsg(cls, text) {
-  const box = document.getElementById('tavernChat');
-  const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerText = text;
-  box.appendChild(d); box.scrollTop = box.scrollHeight;
-  if (cls === 'npc') speakText('npc', text);
+const box = document.getElementById('tavernChat');
+const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerText = text;
+box.appendChild(d); box.scrollTop = box.scrollHeight;
+if (cls === 'npc') speakText('npc', text);
 }
-
 async function sendTavernMsg() {
-  const inp = document.getElementById('tavernInput');
-  const v = inp.value.trim(); if (!v) return;
-  inp.value = ''; addChatMsg('me', v);
-  const reply = await callLiveMaster('tavern', v);
-  addChatMsg('npc', reply);
+const inp = document.getElementById('tavernInput'); const v = inp.value.trim(); if (!v) return;
+inp.value = ''; addChatMsg('me', v);
+const reply = await callLiveMaster('tavern', v);
+addChatMsg('npc', reply);
+}
+// =========================================================
+// МОДУЛЬ ОТКРЫТОГО МИРА (Глобальная карта map.png + туман войны)
+// =========================================================
+const worldMapImg = new Image();
+worldMapImg.src = 'images/map.png';
+worldMapImg.onload = () => { if (document.getElementById('screenWorld').classList.contains('active')) drawWorldCanvas(); };
+
+function enterOpenWorld() {
+  if (hero.hp <= 0) return alert('Вы слишком тяжело ранены (0 HP)! Отдохните в таверне.');
+  openMenuSub('screenWorld');
+  document.getElementById('topBadge').innerText = 'Открытый мир: Пограничье';
+  updateWorldUI();
+  drawWorldCanvas();
+  const log = document.getElementById('worldLog');
+  if (!log.innerHTML.trim()) {
+    addWorldLog('sys', 'Вы вышли за городские ворота Южного Пограничья. Перед вами раскинулись дороги, леса и руины.');
+    if (activeQuest) {
+      addWorldLog('gm', 'Цель вашего контракта («' + activeQuest.title + '») отмечена на карте пульсирующим маяком. Нажмите на карту, чтобы проложить маршрут.');
+    }
+  }
 }
 
-function startExpedition(q) {
-  if (hero.hp <= 0) return alert('Вы слишком тяжело ранены (0 HP)! Перевяжитесь или выпейте зелье в рюкзаке.');
-  if (!hero.party) hero.party = [];
-  hero.party.forEach(p => { p.cd = 0; p.hp = p.maxHp; });
-  (hero.skills || []).forEach(sk => { sk.cd = 0; });
-  const hasTorch = hero.bag.some(it => it.type === 'torch' && it.count > 0);
-  expState = { active: true, quest: q, light: hasTorch, scroll: true, killsThisRun: 0, lootedCount: 0, turn: 0, alarm: false, history: [] };
-  document.getElementById('topBadge').innerText = 'Экспедиция: ' + q.title;
-  document.getElementById('expTitle').innerText = q.title;
-  openMenuSub('screenExpedition');
-  updateExpBars(); renderExpControls();
-  const log = document.getElementById('expLog'); log.innerHTML = '';
-  addExpLog('sys', 'Вы вышли из ворот Аргуса. ' + (q.targetKills ? ('Цель контракта: победить ' + q.targetKills + ' врагов.') : 'Свободная разведка.'));
-  const intro = q.id === 'goblin_cave' ? 'Вы подошли к узкому сырому входу в гоблинскую нору у скал. Потолок низкий — длинный меч будет цеплять свод! Ваши действия?' : q.id === 'church_crypt' ? 'Тяжёлые каменные плиты старых катакомб сдвинуты. Внизу слышен сухой скрежет костей. Как входите?' : q.id === 'wolf_pack' ? 'Вы вышли на опушку лесной фермы. В грязи видны свежие волчьи следы, из чащи доносится глухое рычание. Ваши действия?' : 'Вы вышли в свободную разведку в зону «' + q.title.replace('Разведка: ', '') + '». Куда направитесь?';
-  addExpLog('gm', intro); expState.history.push({ role: 'assistant', content: intro }); saveHero();
+function getNearestMapNode(px, py) {
+  let best = null, bestDist = 999;
+  MAP_NODES.forEach(n => {
+    const d = Math.hypot(n.x - px, n.y - py);
+    if (d < bestDist) { bestDist = d; best = n; }
+  });
+  return bestDist <= 7.5 ? best : null;
 }
-function returnToGuildFromExp() {
-  if (hero.hp <= 0) {
-    hero.hp = 1;
-    addChatMsg('npc', 'Гаррет хмуро качает головой: «Еле живым тебя притащили с тракта, парень. Отдышись и залатай раны».');
+
+function updateWorldUI() {
+  const timeStr = TIMES_OF_DAY[worldState.timeSlot || 0];
+  document.getElementById('topResources').innerText = 'День ' + hero.day + ' (' + timeStr + ') | HP: ' + hero.hp + '/' + hero.maxHp + ' | ' + hero.gold + ' з.';
+  const near = getNearestMapNode(worldState.px, worldState.py);
+  document.getElementById('worldZoneTitle').innerText = near ? near.name : 'Дикие земли Пограничья';
+  document.getElementById('btnEnterCity').style.display = (near && near.id === 'argus') ? 'inline-block' : 'none';
+  const btnExp = document.getElementById('btnExploreNode');
+  if (near && near.id !== 'argus') {
+    btnExp.style.display = 'inline-block';
+    btnExp.innerText = 'Войти: ' + near.name;
+  } else {
+    btnExp.style.display = 'none';
   }
-  expState.active = false;
-  localStorage.removeItem('argus_exp_save');
+  const bars = document.getElementById('worldBars');
+  bars.innerHTML = '<span class="exp-pill">Время: <b>' + timeStr + '</b></span>' +
+    '<span class="exp-pill">HP отряда: <b>' + hero.hp + '/' + hero.maxHp + '</b></span>' +
+    '<span class="exp-pill">Контракт: <b>' + (activeQuest ? (activeQuest.currentKills + '/' + activeQuest.targetKills) : 'Нет') + '</b></span>';
+}
+
+function addWorldLog(cls, text) {
+  const log = document.getElementById('worldLog');
+  if (!log) return;
+  const d = document.createElement('div'); d.className = 'msg ' + cls;
+  const clean = text.replace(/\[[^\]]+\]/g, '').trim();
+  d.innerText = clean;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  if (cls === 'gm') speakText('gm', clean);
+}
+
+function drawWorldCanvas() {
+  const cvs = document.getElementById('worldCanvas');
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // 1. Фон карты (map.png или стилизованный пергамент)
+  if (worldMapImg.complete && worldMapImg.naturalWidth > 0) {
+    ctx.drawImage(worldMapImg, 0, 0, W, H);
+  } else {
+    ctx.fillStyle = '#2b2419'; ctx.fillRect(0, 0, W, H);
+  }
+
+  // 2. Затемнение ночи и туман войны
+  const isNight = (worldState.timeSlot || 0) === 3;
+  ctx.save();
+  ctx.fillStyle = isNight ? 'rgba(6, 9, 18, 0.72)' : 'rgba(10, 12, 18, 0.48)';
+  ctx.fillRect(0, 0, W, H);
+
+  // Вырезаем разведанные области и текущий обзор отряда
+  ctx.globalCompositeOperation = 'destination-out';
+  (worldState.fogCleared || []).forEach(z => {
+    const grad = ctx.createRadialGradient((z.x / 100) * W, (z.y / 100) * H, 10, (z.x / 100) * W, (z.y / 100) * H, (z.r / 100) * W);
+    grad.addColorStop(0, 'rgba(0,0,0,1)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc((z.x / 100) * W, (z.y / 100) * H, (z.r / 100) * W, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.restore();
+
+  // 3. Отрисовка ключевых локаций и метки активного контракта
+  MAP_NODES.forEach(n => {
+    const nx = (n.x / 100) * W, ny = (n.y / 100) * H;
+    const isTarget = activeQuest && activeQuest.zoneId === n.id;
+    ctx.beginPath(); ctx.arc(nx, ny, isTarget ? 7 : 5, 0, Math.PI * 2);
+    ctx.fillStyle = n.id === 'argus' ? '#6ee7a8' : isTarget ? '#ff3b3b' : '#f0c850';
+    ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#000'; ctx.stroke();
+
+    ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(12, 14, 20, 0.85)';
+    const tw = ctx.measureText(n.name).width + 8;
+    ctx.fillRect(nx - tw / 2, ny - 20, tw, 13);
+    ctx.fillStyle = isTarget ? '#ff8585' : '#f0c850';
+    ctx.fillText(n.name, nx, ny - 10);
+  });
+
+  // 4. Фишка отряда игрока
+  const px = (worldState.px / 100) * W, py = (worldState.py / 100) * H;
+  ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2);
+  ctx.fillStyle = '#141824'; ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#f0c850'; ctx.stroke();
+  ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(hero.raceIcon || '🛡️', px, py + 4);
+}
+
+// Клик по глобальной карте — перемещение отряда и случайные встречи
+document.addEventListener('DOMContentLoaded', () => {
+  const wCvs = document.getElementById('worldCanvas');
+  if (!wCvs) return;
+  wCvs.addEventListener('click', async e => {
+    const rect = wCvs.getBoundingClientRect();
+    const tx = Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100));
+    const ty = Math.max(5, Math.min(95, ((e.clientY - rect.top) / rect.height) * 100));
+    const stepDist = Math.hypot(tx - worldState.px, ty - worldState.py);
+    if (stepDist < 2) return;
+
+    // Ограничиваем длину одного перехода (шаг по карте)
+    const maxStep = 14;
+    const ratio = stepDist > maxStep ? (maxStep / stepDist) : 1;
+    worldState.px = Math.round((worldState.px + (tx - worldState.px) * ratio) * 10) / 10;
+    worldState.py = Math.round((worldState.py + (ty - worldState.py) * ratio) * 10) / 10;
+
+    // Снимаем туман войны и двигаем время суток
+    const vision = hero.darkVision ? 16 : 12;
+    worldState.fogCleared.push({ x: worldState.px, y: worldState.py, r: vision });
+    if (worldState.fogCleared.length > 40) worldState.fogCleared.shift();
+
+    worldState.timeSlot = ((worldState.timeSlot || 0) + 1) % 4;
+    if (worldState.timeSlot === 0) { hero.day = (hero.day || 1) + 1; ensureQuestBoard(); }
+
+    const near = getNearestMapNode(worldState.px, worldState.py);
+    updateWorldUI(); drawWorldCanvas(); saveAll();
+
+    if (near) {
+      addWorldLog('sys', 'Отряд прибыл в район: «' + near.name + '». ' + near.desc);
+      if (near.id !== 'argus') {
+        const reply = await callLiveMaster('world_travel', 'Отряд подошёл к локации «' + near.name + '» (' + near.desc + '). Время суток: ' + TIMES_OF_DAY[worldState.timeSlot] + '. Опиши обстановку и следы обитателей.');
+        addWorldLog('gm', reply);
+      }
+      return;
+    }
+
+    // Проверка случайной встречи в пути (ночью риск выше!)
+    const isNight = worldState.timeSlot === 3;
+    const ambushChance = isNight ? 0.45 : 0.25;
+    if (Math.random() < ambushChance) {
+      addWorldLog('sys', '⚠️ В пути отряд наткнулся на засаду!');
+      startIsoBattle('road', 'Дорожная засада на тракте', isNight);
+    } else {
+      const reply = await callLiveMaster('world_travel', 'Отряд движется по диким землям Пограничья. Время: ' + TIMES_OF_DAY[worldState.timeSlot] + '. Коротко опиши дорогу, погоду или мелкую находку.');
+      addWorldLog('gm', reply);
+    }
+  });
+});
+
+function returnToCityFromWorld() {
   openMenuSub('guildHub');
   openGuildHub();
 }
 
-function toggleTorch() {
-  if (!expState.light) {
-    const tIdx = hero.bag.findIndex(it => it.type === 'torch' && it.count > 0);
-    if (tIdx === -1) return alert('В рюкзаке закончились факелы!');
-    hero.bag[tIdx].count--;
-    if (hero.bag[tIdx].count <= 0) hero.bag.splice(tIdx, 1);
-    expState.light = true;
-    addExpLog('sys', 'Вы потратили факел из рюкзака и зажгли огонь: темнота отступила.');
-  } else {
-    expState.light = false;
-    addExpLog('sys', 'Вы потушили факел: вас скрывает тень, но атаки и поиск идут со штрафом -3.');
-  }
-  updateExpBars(); renderExpControls(); saveHero();
+function exploreCurrentZone() {
+  const near = getNearestMapNode(worldState.px, worldState.py);
+  if (!near || near.id === 'argus') return;
+  const isNight = (worldState.timeSlot || 0) === 3;
+  startIsoBattle(near.biome, near.name, isNight);
 }
 
-function renderExpControls() {
-  const hSk = document.getElementById('heroExpSkillsRow');
-  if (hSk) {
-    hSk.innerHTML = '';
-    (hero.skills || []).forEach((sk, idx) => {
-      const b = document.createElement('button');
-      b.className = 'btn ' + (sk.cd > 0 ? '' : 'btn-gold');
-      b.style.padding = '5px 8px'; b.style.fontSize = '11px';
-      b.disabled = sk.cd > 0;
-      b.innerText = sk.cd > 0 ? (sk.name + ' (КД ' + sk.cd + ')') : (sk.name + ' Ур.' + sk.lvl);
-      b.onclick = () => useHeroSkill(idx);
-      hSk.appendChild(b);
-    });
+function campRest() {
+  const tIdx = hero.bag.findIndex(it => it.type === 'torch' && it.count > 0);
+  if (tIdx === -1 && !hero.darkVision) return alert('Для безопасного привала нужен факел (или расовое ночное зрение)!');
+  if (tIdx !== -1) { hero.bag[tIdx].count--; if (hero.bag[tIdx].count <= 0) hero.bag.splice(tIdx, 1); }
+  hero.hp = Math.min(hero.maxHp, hero.hp + 3);
+  (hero.party || []).forEach(p => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 2); });
+  worldState.timeSlot = ((worldState.timeSlot || 0) + 1) % 4;
+  if (worldState.timeSlot === 0) hero.day++;
+  updateWorldUI(); saveAll();
+  addWorldLog('sys', 'Отряд разбил привал у костра: восстановлено +3 HP, время сменилось на «' + TIMES_OF_DAY[worldState.timeSlot] + '».');
+}
+
+function sendWorldCustom() {
+  const inp = document.getElementById('worldCustomInput');
+  const v = inp.value.trim(); if (!v) return;
+  inp.value = ''; worldFreeAction(v);
+}
+
+async function worldFreeAction(actionText) {
+  addWorldLog('me', actionText);
+  const reply = await callLiveMaster('world_free', actionText);
+  addWorldLog('gm', reply);
+
+  // Обработка тегов свободных действий (обзор карты с дерева, находка трофея, урон при падении)
+  const revMatch = reply.match(/\[REVEAL_MAP:(\d+)\]/i);
+  if (revMatch || actionText.toLowerCase().includes('дерев') || actionText.toLowerCase().includes('уступ')) {
+    worldState.fogCleared.push({ x: worldState.px, y: worldState.py, r: 28 });
+    gainCraftXp('Разведка и атлетика', 1);
+    drawWorldCanvas();
   }
-  const itemsRow = document.getElementById('expItemsRow');
-  if (itemsRow) {
-    itemsRow.innerHTML = '';
-    hero.bag.forEach((it, idx) => {
-      if (['potion', 'bandage', 'trap', 'smoke'].includes(it.type) && it.count > 0) {
-        const b = document.createElement('button'); b.className = 'btn';
-        b.style.padding = '5px 8px'; b.style.fontSize = '11px';
-        b.innerText = it.name + ' (' + it.count + ')';
-        b.onclick = () => useExpItem(idx);
-        itemsRow.appendChild(b);
-      }
-    });
+  const hpMatch = reply.match(/\[HP:([+-]\d+)\]/i);
+  if (hpMatch) hero.hp = Math.max(0, Math.min(hero.maxHp, hero.hp + parseInt(hpMatch[1], 10)));
+  updateWorldUI(); saveAll();
+}
+// =========================================================
+// МОДУЛЬ ИЗОМЕТРИЧЕСКОЙ 2.5D-АРЕНЫ БОЯ (Canvas + ОД + Навыки по клику)
+// =========================================================
+const ISO_GRID = 6, ISO_TW = 82, ISO_TH = 40;
+
+function gridToIso(gx, gy, W, H) {
+  const ox = W / 2, oy = H * 0.22;
+  return { sx: ox + (gx - gy) * (ISO_TW / 2), sy: oy + (gx + gy) * (ISO_TH / 2) };
+}
+
+function isoToGrid(sx, sy, W, H) {
+  const ox = W / 2, oy = H * 0.22;
+  const dx = sx - ox, dy = sy - oy;
+  const gx = Math.floor((dx / (ISO_TW / 2) + dy / (ISO_TH / 2)) / 2);
+  const gy = Math.floor((dy / (ISO_TH / 2) - dx / (ISO_TW / 2)) / 2);
+  return { gx, gy };
+}
+function generateBiomeTerrain(biome) {
+  const t = Array.from({ length: ISO_GRID }, () => Array(ISO_GRID).fill(0));
+  if (biome === 'cave') {
+    t[0][0] = 1; t[0][1] = 1; t[0][4] = 1; t[0][5] = 1;
+    t[2][0] = 1; t[2][5] = 1; t[4][0] = 1; t[4][5] = 1;
+    t[3][1] = 2;
+  } else if (biome === 'flooded' || biome === 'swamp') {
+    t[1][2] = 3; t[1][3] = 3; t[2][2] = 3; t[3][3] = 3; t[4][1] = 3;
+    t[2][4] = 2;
+  } else {
+    t[1][1] = 2; t[2][4] = 2; t[4][2] = 2; t[1][4] = 3;
   }
-  const pc = document.getElementById('expPartyControls');
-  if (!pc) return;
-  pc.innerHTML = '';
-  if (!hero.party || !hero.party.length) return;
-  const lbl = document.createElement('label'); lbl.innerText = 'Приказы отряду (ручное управление)';
-  pc.appendChild(lbl);
-  hero.party.forEach((p, idx) => {
-    const box = document.createElement('div'); box.className = 'ally-box';
-    const dead = p.hp <= 0;
-    box.innerHTML = '<div style="display:flex;justify-content:space-between;margin-bottom:4px;"><b>' + p.name + ' (' + p.cls + ')</b><span style="color:' + (dead ? '#f28b8b' : '#6ee7a8') + ';">' + (dead ? 'Без сознания' : 'HP: ' + p.hp + '/' + p.maxHp) + '</span></div>';
-    if (!dead) {
-      const row = document.createElement('div'); row.className = 'btn-row';
-      const bAtk = document.createElement('button'); bAtk.className = 'btn';
-      bAtk.style.padding = '5px'; bAtk.style.fontSize = '11px'; bAtk.innerText = 'Атака';
-      bAtk.onclick = () => commandAlly(idx, false);
-      const bSk = document.createElement('button'); bSk.className = 'btn btn-gold';
-      bSk.style.padding = '5px'; bSk.style.fontSize = '11px';
-      bSk.disabled = p.cd > 0;
-      bSk.innerText = p.cd > 0 ? (p.skill + ' (КД ' + p.cd + ')') : (p.skill + ' Ур.' + (p.skillLvl || 1));
-      bSk.onclick = () => commandAlly(idx, true);
-      row.appendChild(bAtk); row.appendChild(bSk); box.appendChild(row);
+  return t;
+}
+function startIsoBattle(biome, title, isNight) {
+  const hasTorch = hero.bag.some(it => it.type === 'torch' && it.count > 0);
+  const rIdx = getRankIndex(hero.rep || 0);
+  const validMobs = MONSTERS_DB.filter(m => m.biomes.includes(biome) && m.rank <= rIdx + 1);
+  const pool = validMobs.length ? validMobs : [MONSTERS_DB[0]];
+
+  const units = [];
+  const wpn = hero.equipped && hero.equipped.mainHand ? hero.equipped.mainHand : { dmg: 3, range: 1 };
+  const armAc = Object.values(hero.equipped || {}).reduce((s, it) => s + (it ? (it.absorb || 0) : 0), 0);
+  const heroAc = 10 + Math.min(2, hero.stats['Ловкость'] || 0) + armAc + (hero.acMod || 0);
+
+  // Главный герой
+  units.push({
+    id: 'hero', isHero: true, name: hero.name, side: 'ally', gx: 2, gy: 4,
+    hp: hero.hp, maxHp: hero.maxHp, ap: 2, maxAp: 2, ac: heroAc, dmg: wpn.dmg || 3, range: wpn.range || 1,
+    icon: hero.clsIcon || '🛡️', skills: hero.skills || []
+  });
+
+  // Союзники из отряда
+  (hero.party || []).forEach((p, idx) => {
+    if (p.hp > 0) {
+      units.push({
+        id: p.id, isHero: false, allyRef: p, name: p.name, side: 'ally', gx: idx === 0 ? 3 : 1, gy: idx === 2 ? 5 : 4,
+        hp: p.hp, maxHp: p.maxHp, ap: 2, maxAp: 2, ac: 12, dmg: 3, range: p.cls === 'Следопыт' ? 4 : p.cls === 'Маг' ? 3 : 1,
+        icon: p.icon || '⚔️', skills: [{ name: p.skill, desc: p.skillDesc, range: p.range || 1, dmg: p.dmg || 4, heal: p.heal || 0, cdMax: p.cdMax || 2, cd: 0, lvl: p.skillLvl || 1 }]
+      });
     }
-    pc.appendChild(box);
+  });
+
+  // Спавн врагов с учётом биома (2–3 противника)
+  const enemyCount = 2 + (Math.random() < 0.5 ? 1 : 0);
+  const spawnCoords = [{ gx: 2, gy: 1 }, { gx: 3, gy: 1 }, { gx: 4, gy: 0 }];
+  for (let i = 0; i < enemyCount; i++) {
+    const tpl = (activeQuest && activeQuest.biome === biome && i === 0)
+      ? (MONSTERS_DB.find(m => m.id === activeQuest.mobId) || pool[0])
+      : pool[Math.floor(Math.random() * pool.length)];
+    units.push({
+      id: 'en_' + i + '_' + Date.now(), mobTpl: tpl, name: tpl.name, side: 'enemy',
+      gx: spawnCoords[i].gx, gy: spawnCoords[i].gy,
+      hp: tpl.hp, maxHp: tpl.hp, ap: 2, maxAp: 2, ac: tpl.ac, dmg: tpl.dmg, range: tpl.range,
+      icon: tpl.icon, trait: tpl.trait || null, loot: tpl.loot
+    });
+  }
+
+  battleState = {
+    active: true, biome, round: 1, activeUnitIdx: 0,
+    light: !isNight || hasTorch || hero.darkVision, scroll: true,
+    killsThisRun: 0, skinnedCount: 0, defeatedLoot: [],
+    terrain: generateBiomeTerrain(biome), units, history: []
+  };
+
+  openMenuSub('screenExpedition');
+  document.getElementById('topBadge').innerText = 'Схватка: ' + title;
+  document.getElementById('expTitle').innerText = title;
+  document.getElementById('fighterSkillPopup').style.display = 'none';
+  const log = document.getElementById('expLog'); log.innerHTML = '';
+  addExpLog('sys', 'Начался бой! Нажимайте на зелёные ромбы для шага, на врага для удара, или кликните по фишке героя, чтобы открыть его приёмы.');
+  updateBattleHud();
+  drawIsoArena();
+}
+
+function updateBattleHud() {
+  const hUnit = battleState.units.find(u => u.isHero);
+  if (hUnit) hero.hp = hUnit.hp;
+  const bars = document.getElementById('expBars');
+  bars.innerHTML = '<span class="exp-pill">Раунд: <b>' + battleState.round + '</b></span>' +
+    '<span class="exp-pill">HP: <b>' + hero.hp + '/' + hero.maxHp + '</b></span>' +
+    '<span class="exp-pill">Свет: <b>' + (battleState.light ? 'Есть' : 'Тьма (-3)') + '</b></span>' +
+    '<span class="exp-pill">Добыча: <b>' + (battleState.defeatedLoot ? battleState.defeatedLoot.length : 0) + ' туш</b></span>';
+
+  const cur = battleState.units[battleState.activeUnitIdx];
+  document.getElementById('activeFighterLabel').innerText = cur ? ('Ход: ' + cur.name) : '—';
+
+  const apBox = document.getElementById('apDotsBox'); apBox.innerHTML = '';
+  if (cur && cur.side === 'ally') {
+    for (let i = 0; i < cur.maxAp; i++) {
+      const d = document.createElement('div');
+      d.className = 'ap-dot' + (i < cur.ap ? ' on' : '');
+      apBox.appendChild(d);
+    }
+  }
+
+  const medRow = document.getElementById('partyMedallions'); medRow.innerHTML = '';
+  battleState.units.filter(u => u.side === 'ally' && u.hp > 0).forEach(u => {
+    const idx = battleState.units.indexOf(u);
+    const m = document.createElement('div');
+    m.className = 'medallion' + (idx === battleState.activeUnitIdx ? ' active' : '') + (u.ap <= 0 ? ' acted' : '');
+    m.innerText = u.icon;
+    m.onclick = () => {
+      battleState.activeUnitIdx = idx;
+      openFighterSkillsPopup(u);
+      updateBattleHud(); drawIsoArena();
+    };
+    medRow.appendChild(m);
   });
 }
 
-function useHeroSkill(idx) {
-  const sk = hero.skills[idx]; if (!sk || sk.cd > 0) return;
-  sk.cd = Math.max(1, sk.cdMax - (sk.lvl >= 4 ? 1 : 0));
-  if (sk.name === 'Свет') { expState.light = true; updateExpBars(); }
-  if (sk.name === 'Волшебные ягоды') { hero.hp = Math.min(hero.maxHp, hero.hp + 1 + sk.lvl); updateExpBars(); }
-  gainSkillXp(sk);
-  sendExpAction('Применяю приём школы «' + hero.school + '»: ' + sk.name + ' (Ур. ' + sk.lvl + ' — ' + sk.desc + ')!');
+// Открытие контекстного меню навыков при клике на самого персонажа
+function openFighterSkillsPopup(unit) {
+  const pop = document.getElementById('fighterSkillPopup');
+  const title = document.getElementById('popupFighterTitle');
+  const list = document.getElementById('popupSkillsList');
+  if (!unit || unit.side !== 'ally') { pop.style.display = 'none'; return; }
+
+  pop.style.display = 'block';
+  title.innerText = 'Приёмы: ' + unit.name + ' (ОД: ' + unit.ap + '/' + unit.maxAp + ')';
+  list.innerHTML = '';
+
+  (unit.skills || []).forEach(sk => {
+    const b = document.createElement('button');
+    b.className = 'btn ' + (sk.cd > 0 ? '' : 'btn-gold');
+    b.style.padding = '5px 8px'; b.style.fontSize = '11px';
+    b.disabled = sk.cd > 0 || unit.ap <= 0;
+    b.innerText = sk.cd > 0 ? (sk.name + ' (КД ' + sk.cd + ')') : (sk.name + ' Ур.' + (sk.lvl || 1));
+    b.onclick = () => executeUnitSkill(unit, sk);
+    list.appendChild(b);
+  });
 }
 
-function useExpItem(idx) {
-  const it = hero.bag[idx]; if (!it) return;
-  let txt = 'Использую предмет: ' + it.name;
-  if (it.type === 'potion') { hero.hp = Math.min(hero.maxHp, hero.hp + 6); txt = 'Выпиваю зелье лечения (+6 HP)'; }
-  else if (it.type === 'bandage') { hero.hp = Math.min(hero.maxHp, hero.hp + 4); txt = 'Перевязываю раны бинтом (+4 HP)'; }
-  else if (it.type === 'trap') { txt = 'Устанавливаю охотничий капкан на пути врага!'; }
-  else if (it.type === 'smoke') { txt = 'Бросаю дымовую шашку, скрывая отряд в дыму!'; }
-  it.count--; if (it.count <= 0) hero.bag.splice(idx, 1);
-  updateExpBars(); renderExpControls(); sendExpAction(txt);
-}
+function executeUnitSkill(unit, sk) {
+  if (unit.ap <= 0 || sk.cd > 0) return;
+  sk.cd = Math.max(1, (sk.cdMax || 2) - ((sk.lvl || 1) >= 4 ? 1 : 0));
+  unit.ap--;
+  if (unit.isHero) gainSkillXp(sk, 1);
+  document.getElementById('fighterSkillPopup').style.display = 'none';
 
-function commandAlly(idx, useSkill) {
-  const p = hero.party[idx]; if (!p || p.hp <= 0) return;
-  if (useSkill && p.cd > 0) return;
-  let cmd = '';
-  if (useSkill) {
-    p.cd = Math.max(1, p.cdMax - ((p.skillLvl || 1) >= 4 ? 1 : 0));
-    if (p.skill === 'Полевой отвар' || p.skill === 'Бодрящий эликсир') { hero.hp = Math.min(hero.maxHp, hero.hp + 3); updateExpBars(); }
-    cmd = 'Приказ союзнику ' + p.name + ' (' + p.cls + ', ' + p.school + '): применить навык «' + p.skill + '» Ур.' + (p.skillLvl || 1) + ' (' + p.skillDesc + ')!';
-  } else {
-    cmd = 'Приказ союзнику ' + p.name + ' (' + p.cls + '): атаковать врага базовой атакой!';
+  if (sk.name === 'Свет') { battleState.light = true; addExpLog('sys', 'Парящий огонёк осветил арену!'); }
+  if (sk.heal > 0) {
+    unit.hp = Math.min(unit.maxHp, unit.hp + sk.heal + ((sk.lvl || 1) - 1));
+    addExpLog('gm', unit.name + ' применяет «' + sk.name + '» и восстанавливает здоровье!');
+    updateBattleHud(); drawIsoArena(); return;
   }
-  sendExpAction(cmd);
+
+  // Бьём ближайшего живого врага в радиусе умения
+  const enemy = battleState.units.find(u => u.side === 'enemy' && u.hp > 0 && Math.hypot(u.gx - unit.gx, u.gy - unit.gy) <= (sk.range || 1) + 0.5);
+  if (enemy) {
+    const dmg = (sk.dmg || 4) + Math.floor(((sk.lvl || 1) - 1) / 2);
+    applyDamageToEnemy(unit, enemy, dmg, sk.name);
+  } else {
+    addExpLog('gm', unit.name + ' применяет тактический приём «' + sk.name + '» (' + sk.desc + ')!');
+  }
+  updateBattleHud(); drawIsoArena();
+}
+
+function applyDamageToEnemy(attacker, enemy, dmg, skillName) {
+  enemy.hp = Math.max(0, enemy.hp - dmg);
+  addExpLog('gm', attacker.name + (skillName ? ' («' + skillName + '»)' : '') + ' бьёт ' + enemy.name + ' на ' + dmg + ' ур.! (HP врага: ' + enemy.hp + '/' + enemy.maxHp + ')');
+  if (enemy.hp === 0) {
+    battleState.killsThisRun++;
+    if (enemy.loot) battleState.defeatedLoot.push(enemy);
+    if (activeQuest && activeQuest.mobId === (enemy.mobTpl && enemy.mobTpl.id)) {
+      activeQuest.currentKills++;
+      addExpLog('sys', 'Прогресс контракта: ' + activeQuest.currentKills + '/' + activeQuest.targetKills);
+    }
+    if (attacker.isHero) gainCraftXp('Выживание в темноте', 0.5);
+  }
+}
+
+function drawIsoDiamond(ctx, sx, sy, fill, stroke, lw = 1) {
+  ctx.beginPath();
+  ctx.moveTo(sx, sy); ctx.lineTo(sx + ISO_TW / 2, sy + ISO_TH / 2);
+  ctx.lineTo(sx, sy + ISO_TH); ctx.lineTo(sx - ISO_TW / 2, sy + ISO_TH / 2);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function isoGridToScreen(gx, gy, cvs) { return gridToIso(gx, gy, cvs.width, cvs.height); }
+function isoScreenToGrid(sx, sy, cvs) { return isoToGrid(sx, sy, cvs.width, cvs.height); }
+function drawIsoBlock(ctx, sx, sy, h, topC, leftC, rightC) {
+  drawIsoDiamond(ctx, sx, sy - h, topC, '#181d28', 1);
+  ctx.beginPath(); ctx.moveTo(sx - ISO_TW / 2, sy + ISO_TH / 2 - h); ctx.lineTo(sx, sy + ISO_TH - h); ctx.lineTo(sx, sy + ISO_TH); ctx.lineTo(sx - ISO_TW / 2, sy + ISO_TH / 2); ctx.closePath(); ctx.fillStyle = leftC; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(sx + ISO_TW / 2, sy + ISO_TH / 2 - h); ctx.lineTo(sx, sy + ISO_TH - h); ctx.lineTo(sx, sy + ISO_TH); ctx.lineTo(sx + ISO_TW / 2, sy + ISO_TH / 2); ctx.closePath(); ctx.fillStyle = rightC; ctx.fill();
+}
+
+function drawIsoArena() {
+  const cvs = document.getElementById('isoArena');
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0, 0, W, H);
+  const cur = battleState.units[battleState.activeUnitIdx] || battleState.units[0];
+  const activeSkill = (cur && cur.side === 'ally' && battleState.selectedSkillIdx >= 0) ? cur.skills[battleState.selectedSkillIdx] : null;
+  const atkRange = activeSkill ? (activeSkill.range || 1) : (cur ? cur.range : 1);
+
+  for (let sum = 0; sum <= (ISO_GRID - 1) * 2; sum++) {
+    for (let gx = 0; gx < ISO_GRID; gx++) {
+      const gy = sum - gx;
+      if (gy < 0 || gy >= ISO_GRID) continue;
+      const { sx, sy } = isoGridToScreen(gx, gy, cvs);
+      const cell = battleState.terrain[gy][gx];
+
+      ctx.beginPath();
+      ctx.moveTo(sx, sy); ctx.lineTo(sx + ISO_TW / 2, sy + ISO_TH / 2);
+      ctx.lineTo(sx, sy + ISO_TH); ctx.lineTo(sx - ISO_TW / 2, sy + ISO_TH / 2);
+      ctx.closePath();
+      ctx.fillStyle = cell === 3 ? '#1a3852' : (gx + gy) % 2 === 0 ? '#212736' : '#1b202d';
+      ctx.fill(); ctx.strokeStyle = '#313a4f'; ctx.lineWidth = 1; ctx.stroke();
+
+      const dist = cur ? (Math.abs(gx - cur.gx) + Math.abs(gy - cur.gy)) : 99;
+      const occ = battleState.units.find(u => u.gx === gx && u.gy === gy && u.hp > 0);
+      if (cur && cur.side === 'ally' && cur.ap > 0 && dist === 1 && cell !== 1 && !occ) {
+        ctx.fillStyle = 'rgba(110, 231, 168, 0.25)'; ctx.fill();
+        ctx.strokeStyle = '#6ee7a8'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+
+      if (cell === 1) {
+        ctx.fillStyle = '#3b4459'; ctx.fillRect(sx - 16, sy - 10, 32, 22);
+        ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🪨', sx, sy + 8);
+      } else if (cell === 2) {
+        ctx.fillStyle = '#2d573c'; ctx.fillRect(sx - 14, sy - 4, 28, 16);
+        ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🛡️', sx, sy + 10);
+      } else if (cell === 3) {
+        ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💧', sx, sy + 22);
+      }
+
+      if (occ) {
+        const cx = sx, cy = sy + ISO_TH / 2;
+        const canHit = cur && cur.side === 'ally' && occ.side === 'enemy' && cur.ap > 0 && dist <= atkRange;
+
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.52);
+        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.lineWidth = 3.5;
+        ctx.strokeStyle = occ === cur ? '#f0c850' : canHit ? '#ff3b3b' : occ.side === 'ally' ? '#4da6ff' : 'rgba(255,80,80,0.45)';
+        ctx.stroke(); ctx.restore();
+
+        ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(occ.icon, cx, cy - 2);
+
+        const bw = 38;
+        ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(cx - bw / 2, cy - 30, bw, 5);
+        ctx.fillStyle = occ.side === 'ally' ? '#6ee7a8' : '#ff4d4d';
+        ctx.fillRect(cx - bw / 2, cy - 30, bw * (occ.hp / occ.maxHp), 5);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif';
+        ctx.fillText(occ.name.split(' ')[0], cx, cy - 33);
+      }
+    }
+  }
+
+  if (!battleState.light) {
+    ctx.fillStyle = 'rgba(5, 7, 14, 0.55)';
+    ctx.fillRect(0, 0, cvs.width, cvs.height);
+  }
+}
+
+function renderBattleHud() {
+  const medBox = document.getElementById('partyMedallions');
+  if (!medBox) return;
+  medBox.innerHTML = '';
+
+  battleState.units.forEach((u, idx) => {
+    if (u.side !== 'ally' || u.hp <= 0) return;
+    const d = document.createElement('div');
+    d.className = 'medallion' + (idx === battleState.activeUnitIdx ? ' active' : '') + (u.ap <= 0 ? ' acted' : '');
+    d.innerText = u.icon;
+    d.onclick = () => openFighterMenu(idx);
+    medBox.appendChild(d);
+  });
+
+  const cur = battleState.units[battleState.activeUnitIdx];
+  if (cur) {
+    document.getElementById('activeFighterLabel').innerText = 'Ход: ' + cur.name + ' (' + cur.hp + '/' + cur.maxHp + ' HP)';
+    const apBox = document.getElementById('apDotsBox'); apBox.innerHTML = '';
+    for (let i = 0; i < cur.maxAp; i++) {
+      const p = document.createElement('div');
+      p.className = 'ap-dot' + (i < cur.ap ? ' on' : '');
+      apBox.appendChild(p);
+    }
+  }
+}
+
+// Открытие всплывающего списка навыков по клику на персонажа или медальон
+function openFighterMenu(unitIdx) {
+  const u = battleState.units[unitIdx];
+  if (!u || u.side !== 'ally' || u.hp <= 0) return;
+  battleState.activeUnitIdx = unitIdx;
+  battleState.selectedSkillIdx = -1;
+  renderBattleHud(); drawIsoArena();
+
+  const popup = document.getElementById('fighterSkillPopup');
+  const list = document.getElementById('popupSkillsList');
+  document.getElementById('popupFighterTitle').innerText = u.icon + ' ' + u.name + ' — выберите действие (ОД: ' + u.ap + ')';
+  popup.style.display = 'block';
+  list.innerHTML = '';
+
+  const baseBtn = document.createElement('button');
+  baseBtn.className = 'btn'; baseBtn.style.padding = '6px 10px'; baseBtn.style.fontSize = '11px';
+  baseBtn.innerText = '⚔️ Обычная атака (дальн. ' + u.range + ')';
+  baseBtn.onclick = () => {
+    battleState.selectedSkillIdx = -1;
+    popup.style.display = 'none';
+    drawIsoArena();
+    addExpLog('sys', u.name + ': выбрана обычная атака. Нажмите на врага в красном кольце!');
+  };
+  list.appendChild(baseBtn);
+
+  (u.skills || []).forEach((sk, sIdx) => {
+    const b = document.createElement('button');
+    b.className = 'btn btn-gold'; b.style.padding = '6px 10px'; b.style.fontSize = '11px';
+    b.disabled = (sk.cd || 0) > 0 || u.ap <= 0;
+    b.innerText = (sk.cd > 0) ? (sk.name + ' (КД ' + sk.cd + ')') : (sk.name + ' Ур.' + (sk.lvl || 1));
+    b.onclick = () => {
+      if (sk.heal && sk.range === 0) {
+        if (u.ap <= 0) return;
+        u.hp = Math.min(u.maxHp, u.hp + sk.heal + (sk.lvl || 1));
+        if (u.id === 'hero') hero.hp = u.hp;
+        sk.cd = sk.cdMax || 2; u.ap--;
+        gainSkillXp(sk, 1);
+        popup.style.display = 'none';
+        addExpLog('gm', u.name + ' использует «' + sk.name + '» и восстанавливает здоровье!');
+        updateExpBars(); renderBattleHud(); drawIsoArena();
+        return;
+      }
+      battleState.selectedSkillIdx = sIdx;
+      popup.style.display = 'none';
+      drawIsoArena();
+      addExpLog('sys', u.name + ': подготовлен приём «' + sk.name + '». Нажмите на цель на арене!');
+    };
+    list.appendChild(b);
+  });
+}
+// Клик по изометрической арене: выбор своего бойца, шаг или удар по врагу
+document.addEventListener('DOMContentLoaded', () => {
+  const cvs = document.getElementById('isoArena');
+  if (!cvs) return;
+  cvs.addEventListener('click', async e => {
+    const rect = cvs.getBoundingClientRect();
+    const { gx, gy } = isoScreenToGrid(
+      ((e.clientX - rect.left) / rect.width) * cvs.width,
+      ((e.clientY - rect.top) / rect.height) * cvs.height,
+      cvs
+    );
+    if (gx < 0 || gx >= ISO_GRID || gy < 0 || gy >= ISO_GRID) return;
+
+    const clickedUnitIdx = battleState.units.findIndex(u => u.gx === gx && u.gy === gy && u.hp > 0);
+    // Если нажали на своего бойца — открываем его меню приёмов
+    if (clickedUnitIdx !== -1 && battleState.units[clickedUnitIdx].side === 'ally') {
+      openFighterMenu(clickedUnitIdx);
+      return;
+    }
+
+    const cur = battleState.units[battleState.activeUnitIdx];
+    if (!cur || cur.side !== 'ally' || cur.hp <= 0) return;
+    if (cur.ap <= 0) return addExpLog('sys', 'У ' + cur.name + ' закончились ОД! Выберите другого бойца или нажмите «Конец раунда».');
+
+    const dist = Math.abs(gx - cur.gx) + Math.abs(gy - cur.gy);
+    const activeSkill = battleState.selectedSkillIdx >= 0 ? cur.skills[battleState.selectedSkillIdx] : null;
+    const atkRange = activeSkill ? (activeSkill.range || 1) : cur.range;
+
+    // 1. Атака врага
+    if (clickedUnitIdx !== -1 && battleState.units[clickedUnitIdx].side === 'enemy') {
+      const target = battleState.units[clickedUnitIdx];
+      if (dist > atkRange) return addExpLog('sys', 'Слишком далеко! Подойдите ближе (дальность: ' + atkRange + ' кл.).');
+
+      const roll = Math.floor(Math.random() * 20) + 1;
+      const statBonus = cur.id === 'hero' ? Math.max(hero.stats['Сила'] || 0, hero.stats['Ловкость'] || 0, hero.stats['Интеллект'] || 0) : 2;
+      const skBonus = activeSkill ? (activeSkill.lvl || 1) : 0;
+      const lightPen = (!battleState.light && hero.race !== 'Дварф') ? (hero.race === 'Высший Эльф' ? -1 : -3) : 0;
+      const total = roll + statBonus + skBonus + lightPen;
+
+      cur.ap--;
+      if (activeSkill) {
+        activeSkill.cd = activeSkill.cdMax || 2;
+        if (cur.id === 'hero') gainSkillXp(activeSkill, 1);
+      }
+      battleState.selectedSkillIdx = -1;
+
+      if (roll === 1 || (roll !== 20 && total < target.ac)) {
+        addExpLog('gm', cur.name + ' бьёт по «' + target.name + '» (d20: ' + roll + ' + ' + statBonus + ' = ' + total + ' vs КД ' + target.ac + ') — ПРОМАХ!');
+      } else {
+        const baseDmg = activeSkill ? (activeSkill.dmg || 4) : cur.dmg;
+        const dmg = (baseDmg + Math.floor(Math.random() * 3) + skBonus) * (roll === 20 ? 2 : 1);
+        target.hp = Math.max(0, target.hp - dmg);
+        let msg = cur.name + (activeSkill ? ' («' + activeSkill.name + '»)' : '') + ' попадает по «' + target.name + '» (' + total + ' vs КД ' + target.ac + ') и наносит ' + dmg + ' урона!';
+        if (target.hp === 0) {
+          msg += ' 💀 Враг повержен!';
+          battleState.killsThisRun++;
+          if (activeQuest && target.tplId === activeQuest.mobId) {
+            activeQuest.currentKills = Math.min(activeQuest.targetKills, activeQuest.currentKills + 1);
+          }
+        }
+        addExpLog('gm', msg);
+      }
+
+      // Автопереключение на следующего союзника с ОД, если у текущего ОД кончились
+      if (cur.ap <= 0) {
+        const nextAlly = battleState.units.findIndex(u => u.side === 'ally' && u.hp > 0 && u.ap > 0);
+        if (nextAlly !== -1) battleState.activeUnitIdx = nextAlly;
+      }
+
+      updateExpBars(); renderBattleHud(); drawIsoArena(); saveAll();
+      checkBattleVictory();
+      return;
+    }
+
+    // 2. Перемещение по клеткам
+    if (dist === 1 && battleState.terrain[gy][gx] !== 1 && clickedUnitIdx === -1) {
+      cur.gx = gx; cur.gy = gy;
+      cur.ap--;
+      if (cur.ap <= 0) {
+        const nextAlly = battleState.units.findIndex(u => u.side === 'ally' && u.hp > 0 && u.ap > 0);
+        if (nextAlly !== -1) battleState.activeUnitIdx = nextAlly;
+      }
+      renderBattleHud(); drawIsoArena(); saveAll();
+    }
+  });
+});
+
+function checkBattleVictory() {
+  const enemiesAlive = battleState.units.some(u => u.side === 'enemy' && u.hp > 0);
+  if (!enemiesAlive) {
+    addExpLog('sys', '🏆 Все противники повержены! Не забудьте нажать «Разделать / Обыскать», чтобы собрать трофеи перед выходом на карту.');
+  }
+}
+
+// Завершение раунда и ответный ход врагов
+function endBattleRound() {
+  battleState.round++;
+  document.getElementById('fighterSkillPopup').style.display = 'none';
+
+  const enemies = battleState.units.filter(u => u.side === 'enemy' && u.hp > 0);
+  const allies = battleState.units.filter(u => u.side === 'ally' && u.hp > 0);
+
+  enemies.forEach(en => {
+    if (!allies.length) return;
+    if (en.trait === 'regen' && en.hp < en.maxHp) {
+      en.hp = Math.min(en.maxHp, en.hp + 3);
+      addExpLog('sys', en.name + ' регенерирует +3 HP!');
+    }
+    // Ищем ближайшего союзника
+    let target = allies[0], bestD = 99;
+    allies.forEach(a => {
+      const d = Math.abs(a.gx - en.gx) + Math.abs(a.gy - en.gy);
+      if (d < bestD) { bestD = d; target = a; }
+    });
+
+    // Шаг к цели, если далеко
+    if (bestD > en.range) {
+      const dx = Math.sign(target.gx - en.gx), dy = Math.sign(target.gy - en.gy);
+      const nx = en.gx + (dx !== 0 ? dx : 0), ny = en.gy + (dx === 0 ? dy : 0);
+      if (nx >= 0 && nx < ISO_GRID && ny >= 0 && ny < ISO_GRID && battleState.terrain[ny][nx] !== 1 && !battleState.units.some(u => u.gx === nx && u.gy === ny && u.hp > 0)) {
+        en.gx = nx; en.gy = ny;
+        bestD = Math.abs(target.gx - en.gx) + Math.abs(target.gy - en.gy);
+      }
+    }
+
+    // Удар врага
+    if (bestD <= en.range) {
+      const roll = Math.floor(Math.random() * 20) + 1 + 2;
+      if (roll >= target.ac) {
+        const dmg = Math.max(1, en.dmg - (target.id === 'hero' ? Object.values(hero.equipped || {}).reduce((s, it) => s + (it ? (it.absorb || 0) : 0), 0) : 0));
+        target.hp = Math.max(0, target.hp - dmg);
+        if (target.id === 'hero') hero.hp = target.hp;
+        else {
+          const p = (hero.party || []).find(x => x.id === target.id);
+          if (p) p.hp = target.hp;
+        }
+        addExpLog('gm', '⚠️ ' + en.name + ' атакует ' + target.name + ' и наносит -' + dmg + ' HP!');
+      } else {
+        addExpLog('gm', en.name + ' пытается достать ' + target.name + ', но броня отводит удар!');
+      }
+    }
+  });
+
+  // Восстановление ОД и снижение КД у отряда
+  battleState.units.forEach(u => {
+    if (u.side === 'ally' && u.hp > 0) {
+      u.ap = u.maxAp;
+      (u.skills || []).forEach(sk => { if (sk.cd > 0) sk.cd--; });
+    }
+  });
+  const firstAlive = battleState.units.findIndex(u => u.side === 'ally' && u.hp > 0);
+  battleState.activeUnitIdx = firstAlive !== -1 ? firstAlive : 0;
+
+  if (hero.hp <= 0) {
+    addExpLog('sys', '💀 Главный герой потерял сознание! Нажмите «Отступить на карту».');
+  } else {
+    addExpLog('sys', '--- Раунд ' + battleState.round + '. Очки действия отряда восстановлены! ---');
+  }
+  updateExpBars(); renderBattleHud(); drawIsoArena(); saveAll();
+}
+
+function retreatFromBattle() {
+  if (hero.hp <= 0) hero.hp = 1;
+  battleState.active = false;
+  saveAll();
+  enterOpenWorld();
+}
+
+function skinAndLootEnemies() {
+  const deadEnemies = battleState.units.filter(u => u.side === 'enemy' && u.hp <= 0 && !u.skinned);
+  if (!deadEnemies.length) return addExpLog('sys', 'Нет неразделанных туш врагов!');
+
+  const skinLvl = (hero.craftSkills.find(c => c.name === 'Свежевание и трофеи') || { lvl: 1 }).lvl;
+  deadEnemies.forEach(en => {
+    en.skinned = true;
+    const roll = Math.floor(Math.random() * 20) + 1 + (hero.stats['Ловкость'] || 0) + skinLvl;
+    const gold = 1 + Math.floor(Math.random() * 4);
+    hero.gold += gold;
+    if (roll >= 10 && en.loot) {
+      const ex = hero.bag.find(x => x.name === en.loot.name);
+      if (ex) ex.count = (ex.count || 1) + 1;
+      else hero.bag.push(Object.assign({ count: 1 }, en.loot));
+      gainCraftXp('Свежевание и трофеи', 1);
+      addExpLog('gm', '🔪 Вы разделали «' + en.name + '»: добыто «' + en.loot.name + '» и ' + gold + ' з.!');
+    } else {
+      addExpLog('gm', 'При разделке «' + en.name + '» шкура оказалась слишком изорвана, найдено лишь ' + gold + ' з.');
+    }
+  });
+  updateExpBars(); saveAll();
+}
+
+function toggleTorch() {
+  if (!battleState.light) {
+    const tIdx = hero.bag.findIndex(it => it.type === 'torch' && it.count > 0);
+    if (tIdx === -1) return alert('В рюкзаке закончились факелы!');
+    hero.bag[tIdx].count--; if (hero.bag[tIdx].count <= 0) hero.bag.splice(tIdx, 1);
+    battleState.light = true;
+    addExpLog('sys', '🔥 Факел зажжён: мрак отступил.');
+  } else {
+    battleState.light = false;
+    addExpLog('sys', '🌑 Факел потушен.');
+  }
+  updateExpBars(); drawIsoArena(); saveAll();
+}
+
+function openExpBag() {
+  const modal = document.getElementById('expBagModal');
+  const list = document.getElementById('expBagList');
+  modal.style.display = modal.style.display === 'none' ? 'block' : 'none';
+  if (modal.style.display === 'none') return;
+  list.innerHTML = hero.bag.length ? '' : '<div style="font-size:11px; color:#9aa2b8;">Рюкзак пуст.</div>';
+  hero.bag.forEach((it, i) => {
+    if (!['potion', 'bandage', 'smoke', 'trap'].includes(it.type)) return;
+    const row = document.createElement('div'); row.className = 'inv-item';
+    row.innerHTML = '<span>' + it.name + ' (x' + it.count + ')</span>';
+    const b = document.createElement('button'); b.className = 'btn btn-gold'; b.style.padding = '3px 8px'; b.style.fontSize = '11px';
+    b.innerText = 'Применить';
+    b.onclick = () => {
+      if (it.type === 'potion') { hero.hp = Math.min(hero.maxHp, hero.hp + 6); battleState.units[0].hp = hero.hp; }
+      if (it.type === 'bandage') { hero.hp = Math.min(hero.maxHp, hero.hp + 4); battleState.units[0].hp = hero.hp; }
+      it.count--; if (it.count <= 0) hero.bag.splice(i, 1);
+addExpLog('gm', hero.name + ' использует: ' + it.name + '!');
+updateExpBars(); renderBattleHud(); drawIsoArena(); openExpBag(); saveAll();
+};
+row.appendChild(b); list.appendChild(row);
+});
 }
 function updateExpBars() {
   const b = document.getElementById('expBars');
-  const arm = Object.values(hero.equipped || {}).reduce((sum, it) => sum + (it ? (it.absorb || 0) : 0), 0);
   const acTotal = getHeroAc(0).total;
-  const qGoal = (expState.quest && expState.quest.targetKills) ? (' | Враги: <b>' + (expState.killsThisRun || 0) + '/' + expState.quest.targetKills + '</b>') : '';
-  b.innerHTML = '<span class="exp-pill">HP: <b>' + hero.hp + '/' + hero.maxHp + '</b></span>' +
-    '<span class="exp-pill">КД: <b>' + acTotal + '</b> (броня ' + arm + ')</span>' +
-    '<span class="exp-pill">Свет: <b>' + (expState.light ? 'Горит' : 'Тьма (-3)') + '</b></span>' +
-    '<span class="exp-pill">Свиток: <b>' + (expState.scroll ? 'Цел' : 'Уничтожен!') + '</b>' + qGoal + '</span>';
-  document.getElementById('topResources').innerText = 'День ' + (hero.day || 1) + ' | HP: ' + hero.hp + '/' + hero.maxHp + ' | ' + hero.gold + ' з.';
+  const qGoal = activeQuest ? (' | Цель: <b>' + activeQuest.currentKills + '/' + activeQuest.targetKills + '</b>') : '';
+  b.innerHTML = '<span class="exp-pill">Раунд: <b>' + battleState.round + '</b></span>' +
+    '<span class="exp-pill">HP: <b>' + hero.hp + '/' + hero.maxHp + '</b></span>' +
+    '<span class="exp-pill">КД: <b>' + acTotal + '</b></span>' +
+    '<span class="exp-pill">Свет: <b>' + (battleState.light ? 'Есть' : 'Тьма') + '</b>' + qGoal + '</span>';
 }
-
 function addExpLog(cls, text) {
-  const log = document.getElementById('expLog');
-  if (!log) return;
-  const d = document.createElement('div');
-  d.className = 'msg ' + cls;
-  if (cls === 'gm') {
-    const clean = text.replace(/\[[^\]]+\]/g, '').replace(/\s*\|\|\s*/g, '\n').trim();
-    d.innerText = clean;
-    speakText('gm', clean);
-  } else {
-    d.innerText = text;
-  }
-  log.appendChild(d);
-  log.scrollTop = log.scrollHeight;
+const log = document.getElementById('expLog');
+if (!log) return;
+const d = document.createElement('div');
+ d.className = 'msg ' + cls;
+  const clean = text.replace(/\[[^\]]+\]/g, '').trim();
+  d.innerText = clean;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  if (cls === 'gm') speakText('gm', clean);
 }
 
 function sendCustomExp() {
   const inp = document.getElementById('expCustomInput');
   const v = inp.value.trim(); if (!v) return;
-  inp.value = ''; sendExpAction(v);
+  inp.value = ''; sendCustomBattleAction(v);
 }
 
-async function sendExpAction(actionText) {
-  if (hero.hp <= 0) return alert('Вы без сознания! Нажмите «В город» вверху экрана.');
+async function sendCustomBattleAction(actionText) {
   addExpLog('me', actionText);
-  expState.history.push({ role: 'user', content: actionText });
-  if (hero.skills) hero.skills.forEach(sk => { if (sk.cd > 0 && !actionText.includes(sk.name)) sk.cd--; });
-  if (hero.party) hero.party.forEach(p => { if (p.cd > 0 && !actionText.includes(p.skill)) p.cd--; });
-  
-  const reply = await callLiveMaster('expedition', actionText);
+  const reply = await callLiveMaster('battle_free', actionText);
   addExpLog('gm', reply);
 
-  const hpMatch = reply.match(/\[HP:([+-]\d+)\]/i);
-  if (hpMatch) hero.hp = Math.max(0, Math.min(hero.maxHp, hero.hp + parseInt(hpMatch[1], 10)));
-
-  const allyHit = reply.match(/\[ALLY_HP:([+-]\d+)\]/i);
-  if (allyHit && hero.party && hero.party.length) {
-    const alive = hero.party.filter(p => p.hp > 0);
-    if (alive.length) {
-      const target = alive[Math.floor(Math.random() * alive.length)];
-      target.hp = Math.max(0, Math.min(target.maxHp, target.hp + parseInt(allyHit[1], 10)));
+  const newSkMatch = reply.match(/\[NEW_SKILL:([^|\]]+)\|([^\]]+)\]/i);
+  if (newSkMatch) {
+    const skName = newSkMatch[1].trim(), skDesc = newSkMatch[2].trim();
+    if (!hero.skills.some(s => s.name === skName)) {
+      const created = { name: skName, desc: skDesc, range: 2, dmg: 5, cdMax: 2, cd: 0, lvl: 1, xp: 0, custom: true };
+      hero.skills.push(created);
+      if (battleState.units[0]) battleState.units[0].skills = hero.skills;
+      addExpLog('sys', '🌟 НЕВЕРОЯТНОЕ ОБУЧЕНИЕ! Вы открыли авторский приём: «' + skName + '»!');
     }
   }
 
-  if (/\[LIGHT:0\]/i.test(reply)) expState.light = false;
-  if (/\[SCROLL:0\]/i.test(reply)) expState.scroll = false;
-
-  const killMatch = reply.match(/\[KILL:([^\]]+)\]/gi);
-  if (killMatch) {
-    expState.killsThisRun = (expState.killsThisRun || 0) + killMatch.length;
-    killMatch.forEach(tag => {
-      const type = tag.replace(/\[KILL:|\]/gi, '').toLowerCase();
-      if (lairState.alive[type] > 0) lairState.alive[type]--;
+  if (/\[AMBUSH:rear\]/i.test(reply)) {
+    const tpl = MONSTERS_DB[0];
+    battleState.units.push({
+      id: 'amb_' + Date.now(), tplId: tpl.id, name: tpl.name + ' (засада)', side: 'enemy',
+      gx: 2, gy: 5, hp: tpl.hp, maxHp: tpl.hp, ap: 2, maxAp: 2, ac: tpl.ac, icon: tpl.icon, range: 1, dmg: tpl.dmg, loot: tpl.loot
     });
-    saveLair();
+    drawIsoArena();
   }
-
-  // Проверка выполнения квеста по числу побеждённых врагов или тегу [QUEST_DONE]
-  const q = expState.quest;
-  const reachedTarget = q && q.targetKills > 0 && (expState.killsThisRun || 0) >= q.targetKills;
-  if ((/\[QUEST_DONE\]/i.test(reply) || reachedTarget) && q && q.reward > 0) {
-    if (expState.scroll) {
-      hero.gold += q.reward;
-      hero.level = (hero.level || 1) + 1;
-      addExpLog('sys', 'Контракт «' + q.title + '» выполнен! Враги повержены. Награда: +' + q.reward + ' з. и новый уровень (' + hero.level + ')!');
-    } else {
-      addExpLog('sys', 'Враги повержены, но свиток контракта уничтожен — Гильдия отказала в выплате!');
-    }
-    q.reward = 0;
-  }
-
-  if (hero.hp <= 0) addExpLog('sys', 'Вы потеряли сознание от ран! Нажмите «В город», чтобы вернуться в гильдию.');
-  expState.history.push({ role: 'assistant', content: reply });
-  updateExpBars(); renderExpControls(); saveHero();
+  saveAll();
 }
 
 function getHeroAc(extraBonus = 0) {
   const dexBonus = Math.min(2, hero.stats['Ловкость'] || 0);
-  let itemAc = 0;
+  let itemAc = (hero.acMod || 0);
   if (hero.equipped) {
-    Object.values(hero.equipped).forEach(it => {
-      if (!it) return;
-      itemAc += (it.absorb || 0) + (it.acBonus || 0);
-    });
+    Object.values(hero.equipped).forEach(it => { if (it) itemAc += (it.absorb || 0); });
   }
   return { total: 10 + dexBonus + itemAc + extraBonus };
 }
+
 async function callLiveMaster(mode, userText) {
   const aiMode = localStorage.getItem('argus_ai_mode') || 'demo';
   const apiKey = localStorage.getItem('argus_api_key') || '';
   const customModel = localStorage.getItem('argus_ai_model') || '';
   const roll = Math.floor(Math.random() * 20) + 1;
 
-  // 1. Попытка запроса к реальному API нейросети, если выбран не демо-режим и есть ключ
   if (aiMode !== 'demo' && apiKey) {
-const endpoints = {
-      proxyapi: { url: 'https://proxyapi.ru', model: customModel || 'gpt-4o-mini' },
-      openrouter: { url: 'https://openrouter.ai', model: customModel || 'openai/gpt-4o-mini' },
-      deepseek: { url: 'https://deepseek.com', model: customModel || 'deepseek-chat' }
-    };    
+    const endpoints = {
+      proxyapi: { url: 'https://' + 'api.proxyapi.ru' + '/openai/v1/chat/completions', model: customModel || 'gpt-4o-mini' },
+      openrouter: { url: 'https://' + 'openrouter.ai' + '/api/v1/chat/completions', model: customModel || 'openai/gpt-4o-mini' },
+      deepseek: { url: 'https://' + 'api.deepseek' + '.com/chat/completions', model: customModel || 'deepseek-chat' }
+    };
     const cfg = endpoints[aiMode] || endpoints.proxyapi;
     const sysPrompt = mode === 'tavern'
-      ? `Ты — суровый бармен Гаррет в гильдии авантюристов «Щит Аргуса» (тёмное фэнтези). Герой: ${hero.name} (${hero.cls}, ${hero.school}). Отвечай коротко, атмосферно и по-русски.`
-      : `Ты — суровый ИИ-Мастер (ГМ) тёмного фэнтези RPG «Щит Аргуса». Герой: ${hero.name} (${hero.cls}, ${hero.school}), HP ${hero.hp}/${hero.maxHp}, Свет: ${expState.light ? 'горит' : 'тьма'}. Квест: ${expState.quest ? expState.quest.title : 'Разведка'}. Бросок игрока d20 = ${roll}. Опиши исход хода ярко (3-5 предложений) и ОБЯЗАТЕЛЬНО добавь системные теги в конце, если применимо: [HP:-X] если герой получил урон, [ALLY_HP:-X] если ранен наёмник, [KILL:enemy] если враг убит в этом ходу, [LIGHT:0] если погас факел, [SCROLL:0] если испорчен свиток, [QUEST_DONE] если цель задания полностью выполнена.`;
-
-    const msgs = [{ role: 'system', content: sysPrompt }];
-    if (mode === 'expedition' && expState.history) {
-      expState.history.slice(-6).forEach(m => msgs.push({ role: m.role, content: m.content }));
-    }
-    msgs.push({ role: 'user', content: userText + ` (Бросок d20: ${roll})` });
+      ? `Ты — суровый трактирщик Гаррет в гильдии авантюристов «Щит Аргуса» (мир Четырёх Углов, вселенная Goblin Slayer). Герой: ${hero.name} (${hero.race}, ${hero.cls}, школа ${hero.school}). Отвечай атмосферно, по делу и по-русски.`
+      : `Ты — суровый ИИ-Мастер тёмного приземлённого фэнтези (вселенная Goblin Slayer: грязь, факелы, тактика узких пещер, цена ошибки). Герой: ${hero.name} (${hero.race}, ${hero.cls}, ${hero.school}), HP ${hero.hp}/${hero.maxHp}, время суток: ${TIMES_OF_DAY[worldState.timeSlot || 0]}. Бросок игрока d20 = ${roll}. Опиши сцену живо и атмосферно (запахи, звуки, окружение, реакция отряда). Если игрок придумал крутой нестандартный боевой приём и бросок успешен (14+), можешь наградить его тегом [NEW_SKILL:Название приёма|Короткое описание]. Другие теги: [HP:-X], [REVEAL_MAP:3], [AMBUSH:rear].`;
 
     try {
       const res = await fetch(cfg.url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-        body: JSON.stringify({ model: cfg.model, messages: msgs, temperature: 0.75, max_tokens: 450 })
+        body: JSON.stringify({
+          model: cfg.model,
+          messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: userText + ' (Бросок d20: ' + roll + ')' }],
+          temperature: 0.78,
+          max_tokens: 1200
+        })
       });
       if (res.ok) {
         const data = await res.json();
         const reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
         if (reply) return reply;
-      } else {
-        addExpLog('sys', 'Ошибка API (' + res.status + '), сработал резервный локальный движок.');
       }
-    } catch (e) {
-      addExpLog('sys', 'Нет связи с API ИИ, сработал резервный локальный движок.');
-    }
+    } catch (e) {}
   }
 
-  // 2. Резервный локальный демо-движок боя (работает без интернета и без ключа)
-  const txtLow = userText.toLowerCase();
-  if (mode === 'tavern') {
-    const check = roll + (hero.stats['Восприятие'] || 0);
-    return 'Бросок общения: d20 (' + roll + ') + Восприятие = ' + check + '. Гаррет протирает стакан: «В Пограничье сейчас неспокойно, глянь на доску заказов или найми пару бойцов у стойки».';
+  const low = userText.toLowerCase();
+  if (mode === 'tavern') return 'Гаррет протирает кружку: «В Пограничье сейчас неспокойно, ' + hero.name + '. Проверь доску поручений и выходи за ворота на карту».';
+  if (low.includes('дерев') || low.includes('уступ')) {
+    return roll >= 8
+      ? 'Бросок разведки (d20: ' + roll + '): Вы ловко забрались наверх и оглядели окрестности. Туман войны рассеялся! [REVEAL_MAP:3]'
+      : 'Бросок разведки (d20: ' + roll + '): Сук хрустнул под ногой, вы сорвались вниз и ушиблись! [HP:-2]';
   }
-  const statMap = { 'Воин': 'Сила', 'Следопыт': 'Ловкость', 'Маг': 'Интеллект', 'Ремесленник': 'Ловкость' };
-  const mainStatName = statMap[hero.cls] || 'Сила';
-  const statVal = hero.stats[mainStatName] || 0;
-  let skillBonus = 0;
-  (hero.skills || []).forEach(sk => { if (userText.includes(sk.name)) skillBonus = sk.lvl || 1; });
-  const total = roll + statVal + skillBonus;
-
-  if (txtLow.includes('осмотр') || txtLow.includes('развед')) {
-    const dc = expState.light ? 10 : 13;
-    return (roll === 20 || total >= dc)
-      ? 'Осмотр: d20 (' + roll + ') + ' + statVal + ' = ' + total + ' vs DC ' + dc + ' — УСПЕХ! Вы заметили следы врагов и обошли растяжку.'
-      : 'Осмотр: d20 (' + roll + ') + ' + statVal + ' = ' + total + ' vs DC ' + dc + ' — ПРОВАЛ! В полумраке детали ускользнули.';
+  if (mode === 'battle_free' && roll >= 14) {
+    return 'Бросок тактики (d20: ' + roll + '): Ваш нестандартный манёвр сработал блестяще и застал врагов врасплох! [NEW_SKILL:Хитрый выпад|Нестандартный тактический приём в обход защиты]';
   }
-
-  const qId = expState.quest ? expState.quest.id : '';
-  const targetName = qId === 'goblin_cave' ? 'Гоблин' : qId === 'church_crypt' ? 'Скелет-страж' : qId === 'wolf_pack' ? 'Матёрый волк' : 'Разбойник';
-  const targetAc = expState.light ? 13 : 16;
-  const formula = hero.name + ' атакует («' + targetName + '»): d20 (' + roll + ') + ' + statVal + (skillBonus ? ' +' + skillBonus : '') + ' = ' + total + ' vs КД ' + targetAc;
-
-  if (roll === 1 || (roll !== 20 && total < targetAc)) {
-    const eDmg = Math.floor(Math.random() * 3) + 1;
-    return formula + ' — ПРОМАХ! || ' + targetName + ' контратакует и наносит -' + eDmg + ' HP! [HP:-' + eDmg + ']';
-  }
-  const wpnDmg = (hero.equipped && hero.equipped.mainHand ? hero.equipped.mainHand.dmg : 2) + (skillBonus > 0 ? 1 : 0);
-  const dmg = (Math.floor(Math.random() * 6) + 1 + wpnDmg) * (roll === 20 ? 2 : 1);
-  if (dmg >= 6) {
-    return formula + ' — ПРОБИТИЕ! Урон: ' + dmg + ' ед. Враг повержен! [KILL:enemy]';
-  }
-  const eDmg = Math.floor(Math.random() * 3) + 1;
-  return formula + ' — ПОПАДАНИЕ! Урон: ' + dmg + ' ед. || Раненый ' + targetName + ' огрызается: -' + eDmg + ' HP! [HP:-' + eDmg + ']';
-}
-
-function lootEnemies() {
-  if (hero.hp <= 0) return alert('Вы без сознания!');
-  if ((expState.killsThisRun || 0) <= (expState.lootedCount || 0)) {
-    return addExpLog('sys', 'Некого обыскивать — сначала победите хотя бы одного врага!');
-  }
-  expState.lootedCount = (expState.lootedCount || 0) + 1;
-  const goldFound = 2 + Math.floor(Math.random() * 5);
-  hero.gold += goldFound;
-  updateExpBars(); saveHero();
-  addExpLog('gm', 'Вы обыскали поверженного врага и нашли ' + goldFound + ' з.!');
-}
-
-function openExpBag() {
-  const modal = document.getElementById('expBagModal');
-  const list = document.getElementById('expBagList');
-  if (!modal || !list) return;
-  modal.style.display = modal.style.display === 'none' ? 'block' : 'none';
-  if (modal.style.display === 'none') return;
-  list.innerHTML = hero.bag.length ? '' : '<div style="font-size:11px; color:#9aa2b8;">Рюкзак пуст.</div>';
-  hero.bag.forEach((it, i) => {
-    const row = document.createElement('div'); row.className = 'inv-item';
-    row.innerHTML = '<span>' + it.name + (it.count ? ' (x' + it.count + ')' : '') + '</span>';
-    const b = document.createElement('button'); b.className = 'btn btn-gold'; b.style.padding = '3px 8px'; b.style.fontSize = '11px';
-    b.innerText = it.slot ? 'Надеть' : 'Применить';
-    b.onclick = () => {
-      if (it.slot) { if (hero.equipped[it.slot]) hero.bag.push(hero.equipped[it.slot]); hero.equipped[it.slot] = it; hero.bag.splice(i, 1); }
-      else { useExpItem(i); }
-      updateExpBars(); saveHero(); openExpBag();
-    };
-    row.appendChild(b); list.appendChild(row);
-  });
+  return 'Бросок судьбы (d20: ' + roll + '): Отряд продвигается вперёд, прислушиваясь к каждому шороху в тенях.';
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -1348,4 +2199,5 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
 
