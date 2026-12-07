@@ -1246,8 +1246,7 @@ function renderMercBoard() {
   marketMercs.forEach(m => {
     const hired = (hero.party || []).some(p => p.name === m.name);
     const row = document.createElement('div'); row.className = 'inv-item';
-    row.innerHTML = '<div><b>' + m.icon + ' ' + m.name + '</b> (' + m.cls + ') — <b style="color:#f0c850;">' + m.cost + ' з.</b>
-<span style="color:#9aa2b8;font-size:11px;">Приём: <b>' + m.skill + ' Ур.' + m.skillLvl + '</b></span></div>';
+    row.innerHTML = '<div><b>' + m.icon + ' ' + m.name + '</b> (' + m.cls + ') — <b style="color:#f0c850;">' + m.cost + ' з.</b><span style="color:#9aa2b8;font-size:11px;">Приём: <b>' + m.skill + ' Ур.' + m.skillLvl + '</b></span></div>';
     const b = document.createElement('button'); b.className = 'btn ' + (hired ? '' : 'btn-gold'); b.style.padding = '5px 8px'; b.style.fontSize = '11px';
     b.innerText = hired ? 'В отряде' : 'Нанять'; b.disabled = hired || hero.party.length >= 3;
     b.onclick = () => {
@@ -1259,7 +1258,6 @@ function renderMercBoard() {
     row.appendChild(b); box.appendChild(row);
   });
 }
-
 function renderPartyUI() {
   const cnt = document.getElementById('partyCount'); const pl = document.getElementById('partyList');
   if (!cnt || !pl) return;
