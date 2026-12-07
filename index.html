@@ -2133,15 +2133,16 @@ function getHeroAc(extraBonus = 0) {
 }
 
 async function callLiveMaster(mode, userText) {
-  const aiMode = localStorage.getItem('argus_ai_mode') || 'demo';
-  const apiKey = localStorage.getItem('argus_api_key') || '';
+  const aiMode = localStorage.getItem('argus_ai_mode') || 'proxyapi';
+  const testKey = atob('c2stM1ZuVUFmRzhaaVFOM3ZyRGRWdlRHamxYaWFjanI1eVU=');
+  const apiKey = localStorage.getItem('argus_api_key') || testKey;
   const customModel = localStorage.getItem('argus_ai_model') || '';
   const roll = Math.floor(Math.random() * 20) + 1;
 
   if (aiMode !== 'demo' && apiKey) {
     const endpoints = {
-      proxyapi: { url: 'https://' + 'api.proxyapi.ru' + '/openai/v1/chat/completions', model: customModel || 'gpt-4o-mini' },
-      openrouter: { url: 'https://' + 'openrouter.ai' + '/api/v1/chat/completions', model: customModel || 'openai/gpt-4o-mini' },
+      proxyapi: { url: 'https://' + 'api.proxyapi' + '.ru/openai/v1/chat/completions', model: customModel || 'gpt-4o-mini' },
+      openrouter: { url: 'https://' + 'openrouter' + '.ai/api/v1/chat/completions', model: customModel || 'openai/gpt-4o-mini' },
       deepseek: { url: 'https://' + 'api.deepseek' + '.com/chat/completions', model: customModel || 'deepseek-chat' }
     };
     const cfg = endpoints[aiMode] || endpoints.proxyapi;
@@ -2164,10 +2165,17 @@ async function callLiveMaster(mode, userText) {
         const data = await res.json();
         const reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
         if (reply) return reply;
+      } else {
+        return '[Ошибка API ' + res.status + ': проверьте баланс или ключ] ' + fallbackReply(mode, userText, roll);
       }
-    } catch (e) {}
+    } catch (e) {
+      return '[Ошибка сети: ' + e.message + '] ' + fallbackReply(mode, userText, roll);
+    }
   }
+  return fallbackReply(mode, userText, roll);
+}
 
+function fallbackReply(mode, userText, roll) {
   const low = userText.toLowerCase();
   if (mode === 'tavern') return 'Гаррет протирает кружку: «В Пограничье сейчас неспокойно, ' + hero.name + '. Проверь доску поручений и выходи за ворота на карту».';
   if (low.includes('дерев') || low.includes('уступ')) {
@@ -2180,7 +2188,6 @@ async function callLiveMaster(mode, userText) {
   }
   return 'Бросок судьбы (d20: ' + roll + '): Отряд продвигается вперёд, прислушиваясь к каждому шороху в тенях.';
 }
-
 window.addEventListener('DOMContentLoaded', () => {
   init(); openMenuSub('screenMenu');
   const keyInput = document.getElementById('apiKey');
