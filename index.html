@@ -2146,9 +2146,33 @@ async function callLiveMaster(mode, userText) {
       deepseek: { url: 'https://' + 'api.deepseek' + '.com/chat/completions', model: customModel || 'deepseek-chat' }
     };
     const cfg = endpoints[aiMode] || endpoints.proxyapi;
+     }
+const nearNode = getNearestMapNode(worldState.px, worldState.py);
+    const locContext = nearNode ? (nearNode.name + ' (' + nearNode.desc + ')') : 'Дикие земли Пограничья';
+    const questContext = activeQuest ? ('Активный контракт: ' + activeQuest.title + ' (' + activeQuest.currentKills + '/' + activeQuest.targetKills + ')') : 'Свободная разведка';
+
     const sysPrompt = mode === 'tavern'
-      ? `Ты — суровый трактирщик Гаррет в гильдии авантюристов «Щит Аргуса» (мир Четырёх Углов, вселенная Goblin Slayer). Герой: ${hero.name} (${hero.race}, ${hero.cls}, школа ${hero.school}). Отвечай атмосферно, по делу и по-русски.`
-      : `Ты — суровый ИИ-Мастер тёмного приземлённого фэнтези (вселенная Goblin Slayer: грязь, факелы, тактика узких пещер, цена ошибки). Герой: ${hero.name} (${hero.race}, ${hero.cls}, ${hero.school}), HP ${hero.hp}/${hero.maxHp}, время суток: ${TIMES_OF_DAY[worldState.timeSlot || 0]}. Бросок игрока d20 = ${roll}. Опиши сцену живо и атмосферно (запахи, звуки, окружение, реакция отряда). Если игрок придумал крутой нестандартный боевой приём и бросок успешен (14+), можешь наградить его тегом [NEW_SKILL:Название приёма|Короткое описание]. Другие теги: [HP:-X], [REVEAL_MAP:3], [AMBUSH:rear].`;
+      ? `Ты — трактирщик Гаррет в гильдии «Щит Аргуса». Герой: ${hero.name} (${hero.race}, ${hero.cls}). Отвечай кратко, живо, по делу и строго на русском языке без художественной воды.`
+      : `Ты — суровый тактический Мастер настольной RPG (дух Goblin Slayer).
+Текущее место: ${locContext}. Время: ${TIMES_OF_DAY[worldState.timeSlot || 0]}. ${questContext}.
+Герой: ${hero.name} (${hero.race}, ${hero.cls}), Восприятие: ${hero.stats['Восприятие'] || 1}. Бросок d20 = ${roll}.
+
+СТРОГИЕ ПРАВИЛА ОТВЕТА:
+1. Пиши строго на русском языке, 3–5 конкретных предложений БЕЗ поэтической воды и повторов про «ночь окутала лес».
+2. Если игрок осматривается или ищет следы — чётко назови: какие именно следы видны (отпечатки когтистых лап волков, мелкие босые следы гоблинов, кованые сапоги разбойников), куда они ведут, сколько примерно врагов и есть ли угроза рядом.
+3. Опирайся на бросок d20 (${roll}): при 12+ давай точные тактические детали; при 6 и ниже — герой видит мало или рискует попасть в засаду.
+4. Обязательно учитывай предыдущие сообщения диалога и отвечай прямо на вопрос игрока.
+5. Разрешённые теги в конце ответа: [NEW_SKILL:Название|Описание] (при крутом приёме в бою и d20 14+), [HP:-X], [REVEAL_MAP:3], [AMBUSH:rear].`;
+
+    if (!hero.tavernHistory) hero.tavernHistory = [];
+    if (!worldState.history) worldState.history = [];
+    if (!battleState.history) battleState.history = [];
+
+    const historyArr = mode === 'tavern' ? hero.tavernHistory : (battleState.active ? battleState.history : worldState.history);
+    const recentMsgs = historyArr.slice(-4);
+    const apiMessages = [{ role: 'system', content: sysPrompt }].concat(recentMsgs).concat([
+      { role: 'user', content: userText + ' (Бросок d20: ' + roll + ')' }
+    ]);
 
     try {
       const res = await fetch(cfg.url, {
@@ -2156,22 +2180,26 @@ async function callLiveMaster(mode, userText) {
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
         body: JSON.stringify({
           model: cfg.model,
-          messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: userText + ' (Бросок d20: ' + roll + ')' }],
-          temperature: 0.78,
-          max_tokens: 1200
+          messages: apiMessages,
+          temperature: 0.65,
+          max_tokens: 900
         })
       });
       if (res.ok) {
         const data = await res.json();
         const reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-        if (reply) return reply;
+        if (reply) {
+          historyArr.push({ role: 'user', content: userText });
+          historyArr.push({ role: 'assistant', content: reply });
+          if (historyArr.length > 10) historyArr.splice(0, 2);
+          return reply;
+        }
       } else {
         return '[Ошибка API ' + res.status + ': проверьте баланс или ключ] ' + fallbackReply(mode, userText, roll);
       }
     } catch (e) {
       return '[Ошибка сети: ' + e.message + '] ' + fallbackReply(mode, userText, roll);
     }
-  }
   return fallbackReply(mode, userText, roll);
 }
 
