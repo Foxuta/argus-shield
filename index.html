@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Щит Аргуса — Тёмное фэнтези RPG</title>
+  <link rel="stylesheet" href="js/style.css">
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <span class="badge" id="topBadge">Щит Аргуса</span>
+    <span id="topResources" style="color:#b8bfd1;">День 1 (Утро) | HP: 16/16 | 15 з.</span>
+  </div>
+
+  <div class="screen active" id="screenMenu">
+    <div class="fantasy-crest">[ ЩИТ АРГУСА ]</div>
+    <h1 class="fantasy-title">Щит Аргуса</h1>
+    <div class="fantasy-sub">Хроники Пограничья • Мир Четырёх Углов</div>
+    <div class="fantasy-divider"></div>
+    <button class="menu-btn-fantasy primary" id="btnContinueGame" style="display:none;" onclick="continueSavedGame()">Продолжить путь</button>
+    <button class="menu-btn-fantasy primary" onclick="openMenuSub('screenCreate')">Начать новую летопись</button>
+    <button class="menu-btn-fantasy" onclick="openMenuSub('screenAiSetup')">Настройка ИИ-Мастера (API)</button>
+    <button class="menu-btn-fantasy" onclick="openMenuSub('screenVoice')">Голос Хрониста (Озвучка)</button>
+    <button class="menu-btn-fantasy" onclick="openMenuSub('screenFeedback')">Письмо Мастеру (Отзывы)</button>
+    <div class="fantasy-divider"></div>
+    <div style="font-size:11px; color:#8a806c; font-style:italic;">«Боги кидают кости, но выживает лишь тот, кто проверяет каждый тёмный угол и считает факелы»</div>
+  </div>
+
+  <div class="screen" id="screenAiSetup">
+    <div class="card">
+      <h2>Настройка ИИ-Мастера</h2>
+      <label>Режим работы Мастера</label>
+      <select id="aiMode" onchange="toggleApiInput()">
+        <option value="proxyapi">ProxyAPI (GPT-4o-mini / Claude)</option>
+        <option value="openrouter">OpenRouter (GPT-4o-mini)</option>
+        <option value="deepseek">DeepSeek API (deepseek-chat)</option>
+        <option value="demo">Демо-режим (без ключа)</option>
+      </select>
+      <div id="apiKeyWrap" style="margin-top:8px;">
+        <label>API-ключ</label>
+        <input type="password" id="apiKey" placeholder="Вставьте API-ключ...">
+        <label style="margin-top:8px;">Модель (необязательно)</label>
+        <input type="text" id="aiModel" placeholder="Например: gpt-4o-mini">
+      </div>
+    </div>
+    <button class="btn btn-gold" onclick="openMenuSub('screenMenu')">Сохранить и вернуться в меню</button>
+  </div>
+
+  <div class="screen" id="screenVoice">
+    <div class="card">
+      <h2>Настройка озвучки ИИ</h2>
+      <label><input type="checkbox" id="voiceEnabled" style="width:auto; margin-right:6px;" onchange="saveVoiceSettings()"> Включить озвучку ответов ИИ</label>
+      <h3 style="margin-top:12px;">Голос ИИ-Мастера</h3>
+      <label>Высота: <span id="gmPitchVal">0.9</span></label>
+      <input type="range" id="gmPitch" min="0.5" max="1.5" step="0.1" value="0.9" oninput="saveVoiceSettings()">
+      <label style="margin-top:6px;">Скорость: <span id="gmRateVal">1.0</span></label>
+      <input type="range" id="gmRate" min="0.7" max="1.4" step="0.1" value="1.0" oninput="saveVoiceSettings()">
+      <button class="btn" style="margin-top:6px; width:100%;" onclick="testVoice('gm')">Прослушать ИИ-Мастера</button>
+      <h3 style="margin-top:12px;">Голос Бармена Гаррета</h3>
+      <label>Высота: <span id="npcPitchVal">0.7</span></label>
+      <input type="range" id="npcPitch" min="0.5" max="1.5" step="0.1" value="0.7" oninput="saveVoiceSettings()">
+      <button class="btn" style="margin-top:6px; width:100%;" onclick="testVoice('npc')">Прослушать Гаррета</button>
+    </div>
+    <button class="btn btn-gold" onclick="openMenuSub('screenMenu')">Назад в главное меню</button>
+  </div>
+
+  <div class="screen" id="screenFeedback">
+    <div class="card">
+      <h2>Отзывы и предложения</h2>
+      <div style="background:#151822; border:1px solid #2e3446; border-radius:8px; padding:10px; margin-bottom:8px;">
+        <span style="font-size:11px; color:#9aa2b8;">Почта:</span> <b id="contactEmailText" style="color:#f0c850; font-size:13px;"></b>
+      </div>
+      <div style="background:#151822; border:1px solid #2e3446; border-radius:8px; padding:10px; margin-bottom:10px;">
+        <span style="font-size:11px; color:#9aa2b8;">ВКонтакте:</span> <b id="contactVkText" style="color:#6ee7a8; font-size:13px;"></b>
+      </div>
+      <button class="btn" style="width:100%;" onclick="copyContacts()">Скопировать контакты</button>
+    </div>
+    <button class="btn btn-gold" onclick="openMenuSub('screenMenu')">Назад в главное меню</button>
+  </div>
+<div class="screen" id="screenCreate">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">1. Раса (Мир Четырёх Углов)</h2>
+        <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="openMenuSub('screenMenu')">В меню</button>
+      </div>
+      <div class="class-grid" id="raceGrid" style="margin-top:8px;"></div>
+      <div id="racePreview" style="margin-top:8px; padding:8px; background:#13161e; border-radius:6px; font-size:11px; color:#6ee7a8;"></div>
+    </div>
+    <div class="card">
+      <h2>2. Класс и путь</h2>
+      <div class="class-grid" id="classGrid"></div>
+    </div>
+    <div class="card">
+      <h2 id="schoolSectionTitle">3. Школа клинка / специализация</h2>
+      <div class="class-grid" id="schoolGrid"></div>
+      <div id="schoolPreview" style="margin-top:8px; padding:8px; background:#13161e; border-radius:6px; font-size:11px; color:#b8bfd1;"></div>
+    </div>
+    <div class="card">
+      <h2>4. Имя и предыстория</h2>
+      <label>Имя авантюриста</label>
+      <input type="text" id="heroName" value="Роланд">
+      <label style="margin-top:8px;">Предыстория</label>
+      <textarea id="heroBackstory" rows="2">Бывший стражник тракта, получивший фарфоровый жетон в гильдии «Щит Аргуса».</textarea>
+    </div>
+    <div class="btn-row" style="margin-bottom:24px;">
+      <button class="btn" onclick="finishCreation(false)">Сразу в гильдию</button>
+      <button class="btn btn-gold" onclick="finishCreation(true)">Тест личности (15)</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screenTest">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h2>Испытание характера</h2>
+        <span class="badge" id="testProgress">1 / 15</span>
+      </div>
+      <p id="testQuestion" style="font-size:14px; line-height:1.45; margin-bottom:12px;"></p>
+      <div id="testAnswers" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="guildHub" style="padding:0;">
+    <div class="screen active" id="tabHero">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 id="heroHeaderName">Роланд</h2>
+          <span class="badge" id="heroRankBadge">Ранг: Фарфор (0/30)</span>
+        </div>
+        <div id="heroSchoolBadge" style="font-size:12px; color:#f0c850; margin-top:2px;"></div>
+        <div id="infectionAlertBox"></div>
+        <div id="statsContainer" style="margin-top:6px;"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="margin:0;">⚔️ Активные приёмы</h3>
+          <button class="btn btn-gold" style="padding:4px 8px; font-size:11px;" onclick="openSkillCreator()">+ Создать приём</button>
+        </div>
+        <div id="skillCreatorBox" style="display:none; background:#13161e; border:1px solid #8f6810; border-radius:8px; padding:8px; margin-bottom:8px;">
+          <label>Название приёма</label>
+          <input type="text" id="newSkillName" placeholder="Например: Удар рукоятью в висок">
+          <label style="margin-top:6px;">Тактика</label>
+          <input type="text" id="newSkillDesc" placeholder="Оглушает врага в узком коридоре">
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn btn-gold" onclick="createCustomSkill()">Освоить (10 з. / 1 день)</button>
+            <button class="btn" onclick="document.getElementById('skillCreatorBox').style.display='none'">Отмена</button>
+          </div>
+        </div>
+        <div id="heroSkillsBox"></div>
+      </div>
+      <div class="card">
+        <h3>🛡️ Пассивные навыки (растут от практики)</h3>
+        <div id="passiveSkillsBox"></div>
+      </div>
+      <div class="card">
+        <h3>Черты характера и расовые особенности</h3>
+<div id="modifiersSummary"></div>
+      </div>
+      <div class="card">
+        <h3>Летопись героя</h3>
+        <p id="portraitBox" style="font-size:13px; color:#b8bfd1; line-height:1.4;"></p>
+      </div>
+      <div class="btn-row" style="margin-top:4px;">
+        <button class="btn" onclick="openMenuSub('screenMenu')">В главное меню</button>
+        <button class="btn btn-red" onclick="deleteHero()">Удалить героя</button>
+      </div>
+    </div>
+
+    <div class="screen" id="tabInv">
+      <div class="card">
+        <h3>Отряд (<span id="partyCount">1</span>/4)</h3>
+        <div id="partyList"></div>
+      </div>
+      <div class="card">
+        <h3>Кукла снаряжения (нажмите слот для снятия)</h3>
+        <div class="doll-wrap">
+          <div class="doll-col">
+            <div class="slot-box" id="slot-head" onclick="unequipSlot('head')"><span class="slot-title">Голова</span><b id="val-head">—</b></div>
+            <div class="slot-box" id="slot-chest" onclick="unequipSlot('chest')"><span class="slot-title">Тело</span><b id="val-chest">—</b></div>
+            <div class="slot-box" id="slot-legs" onclick="unequipSlot('legs')"><span class="slot-title">Ноги</span><b id="val-legs">—</b></div>
+          </div>
+          <div class="doll-center" id="dollCenterImg"></div>
+          <div class="doll-col">
+            <div class="slot-box" id="slot-mainHand" onclick="unequipSlot('mainHand')"><span class="slot-title">Правая рука</span><b id="val-mainHand">—</b></div>
+            <div class="slot-box" id="slot-offHand" onclick="unequipSlot('offHand')"><span class="slot-title">Левая рука</span><b id="val-offHand">—</b></div>
+            <div class="slot-box" id="slot-acc" onclick="unequipSlot('acc')"><span class="slot-title">Реликвия</span><b id="val-acc">—</b></div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn" onclick="sharpenWeapon()">Заточка (+1 урон, 4 з.)</button>
+          <button class="btn btn-green" onclick="useBandage()">Перевязка (+4 HP)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Рюкзак, припасы и трофеи</h3>
+        <div id="invList"></div>
+      </div>
+    </div>
+<div class="screen" id="tabGuild">
+      <div class="card" style="background:linear-gradient(135deg,#232018,#181b24); border-color:#8f6810; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <b style="color:#f0c850; font-size:14px;">Таверна «Щит Аргуса»</b>
+          <div style="font-size:11px; color:#9aa2b8;">Контракты, наёмники и отдых у очага</div>
+        </div>
+        <button class="btn btn-gold" style="padding:7px 10px; font-size:12px;" onclick="switchTab('tabCity', document.getElementById('navTabCity'))">🚪 Выйти в город</button>
+      </div>
+      <div class="card">
+        <div class="npc-header">
+          <img src="images/bartender.png" alt="Бармен Гаррет" onerror="this.style.display='none'">
+          <div>
+            <b style="color:#f0c850; font-size:14px;">Бармен Гаррет</b>
+            <p style="font-size:11px; color:#9aa2b8;">Ночлег у камина лечит раны за 3 з. (не снимает инфекцию!)</p>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn btn-green" onclick="restAtTavern()">Переночевать (полное HP + новый день, 3 з.)</button>
+        </div>
+        <div class="chat-box" id="tavernChat" style="margin-top:8px; max-height:150px;"></div>
+        <div class="btn-row" style="margin-top:8px;">
+          <input type="text" id="tavernInput" placeholder="Спросить Гаррета..." onkeydown="if(event.key==='Enter')sendTavernMsg()">
+          <button class="btn btn-gold" style="flex:0 0 70px;" onclick="sendTavernMsg()">Сказать</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Регистратура Гильдии — Активный контракт</h3>
+        <div id="activeQuestBox" style="font-size:12px; color:#9aa2b8;">Нет взятого контракта.</div>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="margin:0;">Доска поручений (Ранг: <span id="boardRankLabel">Фарфор</span>)</h3>
+          <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="generateNewBoardQuest()">Новые заказы (1 д.)</button>
+        </div>
+        <div id="questsList"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="margin:0;">Биржа наёмников (<span id="tavernPartyCount">1</span>/4)</h3>
+          <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="refreshMercs()">Обновить</button>
+        </div>
+        <div id="mercList"></div>
+      </div>
+    </div>
+
+    <div class="screen" id="tabCity">
+      <div class="city-banner">
+        <img src="images/city.png" alt="Пограничный город" onerror="this.src='images/city.jpg'; this.onerror=null;">
+        <div class="city-banner-overlay">
+          <h2 style="margin:0; font-size:18px;">Южный Пограничный Город</h2>
+          <div style="font-size:11px; color:#d8cfa8;">Улицы ремесленников, Храм Матери-Земли и ворота в дикие земли</div>
+        </div>
+      </div>
+      <div class="class-grid">
+        <div class="city-loc-card" onclick="switchTab('tabGuild', document.getElementById('navTabTavern'))">
+          <b style="color:#f0c850; font-size:13px;">🍺 Таверна «Щит Аргуса»</b>
+          <span style="font-size:11px; color:#9aa2b8; display:block; margin-top:3px;">Контракты, наёмники, трактирщик и ночлег.</span>
+        </div>
+        <div class="city-loc-card" onclick="openCitySub('cityForge')">
+          <b style="color:#f0c850; font-size:13px;">⚒️ Городская кузня</b>
+          <span style="font-size:11px; color:#9aa2b8; display:block; margin-top:3px;">Сдача трофеев в заказ (готовность на след. день) и ковка.</span>
+        </div>
+        <div class="city-loc-card" onclick="openCitySub('cityTemple')">
+          <b style="color:#6ee7a8; font-size:13px;">⛪ Храм Матери-Земли</b>
+          <span style="font-size:11px; color:#9aa2b8; display:block; margin-top:3px;">Молитва «Исцеление ран» (лечит инфекцию!) и святая вода.</span>
+        </div>
+        <div class="city-loc-card" onclick="openCitySub('cityMarket')">
+          <b style="color:#f0c850; font-size:13px;">⚖️ Торговый рынок</b>
+          <span style="font-size:11px; color:#9aa2b8; display:block; margin-top:3px;">Припасы (факелы, бинты, зелья) и скупка трофеев.</span>
+        </div>
+      </div>
+      <button class="btn btn-gold" style="width:100%; padding:12px;" onclick="enterOpenWorld()">🌲 Выйти за городские ворота (Карта мира)</button>
+      <div class="card" id="cityForge" style="display:none;">
+        <h2>⚒️ Городская кузня мастера Бруно</h2>
+        <p style="font-size:11px; color:#9aa2b8; margin-bottom:8px;">Сдайте добытые трофеи — на следующий день появится новое снаряжение и чертежи!</p>
+        <h3>Заказы в работе</h3>
+        <div id="forgeOrdersList" style="margin-bottom:10px;"></div>
+        <h3>Чертежи из трофеев</h3>
+        <div id="craftRecipesList"></div>
+      </div>
+      <div class="card" id="cityTemple" style="display:none;">
+        <h2>⛪ Храм Матери-Земли</h2>
+        <div id="templeStatusBox"></div>
+      </div>
+      <div class="card" id="cityMarket" style="display:none;">
+        <h2>⚖️ Торговый рынок Пограничья</h2>
+        <div id="shopList"></div>
+      </div>
+    </div>
+<div class="nav-tabs">
+      <div class="nav-tab active" onclick="switchTab('tabHero', this)">1. Герой</div>
+      <div class="nav-tab" onclick="switchTab('tabInv', this)">2. Рюкзак</div>
+      <div class="nav-tab" id="navTabTavern" onclick="switchTab('tabGuild', this)">3. Таверна</div>
+      <div class="nav-tab" id="navTabCity" onclick="switchTab('tabCity', this)">4. Город</div>
+    </div>
+  </div>
+
+  <div class="screen" id="screenWorld">
+    <div class="card" style="padding:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h2 style="font-size:15px; margin:0;" id="worldZoneTitle">Пограничье (У ворот города)</h2>
+        <button class="btn btn-gold" id="btnEnterCity" style="padding:4px 8px; font-size:11px;" onclick="returnToCityFromWorld()">Войти в город</button>
+      </div>
+      <div class="exp-bars" id="worldBars"></div>
+    </div>
+    <div class="world-canvas-wrap"><canvas id="worldCanvas" width="560" height="360"></canvas></div>
+    <div class="chat-box" id="worldLog" style="max-height:170px;"></div>
+    <div class="card" style="padding:10px;">
+      <div class="btn-row" style="margin-bottom:6px;">
+        <button class="btn btn-gold" id="btnExploreNode" style="padding:6px; font-size:11px; display:none;" onclick="exploreCurrentZone()">Войти в локацию</button>
+        <button class="btn" style="padding:6px; font-size:11px;" onclick="worldFreeAction('Осматриваю местность вокруг, ищу следы и засады')">Осмотр</button>
+        <button class="btn" style="padding:6px; font-size:11px;" onclick="worldFreeAction('Залезаю на высокое дерево / уступ, чтобы разведать карту вокруг')">Разведка сверху</button>
+        <button class="btn btn-green" style="padding:6px; font-size:11px;" onclick="campRest()">Привал (+3 HP, 1 факел)</button>
+      </div>
+      <div class="btn-row">
+        <input type="text" id="worldCustomInput" placeholder="Свободное действие в пути..." onkeydown="if(event.key==='Enter')sendWorldCustom()">
+        <button class="btn btn-gold" style="flex:0 0 70px;" onclick="sendWorldCustom()">Ход</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screenExpedition">
+    <div class="card" style="padding:6px 10px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="medallion-row" id="partyMedallions"></div>
+        <div>
+          <div id="activeFighterLabel" style="font-size:12px; color:#f0c850; font-weight:bold;">Ход: Роланд</div>
+          <div id="expBars" style="font-size:10px; color:#b8bfd1;">Раунд 1 • ОД: 2/2</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:4px;">
+        <button class="btn btn-gold" id="btnEnterLair" style="display:none; padding:5px 8px; font-size:11px;" onclick="enterWolfLairStage()">🕳️ В логово</button>
+        <button class="btn btn-red" style="padding:5px 8px; font-size:11px;" onclick="retreatFromBattle()">Отступить</button>
+      </div>
+    </div>
+    <div class="world-canvas-wrap"><canvas id="isoArena" width="560" height="350"></canvas></div>
+    <div class="skill-popup" id="fighterSkillPopup">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <b style="font-size:12px; color:#f0c850;" id="popupFighterTitle">Приёмы бойца</b>
+        <button class="btn" style="padding:2px 8px; font-size:10px;" onclick="document.getElementById('fighterSkillPopup').style.display='none'">Закрыть</button>
+      </div>
+      <div id="popupSkillsList" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+    </div>
+    <div id="expBagModal" style="display:none; background:#151822; border:1px solid #8f6810; border-radius:8px; padding:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <b style="font-size:12px; color:#f0c850;">Припасы в бою</b>
+        <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="document.getElementById('expBagModal').style.display='none'">Закрыть</button>
+      </div>
+      <div id="expBagList"></div>
+    </div>
+    <div class="kb-hud">
+      <div class="kb-side">
+        <button class="kb-icon-btn" onclick="openExpBag()">🎒<span>Рюкзак</span></button>
+        <button class="kb-icon-btn" onclick="skinAndLootEnemies()">🔪<span>Трофеи</span></button>
+      </div>
+      <div class="kb-log" id="expLog"></div>
+      <div class="kb-btn-grid">
+        <button class="kb-icon-btn" onclick="openCurrentFighterSkills()">⚔️<span>Приёмы</span></button>
+        <button class="kb-icon-btn" onclick="unitDefendAction()">🛡️<span>Оборона</span></button>
+        <button class="kb-icon-btn" onclick="unitWaitAction()">⏳<span>Ждать</span></button>
+        <button class="kb-icon-btn" onclick="endBattleRound()">🏁<span>Раунд</span></button>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:4px;">
+      <button class="btn" style="flex:0 0 58px; padding:7px; font-size:11px;" onclick="toggleTorch()">🔥 Свет</button>
+      <input type="text" id="expCustomInput" style="font-size:12px; padding:7px;" placeholder="Трюк (опрокинуть жаровню, зайти со спины)..." onkeydown="if(event.key==='Enter')sendCustomExp()">
+      <button class="btn btn-gold" style="flex:0 0 56px; padding:7px; font-size:11px;" onclick="sendCustomExp()">Ход</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/database.js"></script>
+<script src="js/ai_and_save.js"></script>
+<script src="js/world_guild.js"></script>
+<script src="js/battle.js"></script>
+</body>
+</html>
