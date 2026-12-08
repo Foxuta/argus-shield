@@ -1,0 +1,195 @@
+let hero = {
+  name: 'Макс', cls: 'Воин', level: 1, rank: 'Фарфор',
+  hp: 20, maxHp: 20, backstory: '', portrait: '',
+  stats: { str: 2, agi: 2, end: 2, int: 1, per: 2 },
+  states: [], skills: [], magic: null,
+  equipped: {
+    head: null,
+    rightHand: { id: 'sword1', name: 'Ополченческий меч', icon: '🗡️', type: 'weapon', slot: 'rightHand', dmg: '1d6+2', sharp: 0, desc: 'Одноручный клинок. Позволяет парировать.' },
+    chest: { id: 'armor1', name: 'Кожаный доспех', icon: '🥋', type: 'armor', slot: 'chest', absorb: 2, dur: 10, maxDur: 10, desc: 'Лёгкая броня. Поглощает 2 ед. урона.' },
+    gloves: null,
+    leftHand: { id: 'shield1', name: 'Деревянный щит', icon: '🛡️', type: 'armor', slot: 'leftHand', block: 2, desc: 'Открывает Блок щитом и стойку Черепаха.' },
+    legs: null,
+    boots: { id: 'boots1', name: 'Походные сапоги', icon: '👢', type: 'armor', slot: 'boots', desc: 'Удобны для лесных троп.' },
+    ring: null
+  },
+  inventory: [
+    { id: 'contract1', name: 'Контракт: Овраг гоблинов', icon: '📜', type: 'supply', qty: 1, desc: 'Запечатанный свиток. Не сожгите в бою!' },
+    { id: 'stone1', name: 'Точильный камень', icon: '🪨', type: 'supply', qty: 10, desc: 'Многоразовый брусок (10 зарядов). На 0 ур. риск сколов!' },
+    { id: 'bandage1', name: 'Полевой бинт', icon: '🩹', type: 'supply', qty: 2, desc: 'Останавливает кровь и лечит 4 HP.' },
+    { id: 'torch1', name: 'Факел', icon: '🔥', type: 'weapon', slot: 'leftHand', qty: 1, desc: 'Освещает темноту. Парировать им нельзя.' },
+    { id: 'spear1', name: 'Короткое копьё', icon: '🔱', type: 'weapon', slot: 'rightHand', qty: 1, desc: 'Держит врага на дистанции.' },
+    { id: 'letter1', name: 'Письмо старосты', icon: '✉️', type: 'supply', qty: 1, desc: 'Доказательство нападения на деревню.' }
+  ]
+};
+
+let currentFilter = 'all', selectedInvIndex = null, currentQ = 0, answers = [];
+
+const questions = [
+  { text: "1. Лесная тропа в сумерках. Из кустов справа слышен детский плач. Вокруг ни души. Что делаете?", hints: ["Осмотрю кусты издалека с оружием", "Побегу на плач спасать", "Проигнорирую и пойду дальше"] },
+  { text: "2. Трактирщик по ошибке дал сдачу на три золотых больше. Он занят и не заметил. Ваши действия?", hints: ["Верну лишние монеты", "Молча заберу себе", "Оставлю как плату за слухи"] },
+  { text: "3. Напарник в пещере задел растяжку, сверху сыплются камни. У вас секунда. Что сделаете?", hints: ["Рвану вытаскивать напарника", "Отпрыгну сам в сторону", "Прикрою его щитом"] },
+  { text: "4. Сдавшийся разбойник просит пощады и обещает показать тайник с припасами. Как поступите?", hints: ["Свяжу и сдам страже", "Отпущу после показа тайника", "Добью, чтобы не ударил в спину"] },
+  { text: "5. Золота хватает только на ужин в таверне или на два бинта с точильным камнем. Выбор?", hints: ["Возьму бинты и камень", "Поем перед дорогой", "Попробую взять в долг"] },
+  { text: "6. Стражник у ворот вымогает деньги у старика. Вмешаетесь?", hints: ["Вступлюсь за старика", "Пройду мимо", "Запомню лицо и доложу капитану"] },
+  { text: "7. В бою враг бросил песок в глаза. Вы ослепли, но слышите шаги рядом. Действия?", hints: ["Уйду в глухой блок и протру глаза", "Начну махать мечом наугад", "Попытаюсь отползти"] },
+{ text: "8. На доске висит дешёвый заказ на мелкое логово гоблинов, который все игнорируют. Возьмётесь?", hints: ["Возьму, иначе они расплодятся", "Буду искать заказ дороже", "Сначала спрошу бармена"] },
+  { text: "9. Вы нашли на дороге оброненный свиток контракта другого охотника. Что сделаете?", hints: ["Верну в Гильдию", "Выполню заказ сам", "Продам информацию"] },
+  { text: "10. Ночью у костра слышен хруст веток в темноте. Ваши действия?", hints: ["Тихо разбужу отряд и потушу огонь", "Брошу факел в сторону звука", "Выйду на свет и окликну"] },
+  { text: "11. Кузнец чинит меч за полцены за редкую руду из опасной расщелины. Согласитесь?", hints: ["Соглашусь, но соберу припасы", "Откажусь, заплачу золотом", "Поторгуюсь"] },
+  { text: "12. При отступлении ваш свиток контракта загорелся от искры. Потушить его или бежать?", hints: ["Собью огонь со свитка", "Брошу свиток, жизнь дороже", "Прикрою плащом на бегу"] },
+  { text: "13. Незнакомец в таверне предлагает выпить за ваш счёт и показать короткую тропу. Реакция?", hints: ["Угощу, но буду настороже", "Откажусь", "Сначала спрошу про него у бармена"] },
+  { text: "14. Впереди закрытая Красная зона (строго с 3 ур.), но следы каравана ведут туда. Действия?", hints: ["Остановлюсь и вернусь за подмогой", "Прокрадусь один", "Изучу следы у границы"] },
+  { text: "15. Ради чего герой готов рискнуть жизнью в землях Аргуса?", hints: ["Ради защиты близких и мирных", "Ради славы в Зале и золота", "Ради испытания своих сил"] }
+];
+
+function toggleKeyInput() { document.getElementById('apiKey').style.display = document.getElementById('aiMode').value === 'demo' ? 'none' : 'block'; }
+function selectClass(cls, el) { hero.cls = cls; document.querySelectorAll('.class-card').forEach(c => c.classList.remove('selected')); el.classList.add('selected'); }
+
+function startCalibration() {
+  const name = document.getElementById('heroName').value.trim();
+  const story = document.getElementById('heroBackstory').value.trim();
+  if (!name || !story) return alert('Заполните имя и предысторию!');
+  hero.name = name; hero.backstory = story;
+  document.getElementById('screenSetup').classList.remove('active');
+  document.getElementById('screenTest').classList.add('active');
+  document.getElementById('topBadge').innerText = 'Калибровка 15 сцен';
+  currentQ = 0; answers = []; renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('qCounter').innerText = `Вопрос ${currentQ + 1} из ${questions.length}`;
+  document.getElementById('qProgress').style.width = `${(currentQ / questions.length) * 100}%`;
+  document.getElementById('questionText').innerText = q.text;
+  document.getElementById('userAnswer').value = '';
+  const chips = document.getElementById('hintChips'); chips.innerHTML = '';
+  q.hints.forEach(h => {
+    const btn = document.createElement('div'); btn.className = 'chip'; btn.innerText = h;
+    btn.onclick = () => { document.getElementById('userAnswer').value = h; };
+    chips.appendChild(btn);
+  });
+}
+
+function submitAnswer() {
+  const ans = document.getElementById('userAnswer').value.trim();
+  if (!ans) return alert('Напишите действие или выберите подсказку!');
+  answers.push(ans); currentQ++;
+  if (currentQ < questions.length) renderQuestion(); else buildHeroAndOpenHub();
+}
+
+function fastCompleteTest() { while (answers.length < questions.length) answers.push(questions[answers.length].hints); buildHeroAndOpenHub(); }
+function skipToHeroHub() { hero.name = document.getElementById('heroName').value.trim() || 'Макс'; hero.backstory = document.getElementById('heroBackstory').value.trim() || 'Пришёл в гильдию.'; fastCompleteTest(); }
+
+
+.toLowerCase();
+  let cautious = (joined.match(/осмотр|издалека|тихо|провер|осторож|бармен|останов/g) || []).length;
+  let noble = (joined.match(/спас|верну|вытащ|вступ|защит|страж/g) || []).length;
+  hero.portrait = `${hero.name} — ${cautious >= 3 ? 'осторожный тактик (не верит приманкам)' : 'прямолинейный боец'}; ${noble >= 3 ? 'держит слово и прикрывает своих' : 'прагматично ставит выживание на первое место'}.`;
+
+  document.getElementById('screenSetup').classList.remove('active');
+  document.getElementById('screenTest').classList.remove('active');
+  document.getElementById('heroHub').classList.add('active');
+  document.getElementById('topBadge').innerText = 'Герой 3 в 1';
+  renderAllTabs();
+}
+
+function switchTab(num) {
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('tab' + i).classList.toggle('active', i === num);
+    document.getElementById('nav' + i).classList.toggle('active', i === num);
+  }
+}
+
+function scrollBox(id, delta) { document.getElementById(id).scrollTop += delta; }
+function renderAllTabs() {
+  document.getElementById('hubHeroTitle').innerText = `${hero.name.toUpperCase()} (${hero.cls})`;
+  document.getElementById('hubRankBadge').innerText = `Ур. ${hero.level} | ⚪ ${hero.rank}`;
+  document.getElementById('hpText').innerText = `${hero.hp} / ${hero.maxHp}`;
+  const chest = hero.equipped.chest;
+  document.getElementById('armorText').innerText = chest ? `${chest.absorb || 0} ед. (${chest.dur}/${chest.maxDur})` : '0 ед.';
+  const imgMap = { 'Воин': 'images/warrior.png', 'Следопыт': 'images/ranger.png', 'Маг': 'images/mage.png' };
+  document.getElementById('dollImg').src = imgMap[hero.cls] || 'images/warrior.png';
+
+  document.getElementById('statsContainer').innerHTML = `
+    <div class="stat-line"><span>💪 Сила</span><strong>${hero.stats.str}</strong></div>
+    <div class="stat-line"><span>🏃 Ловкость</span><strong>${hero.stats.agi}</strong></div>
+    <div class="stat-line"><span>🫀 Выносливость</span><strong>${hero.stats.end}</strong></div>
+    <div class="stat-line"><span>📘 Интеллект</span><strong>${hero.stats.int}</strong></div>
+    <div class="stat-line"><span>👁️ Восприятие</span><strong>${hero.stats.per}</strong></div>
+  `;
+  document.getElementById('modifiersSummary').innerHTML = hero.states.map(s => `<div class="stat-line"><span class="${s.type === 'buff' ? 'buff' : 'debuff'}">${s.type === 'buff' ? '🟢' : '🔴'} ${s.name}</span><strong>${s.mod}</strong></div>`).join('');
+  document.getElementById('portraitBox').innerText = hero.portrait;
+
+  const slotNames = { head: ['🪖', 'Голова'], rightHand: ['✋', 'Пр. рука'], chest: ['🥋', 'Броня'], gloves: ['🧤', 'Руки'], leftHand: ['🛡️', 'Лев. рука'], legs: ['👖', 'Поножи'], boots: ['👢', 'Сапоги'], ring: ['💍', 'Кольцо'] };
+  Object.keys(slotNames).forEach(k => {
+    const el = document.getElementById(`slot-${k}`), item = hero.equipped[k];
+    if (item) { el.classList.add('filled'); el.innerHTML = `<span class="s-icon">${item.icon}</span><span class="s-lbl">${item.name}</span>`; }
+    else { el.classList.remove('filled'); el.innerHTML = `<span class="s-icon" style="opacity:0.35;">${slotNames[k]}</span><span class="s-lbl">${slotNames[k]}</span>`; }
+  });
+
+  const rh = hero.equipped.rightHand, lh = hero.equipped.leftHand;
+  let stance = 'Подвижная (Уклонение)';
+  if (rh && lh && lh.id.includes('shield')) stance = 'Боевая (Парирование + Блок)';
+  else if (!rh && lh && lh.id.includes('shield')) stance = 'Черепаха (Щит 2 руками)';
+  else if (rh) stance = 'Боевая (Парирование)';
+  document.getElementById('stanceText').innerText = `Стойка: ${stance}`;
+  renderInventoryGrid();
+
+  document.getElementById('detailedStates').innerHTML = hero.states.map(s => `<div style="border-left:3px solid ${s.type === 'buff' ? 'var(--green)' : 'var(--red)'}; padding-left:8px;"><div class="${s.type === 'buff' ? 'buff' : 'debuff'}" style="font-weight:bold;">${s.type === 'buff' ? '🟢' : '🔴'} ${s.name} (${s.mod})</div><div style="font-size:12px; color:var(--muted);">${s.desc}</div></div>`).join('');
+  if (hero.magic) {
+    document.getElementById('magicCard').style.display = 'block';
+    document.getElementById('magicDetails').innerHTML = `<div>Ячейки 1-го круга: <strong>${'■ '.repeat(hero.magic.slots1)}</strong> (${hero.magic.slots1}/${hero.magic.maxSlots1})</div><div style="font-size:12px; color:var(--muted);">Медитация: ${hero.magic.meditationDays}/3 суток</div><div style="font-size:12px;">• ${hero.magic.spells.join('
+• ')}</div>`;
+  } else { document.getElementById('magicCard').style.display = 'none'; }
+  document.getElementById('detailedSkills').innerHTML = hero.skills.map(sk => `<div style="border-bottom:1px dashed #2e241b; padding-bottom:6px;"><div style="display:flex; justify-content:space-between;"><strong>${sk.name}</strong><span style="color:var(--gold);">Ур. ${sk.lvl} (${sk.bonus})</span></div><div style="font-size:12px; color:var(--muted);">${sk.desc}</div></div>`).join('');
+}
+
+function filterInv(type, el) { currentFilter = type; selectedInvIndex = null; docum
+
+
+ent.querySelectorAll('.inv-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderInventoryGrid(); }
+
+function renderInventoryGrid() {
+  const grid = document.getElementById('invGrid'); grid.innerHTML = '';
+  const filtered = hero.inventory.map((item, idx) => ({ item, idx })).filter(x => currentFilter === 'all' || x.item.type === currentFilter);
+  for (let i = 0; i < 10; i++) {
+    const cell = document.createElement('div'); cell.className = 'inv-cell';
+    if (filtered[i]) {
+      const { item, idx } = filtered[i];
+      if (selectedInvIndex === idx) cell.classList.add('selected');
+      cell.innerHTML = `<span class="i-icon">${item.icon}</span>${item.qty > 1 ? `<span class="i-qty">x${item.qty}</span>` : ''}`;
+      cell.onclick = () => selectInvItem(idx);
+    }
+    grid.appendChild(cell);
+  }
+}
+
+function selectInvItem(idx) {
+  selectedInvIndex = idx; renderInventoryGrid(); const item = hero.inventory[idx];
+  let btn = item.slot ? `<button class="mini-btn" onclick="equipFromInv(${idx})">✋ Взять / Надеть</button>` : item.id === 'stone1' ? `<button class="mini-btn" onclick="sharpenWeapon(${idx})">⚔️ Наточить</button>` : item.id === 'bandage1' ? `<button class="mini-btn" onclick="useBandage(${idx})">🩹 Бинт</button>` : '';
+  document.getElementById('itemActionBar').innerHTML = `<div style="flex:1; min-width:0;"><strong style="color:var(--gold);">${item.icon} ${item.name}</strong><div style="font-size:11px; color:var(--muted);">${item.desc}</div></div>${btn}`;
+}
+
+function equipFromInv(idx) {
+  const item = hero.inventory[idx]; if (!item || !item.slot) return;
+  const old = hero.equipped[item.slot]; hero.equipped[item.slot] = item; hero.inventory.splice(idx, 1);
+  if (old) hero.inventory.push(old); selectedInvIndex = null; renderAllTabs();
+}
+
+function unequipSlot(k) { const item = hero.equipped[k]; if (!item) return; hero.equipped[k] = null; hero.inventory.push(item); renderAllTabs(); }
+
+function sharpenWeapon(idx) {
+  const w = hero.equipped.rightHand; if (!w) return alert('Возьмите оружие в правую руку!');
+  const stone = hero.inventory[idx], roll = Math.floor(Math.random() * 20) + 1;
+  if (roll <= 12) { stone.qty -= 3; hero.states.push({ type: 'debuff', name: 'Сколы на клинке', mod: '-1 к урону', desc: 'Исправит только Кузнец.' }); alert(`Бросок d20: ${roll}. Камень сорвался (-3 заряда), на оружии сколы!`); }
+  else { stone.qty -= 1; hero.states.push({ type: 'buff', name: 'Острое лезвие', mod: '+1 к урону', desc: 'Свежезаточенный клинок.' }); alert(`Бросок d20: ${roll}. Успешно наточено (+1 к урону)!`); }
+  if (stone.qty <= 0) hero.inventory.splice(idx, 1); selectedInvIndex = null; renderAllTabs();
+}
+
+function useBandage(idx) { hero.hp = Math.min(hero.maxHp, hero.hp + 4); hero.inventory[idx].qty -= 1; if (hero.inventory[idx].qty <= 0) hero.inventory.splice(idx, 1); selectedInvIndex = null; renderAllTabs(); }
+function prepareWeapons() { alert('Снаряжение подготовлено! В Шаге 3 эта кнопка откроет комнаты Гильдии «Щит Аргуса».'); }
+function getFallbackSvg() { return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://w3.org" width="120" height="190" viewBox="0 0 120 190"><circle cx="60" cy="32" r="18" fill="#5c4733" stroke="#d4a359" stroke-width="2"/><path d="M35 58 L85 58 L92 115 L28 115 Z" fill="#3a2e23" stroke="#d4a359" stroke-width="2"/><rect x="36" y="115" width="18" height="60" rx="5" fill="#2c2219" stroke="#8c6d46"/><rect x="66" y="115" width="18" height="60" rx="5" fill="#2c2219" stroke="#8c6d46"/><text x="60" y="92" font-size="11" fill="#d4a359" text-anchor="middle">${hero.cls}</text></svg>`); }
+
+
+
