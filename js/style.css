@@ -189,27 +189,59 @@ max-width: 720px {
   min-height: 150px;
   margin-bottom: 8px;
 }
-
-.trade-offer-col {
-  background: #12151e;
-  border: 1px dashed #4a3d28;
-  border-radius: 6px;
-  padding: 5px;
-  max-height: 200px;
-  overflow-y: auto;
-}
+/* === ЕДИНЫЙ МОБИЛЬНЫЙ ФИКС ВЁРСТКИ === */
 * { box-sizing: border-box; }
-html, body { max-width: 100%; overflow-x: hidden; }
-.app { padding-bottom: 165px !important; }
-.bottom-nav, .nav-bar { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 4px !important; }
-.screen { display: none !important; }
-.screen.active { display: block !important; }
-.app { padding-bottom: 85px !important; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+.app {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start !important;
+  padding-bottom: 68px !important;
+}
+.screen {
+  display: none !important;
+  width: 100%;
+  padding-top: 6px !important;
+  margin-top: 0 !important;
+  flex: none !important;
+}
+.screen.active {
+  display: block !important;
+}
+.world-canvas-wrap, .world-canvas-wrap canvas {
+  width: 100% !important;
+  height: auto !important;
+  display: block;
+}
+.card {
+  width: 100%;
+  overflow-x: hidden;
+  word-wrap: break-word;
+}
 .nav-tabs, .bottom-nav, .nav-bar {
+  position: fixed !important;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 540px;
+  margin: 0 auto;
   display: grid !important;
   grid-template-columns: repeat(4, 1fr) !important;
   gap: 4px !important;
   padding: 5px 6px !important;
+  background: #0f1422 !important;
+  border-top: 1px solid #2b354f !important;
+  z-index: 999;
 }
 .nav-tab {
   padding: 8px 2px !important;
