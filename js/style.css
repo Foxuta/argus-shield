@@ -202,3 +202,6 @@ max-width: 720px {
 html, body { max-width: 100%; overflow-x: hidden; }
 .app { padding-bottom: 165px !important; }
 .bottom-nav, .nav-bar { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 4px !important; }
+.screen { display: none !important; }
+.screen.active { display: block !important; }
+.app { padding-bottom: 85px !important; }
