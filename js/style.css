@@ -13,4 +13,65 @@
 .trade-slot-price { color: #f0c850; font-weight: bold; margin-top: 3px; font-size: 10px; }
 .trade-scales { display: flex; justify-content: space-around; align-items: center; background: #1e1a14; border: 1px solid #8a6930; border-radius: 6px; padding: 6px; margin-bottom: 8px; font-size: 12px; font-weight: bold; }
 .trade-offer-split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1; min-height: 120px; margin-bottom: 8px; }
-.trade-offer-col { background: #12151e; border: 1px dashed #4a3d28; border-radius: 6px; padding: 5px; max-height: 180px; overflow-y: auto; }
+.trade-offer-col { background: #12151e; border: 1px dashed #4a3d28; border-radius: 6px; padding: 5px; max-height: 180px; overflow-y: auto; } /* === ГОРИЗОНТАЛЬНЫЙ БОЙ НА ТЕЛЕФОНЕ (КНОПКИ ПО БОКАМ, АРЕНА НА ВЕСЬ ЭКРАН) === */
+max-height: 560px and (orientation: landscape) {
+  .top-bar { display: none !important; }
+  .app { max-width: 100% !important; padding-bottom: 0 !important; }
+  #screenExpedition.active {
+    display: grid !important;
+    grid-template-columns: 74px 1fr 94px !important;
+    grid-template-rows: 34px 1fr 32px !important;
+    gap: 4px !important;
+    padding: 4px 6px !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  #screenExpedition > .card:first-child {
+    grid-column: 1 / -1 !important;
+    padding: 2px 8px !important;
+  }
+  #screenExpedition > .world-canvas-wrap {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 100% !important;
+  }
+  #isoArena {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+  }
+  .kb-hud {
+    display: contents !important;
+  }
+  .kb-side {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+  .kb-btn-grid {
+    grid-column: 3 !important;
+    grid-row: 2 !important;
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+  }
+  .kb-log {
+    grid-column: 1 / 3 !important;
+    grid-row: 3 !important;
+    height: 30px !important;
+    padding: 2px 6px !important;
+  }
+  #screenExpedition > .btn-row {
+    grid-column: 3 !important;
+    grid-row: 3 !important;
+    margin: 0 !important;
+  }
+  #expCustomInput { display: none !important; }
+  .kb-icon-btn { min-height: 34px !important; padding: 2px !important; font-size: 13px !important; }
+}
