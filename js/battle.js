@@ -1,6 +1,222 @@
-const HEX_COLS = 7, HEX_ROWS = 5, HEX_R = 38;
+const HEX_COLS = 9, HEX_ROWS = 6, HEX_R = 42;
 const arenaBgCache = {};
 let floatingTexts = [];
+const unitSpriteCache = {};
+let activeAnim = null;
+let vfxList = [];
+let shakeTime = 0;
+let shakePower = 0;
+
+function triggerScreenShake(power = 7, duration = 0.35) {
+  shakePower = power;
+  shakeTime = duration;
+  requestAnimationFrame(stepBattleAnim);
+}
+
+function triggerUnitAnim(unit, type, targetGx, targetGy) {
+  if (!unit) return;
+  activeAnim = { unitId: unit.id, type, fromGx: unit.gx, fromGy: unit.gy, toGx: targetGx, toGy: targetGy, t: 0 };
+  if (type === 'bite' || type === 'strike' || type === 'shield_bash') {
+    vfxList.push({ gx: targetGx, gy: targetGy, kind: type, t: 0 });
+  } else if (type === 'shield') {
+    vfxList.push({ gx: unit.gx, gy: unit.gy, kind: 'shield', t: 0 });
+  } else if (type === 'shot') {
+    vfxList.push({ gx: unit.gx, gy: unit.gy, tx: targetGx, ty: targetGy, kind: 'shot', t: 0 });
+  }
+  requestAnimationFrame(stepBattleAnim);
+}
+
+function stepBattleAnim() {
+  let running = false;
+  if (activeAnim) {
+    activeAnim.t += 0.015;
+    if (activeAnim.t >= 1) activeAnim = null;
+    else running = true;
+  }
+  if (shakeTime > 0) {
+    shakeTime = Math.max(0, shakeTime - 0.015);
+    if (shakeTime > 0) running = true;
+  }
+  vfxList.forEach(v => { v.t += 0.015; });
+  vfxList = vfxList.filter(v => v.t < 1);
+  if (vfxList.length > 0) running = true;
+  if (battleState.active) drawIsoArena();
+  if (running) requestAnimationFrame(stepBattleAnim);
+}
+
+function getCleanUnitSprite(key) {
+  if (unitSpriteCache[key]) return unitSpriteCache[key];
+  const entry = { ready: false, canvas: null };
+  unitSpriteCache[key] = entry;
+  const img = new Image();
+  img.src = 'images/units/' + key + '.png';
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0);
+    try {
+      const id = x.getImageData(0, 0, c.width, c.height);
+      const d = id.data;
+      const w = c.width, h = c.height;
+      const visited = new Uint8Array(w * h);
+      const stack = [0, w - 1, (h - 1) * w, h * w - 1];
+      const bgR = d[0], bgG = d[1], bgB = d[2];
+      const isBg = i => {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const diffCorner = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        return diffCorner < 85 || (max < 75) || (min > 175 && max - min < 40);
+      };   
+      while (stack.length) {
+        const p = stack.pop();
+        if (p < 0 || p >= w * h || visited[p]) continue;
+        visited[p] = 1;
+        const idx = p * 4;
+        if (isBg(idx)) {
+          d[idx + 3] = 0;
+          const px = p % w, py = (p / w) | 0;
+          if (px > 0) stack.push(p - 1);
+          if (px < w - 1) stack.push(p + 1);
+          if (py > 0) stack.push(p - w);
+          if (py < h - 1) stack.push(p + w);
+        }
+      }
+      x.putImageData(id, 0, 0);
+    } catch (e) {}
+    entry.canvas = c;
+    entry.ready = true;
+    if (battleState.active) drawIsoArena();
+  };
+  return entry;
+}
+
+function getUnitSpriteKey(occ) {
+  if (occ.side === 'enemy') {
+    if (/гоблин.*луч|стрел/i.test(occ.name)) return 'goblin_archer';
+    if (/гоблин/i.test(occ.name)) return 'goblin';
+    if (occ.isAlpha) return 'wolf_alpha';
+    if (/волк/i.test(occ.name)) return 'wolf';
+    return null;
+  }
+  const cls = occ.isHero ? hero.cls : (occ.allyRef ? occ.allyRef.cls : 'Воин');
+  if (cls === 'Следопыт') return 'ranger';
+  if (cls === 'Ремесленник') return 'artisan';
+  if (cls === 'Маг') return 'mage';
+  if (cls === 'Жрец') return 'priest';
+  return 'warrior';
+}
+
+function rollDice(sides) {
+  return 1 + Math.floor(Math.random() * sides);
+}
+
+function getStatMod(val) {
+  return Math.floor(((val || 10) - 10) / 2);
+}
+
+function calcAttackDamage(attacker, isRanged, isCrit) {
+  let diceSides = 6;
+  let sharpBonus = 0;
+  let buffBonus = attacker.dmgBuff || 0;
+  let statMod = 0;
+  let passBonus = 0;
+
+  if (attacker.isHero) {
+    const wpn = hero.equip && hero.equip.mainHand;
+    if (wpn) {
+      diceSides = wpn.dice || (/двуруч|секир|длинн|арбалет|молот/i.test(wpn.name) ? 8 : /кинжал/i.test(wpn.name) ? 4 : 6);
+      sharpBonus = wpn.sharp || 0;
+    } else {
+      diceSides = 2;
+    }
+    const statVal = isRanged ? hero.stats.dex : hero.stats.str;
+    statMod = getStatMod(statVal);
+    passBonus = isRanged
+      ? Math.floor(getPassiveLevel('archery') / 3)
+      : Math.floor(getPassiveLevel('blade') / 3);
+  } else if (attacker.side === 'ally') {
+    const statVal = isRanged ? (attacker.dex || 14) : (attacker.str || 14);
+    statMod = getStatMod(statVal);
+  } else {
+    diceSides = attacker.isAlpha ? 8 : 6;
+    statMod = attacker.strMod != null ? attacker.strMod : (attacker.isAlpha ? 3 : 2);
+  }
+
+  const d1 = rollDice(diceSides);
+  const d2 = isCrit ? rollDice(diceSides) : 0;
+  const diceTotal = d1 + d2;
+  const extra = sharpBonus + buffBonus + passBonus;
+  const total = Math.max(1, diceTotal + statMod + extra);
+
+  const statName = isRanged ? 'Лов' : 'Сил';
+  let breakdown = (isCrit ? '2к' : '1к') + diceSides + '[' + diceTotal + ']';
+  if (statMod !== 0) breakdown += (statMod > 0 ? ' + ' : ' - ') + statName + '[' + Math.abs(statMod) + ']';
+  if (extra > 0) breakdown += ' + Бафф[' + extra + ']';
+
+  return { total, breakdown };
+}
+function addBattleCorpse(u) {
+  if (!u || !battleState.corpses) return;
+  const isBeast = /волк|вожак|медведь|паук|зверь|аллигатор/i.test(u.name);
+  battleState.corpses.push({
+    gx: u.gx,
+    gy: u.gy,
+    name: u.name,
+    icon: u.icon || '💀',
+    isBeast,
+    isAlpha: !!u.isAlpha,
+    looted: isBeast,
+    skinned: !isBeast,
+    gold: isBeast ? 0 : (1 + Math.floor(Math.random() * 3)),
+    lootName: isBeast ? (u.isAlpha ? 'Клык вожака' : 'Волчья шкура') : 'Ухо гоблина'
+  });
+}
+
+function useShieldBash(actor, target) {
+  if (!actor || !target || actor.ap < 1) return false;
+  const hasShield = actor.isHero
+    ? (hero.equip && hero.equip.offHand && /щит/i.test(hero.equip.offHand.name))
+    : (actor.cls === 'Воин' || actor.cls === 'Жрец');
+  if (!hasShield) {
+    addExpLog('sys', 'Для «Удара щитом» нужен экипированный щит!');
+    return true;
+  }
+  actor.ap -= 1;
+  const strMod = actor.isHero ? getStatMod(hero.stats.str) : 2;
+  const shieldLvl = actor.isHero ? getPassiveLevel('shield') : 1;
+  const dmg = Math.max(1, rollDice(4) + strMod + Math.floor(shieldLvl / 2));
+  target.hp = Math.max(0, target.hp - dmg);
+  addFloatingText(target.gx, target.gy, '-' + dmg + ' (Щит!)', '#38bdf8');
+  if (typeof triggerUnitAnim === 'function') triggerUnitAnim(actor, 'shield_bash', target.gx, target.gy);
+  if (typeof triggerScreenShake === 'function') triggerScreenShake(7, 0.3);
+
+  const dc = 10 + strMod + Math.floor(shieldLvl / 2);
+  const enemySave = rollDice(20) + (target.strMod || 2);
+  if (enemySave < dc && target.hp > 0) {
+    const dx = Math.sign(target.gx - actor.gx);
+    const dy = Math.sign(target.gy - actor.gy);
+    const nx = target.gx + dx;
+    const ny = target.gy + dy;
+    const blocked = nx < 0 || nx >= GRID_COLS || ny < 0 || ny >= GRID_ROWS ||
+      battleState.units.some(u => u.hp > 0 && u.gx === nx && u.gy === ny) ||
+      (battleState.terrain || []).some(t => t.gx === nx && t.gy === ny && t.block);
+    if (!blocked) {
+      target.gx = nx;
+      target.gy = ny;
+      addExpLog('sys', '🛡️ ' + actor.name + ' бьёт щитом (' + dmg + ' ур.) и отбрасывает ' + target.name + ' назад!');
+    } else {
+      target.hp = Math.max(0, target.hp - 2);
+      target.prone = true;
+      addExpLog('sys', '💥 ' + actor.name + ' впечатывает ' + target.name + ' щитом в преграду (+2 ур., сбит с ног)!');
+    }
+  } else {
+    addExpLog('sys', '🛡️ ' + actor.name + ' наносит удар щитом (' + dmg + ' ур.), но ' + target.name + ' устоял на ногах.');
+  }
+  if (actor.isHero) gainPassiveXp('shield', 1);
+  return true;
+}
 
 function getArenaBgImage(biome) {
   let key = 'forest';
@@ -31,7 +247,7 @@ function animateFloatingTexts() {
 }
 
 function hexToScreen(col, row) {
-  const ox = 82, oy = 68;
+  const ox = 86, oy = 115;
   const dx = HEX_R * 1.65;
   const dy = HEX_R * 1.18;
   const sx = ox + col * dx + (row % 2 === 1 ? dx * 0.5 : 0);
@@ -146,7 +362,7 @@ const effectiveBiome = (hasLairAfter && stage === 1) ? 'lair_entrance' : biome;
   battleState = {
     active: true, biome: effectiveBiome, stage, hasLairAfter, round: 1, activeUnitIdx: 0, selectedSkillIdx: -1,
     light: stage === 2 ? (hasTorch || hero.darkVision) : (!isNight || hasTorch || hero.darkVision),
-    scroll: true, killsThisRun: 0, terrain: generateBiomeTerrain(biome), units, history: []
+    scroll: true, killsThisRun: 0, terrain: generateBiomeTerrain(biome), units, corpses: [], history: []
   };
   document.getElementById('btnEnterLair').style.display = 'none';
   openMenuSub('screenExpedition');
@@ -180,6 +396,13 @@ function drawIsoArena() {
   const W = cvs.width, H = cvs.height;
   ctx.clearRect(0, 0, W, H);
 
+  ctx.save();
+  if (shakeTime > 0) {
+    const dx = (Math.random() - 0.5) * 2 * shakePower * shakeTime;
+    const dy = (Math.random() - 0.5) * 2 * shakePower * shakeTime;
+    ctx.translate(dx, dy);
+  }
+
   const bgImg = getArenaBgImage(battleState.biome);
   if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
     ctx.drawImage(bgImg, 0, 0, W, H);
@@ -205,10 +428,13 @@ function drawIsoArena() {
       const dist = cur ? hexDist(cur.gx, cur.gy, c, r) : 99;
       const canMove = cur && cur.side === 'ally' && !cur.prone && cur.ap > 0 && dist <= cur.ap && dist > 0 && cell !== 1 && !occ;
 
-      let fill = cell === 3 ? 'rgba(30, 90, 130, 0.42)' : 'rgba(255, 240, 190, 0.06)';
-      let stroke = 'rgba(195, 175, 110, 0.30)';
-      let lw = 1.2;
-      if (canMove) { fill = 'rgba(110, 220, 120, 0.24)'; stroke = 'rgba(130, 245, 140, 0.78)'; lw = 2; }
+      let fill = cell === 3 ? 'rgba(30, 90, 130, 0.42)' : cell === 1 ? 'rgba(45, 52, 68, 0.55)' : 'rgba(235, 205, 145, 0.14)';
+      let stroke = cell === 1 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(245, 222, 165, 0.38)';
+      let lw = 1.4;
+      const canAtk = cur && cur.side === 'ally' && occ && occ.side === 'enemy' && cur.ap > 0 && dist <= atkRange + (cur.ap - 1);
+      if (occ && occ === cur) { fill = 'rgba(250, 204, 21, 0.28)'; stroke = '#facc15'; lw = 2.2; }
+      else if (canAtk) { fill = 'rgba(239, 68, 68, 0.28)'; stroke = '#ef4444'; lw = 2.0; }
+      else if (canMove) { fill = 'rgba(74, 222, 128, 0.26)'; stroke = '#4ade80'; lw = 1.8; }
       drawHexPoly(ctx, sx, sy, HEX_R - 2, fill, stroke, lw);
 
       if (cell === 1) {
@@ -217,31 +443,128 @@ function drawIsoArena() {
         ctx.font = '20px "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('📦', sx, sy + 6);
       }
 
-      if (occ) {
+      const corpse = (battleState.corpses || []).find(cr => cr.gx === c && cr.gy === r);
+      if (corpse) {
+        ctx.save();
+        ctx.translate(sx, sy + 5);
+        ctx.scale(1, 0.55);
+        ctx.fillStyle = 'rgba(136, 19, 55, 0.65)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(sx, sy + 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.globalAlpha = (corpse.looted && corpse.skinned) ? 0.45 : 0.85;
+        ctx.font = (corpse.isAlpha ? '24px' : '20px') + ' "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(corpse.icon, 0, 4);
+        ctx.restore();
+        if (!corpse.looted || !corpse.skinned) {
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillStyle = '#facc15';
+          ctx.textAlign = 'center';
+          ctx.fillText(corpse.isBeast ? '🔪' : '🔍', sx + 14, sy - 6);
+        }
+      }  
+     
+     if (occ) {
+        let drawX = sx, drawY = sy, tiltAngle = 0, flashHit = false;
+        if (activeAnim) {
+          const src = hexToScreen(activeAnim.fromGx, activeAnim.fromGy);
+          const dst = hexToScreen(activeAnim.toGx, activeAnim.toGy);
+          const p = activeAnim.t;
+
+          if (activeAnim.unitId === occ.id) {
+            if (activeAnim.type === 'pounce') {
+              const arc = Math.sin(p * Math.PI) * 42;
+              const prog = p < 0.6 ? (p / 0.6) * 0.72 : (1 - (p - 0.6) / 0.4) * 0.72;
+              drawX = sx + (dst.sx - sx) * prog;
+              drawY = sy + (dst.sy - sy) * prog - arc;
+              tiltAngle = (dst.sx >= sx ? 1 : -1) * Math.sin(p * Math.PI) * 0.35;
+            } else if (activeAnim.type === 'strike' || activeAnim.type === 'shield_bash' || activeAnim.type === 'bite') {
+              let lunge = 0;
+              if (p < 0.25) {
+                lunge = -(p / 0.25) * 0.14;
+                tiltAngle = (dst.sx >= sx ? -1 : 1) * (p / 0.25) * 0.28;
+              } else if (p < 0.45) {
+                const k = (p - 0.25) / 0.2;
+                lunge = -0.14 + k * 0.74;
+                tiltAngle = (dst.sx >= sx ? 1 : -1) * (-0.28 + k * 0.68);
+              } else if (p < 0.65) {
+                lunge = 0.60;
+                tiltAngle = (dst.sx >= sx ? 1 : -1) * 0.40;
+              } else {
+                const k = 1 - (p - 0.65) / 0.35;
+                lunge = 0.60 * k;
+                tiltAngle = (dst.sx >= sx ? 1 : -1) * 0.40 * k;
+              }
+              drawX = sx + (dst.sx - sx) * lunge;
+              drawY = sy + (dst.sy - sy) * lunge;
+            } else if (activeAnim.type === 'shot') {
+              const dirX = dst.sx >= sx ? 1 : -1;
+              if (p < 0.42) {
+                const drawP = p / 0.42;
+                drawX -= dirX * drawP * 6;
+                tiltAngle = -dirX * drawP * 0.16;
+              } else if (p < 0.58) {
+                const relP = 1 - (p - 0.42) / 0.16;
+                drawX += dirX * relP * 4;
+                tiltAngle = dirX * relP * 0.12;
+              }
+            }
+          } else if (occ.gx === activeAnim.toGx && occ.gy === activeAnim.toGy && p >= 0.42 && p <= 0.85) {
+            const hitP = (p - 0.42) / 0.43;
+            const recoil = Math.sin(hitP * Math.PI) * 14;
+            const dirX = Math.sign(dst.sx - src.sx) || 1;
+            drawX += dirX * recoil;
+            tiltAngle = dirX * Math.sin(hitP * Math.PI) * 0.25;
+            flashHit = hitP < 0.45;
+          }
+        }
         const isTarget = cur && cur.side === 'ally' && occ.side === 'enemy' && cur.ap > 0 && dist <= atkRange + (cur.ap - 1);
-        ctx.save(); ctx.translate(sx, sy + 4); ctx.scale(1, 0.65);
+        ctx.save(); ctx.translate(drawX, drawY + 4); ctx.scale(1, 0.65);
         ctx.beginPath(); ctx.arc(0, 0, occ.isAlpha ? 27 : 23, 0, Math.PI * 2); ctx.lineWidth = occ.isAlpha ? 4.5 : 3.5;
         ctx.strokeStyle = occ === cur ? '#f5d376' : isTarget ? '#ff3b3b' : occ.isAlpha ? '#f97316' : occ.side === 'ally' ? '#3b82f6' : 'rgba(239,68,68,0.6)';
         ctx.stroke(); ctx.restore();
 
+        const spKey = getUnitSpriteKey(occ);
+        const sp = spKey ? getCleanUnitSprite(spKey) : null;
         ctx.save();
-        if (occ.prone) { ctx.translate(sx, sy); ctx.rotate(Math.PI / 2); ctx.translate(-sx, -sy); }
-        ctx.fillStyle = '#ffffff';
-        ctx.font = (occ.isAlpha ? '28px' : '24px') + ' "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(occ.icon || '⚔️', sx, sy + 2);
+        if (occ.prone) { ctx.translate(drawX, drawY); ctx.rotate(Math.PI / 2); ctx.translate(-drawX, -drawY); }
+        if (tiltAngle) { ctx.translate(drawX, drawY + 8); ctx.rotate(tiltAngle); ctx.translate(-drawX, -drawY - 8); }
+        if (flashHit) { ctx.filter = 'brightness(1.85) sepia(0.4)'; }
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+        ctx.beginPath();
+        ctx.ellipse(drawX, drawY + 10, 20, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (sp && sp.ready && sp.canvas) {
+          const h = occ.isAlpha ? 94 : 82;
+          const w = h * (sp.canvas.width / sp.canvas.height);
+          ctx.drawImage(sp.canvas, drawX - w / 2, drawY - h + 14, w, h);
+        }
+          else {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = (occ.isAlpha ? '28px' : '24px') + ' "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(occ.icon || '⚔️', drawX, drawY + 2);
+        }
         ctx.restore();
 
         if (occ.isAlpha) {
-          ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👑', sx, sy - 20);
+          ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👑', drawX, drawY - 20);
         }
         const pw = 36, ph = 13;
         ctx.fillStyle = occ.side === 'ally' ? '#1d4ed8' : '#c2410c';
         ctx.strokeStyle = '#f0c850'; ctx.lineWidth = 1;
-        ctx.fillRect(sx - pw / 2, sy + 11, pw, ph); 
-        ctx.strokeRect(sx - pw / 2, sy + 11, pw, ph);
+        ctx.fillRect(drawX - pw / 2, drawY + 11, pw, ph); ctx.strokeRect(drawX - pw / 2, drawY + 11, pw, ph);
         ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif';
-        ctx.fillText(occ.hp + '/' + occ.maxHp, sx, sy + 21);
+        ctx.fillText(occ.hp + '/' + occ.maxHp, drawX, drawY + 21);
       }
     }
   }
@@ -256,7 +579,102 @@ function drawIsoArena() {
   });
 
   if (!battleState.light) { ctx.fillStyle = 'rgba(6, 9, 18, 0.52)'; ctx.fillRect(0, 0, W, H); }
-}
+  vfxList.forEach(v => {
+    const p1 = hexToScreen(v.gx, v.gy);
+    if (v.t < 0.35 && v.kind !== 'shot') return;
+    const vt = v.kind === 'shot' ? v.t : (v.t - 0.35) / 0.65;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - vt * 0.9);
+    if (v.kind === 'shield_bash' || v.kind === 'shield') {
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 5 * (1 - vt * 0.6);
+      ctx.beginPath();
+      ctx.arc(p1.sx, p1.sy, 14 + vt * 38, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(p1.sx, p1.sy, 8 + vt * 24, -Math.PI * 0.4, Math.PI * 0.4);
+      ctx.stroke();
+    } else if (v.kind === 'strike') {
+      const grad = ctx.createLinearGradient(p1.sx - 26, p1.sy - 26, p1.sx + 26, p1.sy + 26);
+      grad.addColorStop(0, 'rgba(255,255,255,0)');
+      grad.addColorStop(0.5, '#fef08a');
+      grad.addColorStop(1, '#f97316');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 7 * (1 - vt * 0.7);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(p1.sx - 6, p1.sy, 28, -Math.PI * 0.45, Math.PI * 0.45 * Math.min(1, vt * 2.5));
+      ctx.stroke();
+      for (let s = 0; s < 5; s++) {
+        const ang = -0.8 + s * 0.4;
+        const dist = 12 + vt * 32;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(p1.sx + Math.cos(ang) * dist, p1.sy + Math.sin(ang) * dist, 2.5 * (1 - vt), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (v.kind === 'bite') {
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      for (let k = -1; k <= 1; k++) {
+        ctx.beginPath();
+        ctx.moveTo(p1.sx - 16 + k * 6, p1.sy - 16);
+        ctx.lineTo(p1.sx - 16 + k * 6 + 32 * Math.min(1, vt * 2), p1.sy - 16 + 32 * Math.min(1, vt * 2));
+        ctx.stroke();
+      }
+  } else if (v.kind === 'shot') {
+      const p2 = hexToScreen(v.tx, v.ty);
+      const ang = Math.atan2(p2.sy - p1.sy, p2.sx - p1.sx);
+      if (v.t < 0.45) {
+        const pull = (v.t / 0.45) * 14;
+        ctx.translate(p1.sx + Math.cos(ang) * 14, p1.sy + Math.sin(ang) * 14 - 4);
+        ctx.rotate(ang);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(-4, 0, 18, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -17);
+        ctx.lineTo(-pull, 0);
+        ctx.lineTo(0, 17);
+        ctx.stroke();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-pull, 0);
+        ctx.lineTo(18 - pull * 0.4, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(22 - pull * 0.4, 0);
+        ctx.lineTo(15 - pull * 0.4, -3.5);
+        ctx.lineTo(15 - pull * 0.4, 3.5);
+        ctx.fill();
+      } else {
+        const ft = (v.t - 0.45) / 0.55;
+        const ax = p1.sx + (p2.sx - p1.sx) * ft;
+        const ay = p1.sy + (p2.sy - p1.sy) * ft - Math.sin(ft * Math.PI) * 20;
+        ctx.translate(ax, ay);
+        ctx.rotate(ang);
+        const trail = ctx.createLinearGradient(-28, 0, 10, 0);
+        trail.addColorStop(0, 'rgba(253, 224, 71, 0)');
+        trail.addColorStop(1, 'rgba(254, 240, 138, 0.95)');
+        ctx.strokeStyle = trail;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(10, 0); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(8, -4); ctx.lineTo(8, 4); ctx.fill();
+      }
+    }
+ });
+ ctx.restore();
+} 
 
 function renderBattleHud() {
   const hUnit = battleState.units.find(u => u.isHero);
@@ -308,6 +726,7 @@ function unitDefendAction() {
   }
   const shieldBonus = (cur.isHero && hero.equipped && hero.equipped.offHand) ? Math.floor(getPassiveLevel('shield') / 2) : 0;
   cur.defBonus = 2 + shieldBonus;
+  triggerUnitAnim(cur, 'shield', cur.gx, cur.gy);
   cur.ap = 0;
   if (cur.isHero && hero.equipped && hero.equipped.offHand) gainPassiveXp('shield', 1);
   addExpLog('sys', '🛡️ ' + cur.name + ' встаёт в глухую оборону (+' + cur.defBonus + ' к КД).');
@@ -452,14 +871,17 @@ document.addEventListener('DOMContentLoaded', () => {
           if (flankAlly) gainPassiveXp('packTactics', 1);
           if (!battleState.light) gainPassiveXp('nightVision', 1);
         }
-        const baseDmg = activeSkill ? (activeSkill.dmg || 4) : cur.dmg;
-        const dmg = (baseDmg + Math.floor(Math.random() * 3) + skBonus) * (roll === 20 ? 2 : 1);
+        triggerUnitAnim(cur, atkRange > 1 ? 'shot' : 'strike', target.gx, target.gy);
+        if (roll === 20) triggerScreenShake(9, 0.35);  
+        const atkRes = calcAttackDamage(cur, atkRange > 1, roll === 20);
+        const dmg = activeSkill ? ((activeSkill.dmg || 4) * (roll === 20 ? 2 : 1)) : atkRes.total;
         target.hp = Math.max(0, target.hp - dmg);
-        addFloatingText(target.gx, target.gy, (roll === 20 ? 'КРИТ -' : '-') + dmg, roll === 20 ? '#facc15' : '#ff5555');
-        let msg = '⚔️ ' + cur.name + (activeSkill ? ' («' + activeSkill.name + '»)' : '') + ' наносит ' + dmg + ' ур. по «' + target.name + '»!';
+        addFloatingText(target.gx, target.gy, (roll === 20 ? 'КРИТ -' : '-') + dmg, roll === 20 ? '#f0c850' : '#ff5555');
+        let msg = '⚔️ ' + cur.name + (activeSkill ? ' [' + activeSkill.name + ']' : '') + ' → «' + target.name + '»: -' + dmg + ' HP' + (activeSkill ? '!' : ' (' + atkRes.breakdown + ')!');       
         if (target.hp === 0) {
           msg += ' 💀 Повержен!';
           battleState.killsThisRun++;
+          addBattleCorpse(target);
           if (activeQuest && (target.tplId === activeQuest.mobId || (activeQuest.mobId === 'dire_wolf' && target.isWolf))) {
             activeQuest.currentKills = Math.min(activeQuest.targetKills, activeQuest.currentKills + 1);
           }
@@ -561,14 +983,16 @@ function endBattleRound() {
 
       if (roll >= effAc) {
         const absorb = target.isHero ? Object.values(hero.equipped || {}).reduce((s, it) => s + (it ? (it.absorb || 0) : 0), 0) : 0;
-        const rawDmg = en.dmg + (usedPounce ? 1 : 0);
-        const dmg = Math.max(1, rawDmg - absorb);
-        target.hp = Math.max(0, target.hp - dmg);
-        if (target.isHero) hero.hp = target.hp;
-        else if (target.allyRef) target.allyRef.hp = target.hp;
-        addFloatingText(target.gx, target.gy, '-' + dmg, '#ff4444');
-
-        let extraTxt = packAlly ? ' [Тактика стаи!]' : '';
+        triggerUnitAnim(en, usedPounce ? 'pounce' : 'bite', target.gx, target.gy);
+      if (usedPounce) triggerScreenShake(6, 0.25);
+        const enAtk = calcAttackDamage(en, (en.range || 1) > 1, rawRoll === 20);
+      const rawDmg = enAtk.total + (usedPounce ? 1 : 0);
+      const dmg = Math.max(1, rawDmg - absorb);
+      target.hp = Math.max(0, target.hp - dmg);
+      if (target.isHero) hero.hp = target.hp;
+      else if (target.allyRef) target.allyRef.hp = target.hp;
+      addFloatingText(target.gx, target.gy, '-' + dmg, '#ff4444');
+      let extraTxt = (packAlly ? ' [Тактика стаи!]' : '') + ' (' + enAtk.breakdown + ')';        
         if (usedPounce && !target.prone) {
           const athlSave = Math.floor(Math.random() * 20) + 1 + (target
 
@@ -648,23 +1072,43 @@ function retreatFromBattle() {
 }
 
 function skinAndLootEnemies() {
-  const deadEnemies = battleState.units.filter(u => u.side === 'enemy' && u.hp <= 0 && !u.skinned);
-  if (!deadEnemies.length) return addExpLog('sys', 'Нет неразделанных туш врагов!');
-  const skinLvl = getPassiveLevel('skinning');
-  deadEnemies.forEach(en => {
-    en.skinned = true;
-    const roll = Math.floor(Math.random() * 20) + 1 + (hero.stats['Ловкость'] || 0) + skinLvl;
-    const gold = 1 + Math.floor(Math.random() * 4);
-    hero.gold += gold;
-    if (roll >= 10 && en.loot) {
-      const ex = hero.bag.find(x => x.name === en.loot.name);
-      if (ex) ex.count = (ex.count || 1) + 1;
-      else hero.bag.push(Object.assign({ count: 1 }, en.loot));
-      gainPassiveXp('skinning', 1);
-      addExpLog('gm', '🔪 Добыто: «' + en.loot.name + '» и ' + gold + ' з.!');
-    } else addExpLog('gm', 'При разделке «' + en.name + '» найдено лишь ' + gold + ' з.');
-  });
-  renderBattleHud(); saveAll();
+  const cur = battleState.units[battleState.activeUnitIdx];
+  if (!cur || cur.side !== 'ally') return;
+  const list = battleState.corpses || [];
+  const nearIdx = list.findIndex(c => hexDist(cur.gx, cur.gy, c.gx, c.gy) <= 1 && (!c.looted || !c.skinned));
+  if (nearIdx === -1) {
+    return addExpLog('sys', 'Рядом нет нетронутых трупов (подойдите вплотную к павшему врагу).');
+  }
+  const c = list[nearIdx];
+  if (!c.looted) {
+    c.looted = true;
+    if (c.gold > 0) hero.gold += c.gold;
+    const ex = hero.bag.find(x => x.name === c.lootName);
+    if (ex) ex.count = (ex.count || 1) + 1;
+    else hero.bag.push({ name: c.lootName, type: 'trophy', count: 1, cost: 3 });
+    addExpLog('sys', '🔍 ' + cur.name + ' обыскивает тело (' + c.name + '): получено «' + c.lootName + '»' + (c.gold ? (' и +' + c.gold + ' з.') : '') + '!');
+    renderBattleHud(); saveAll();
+    if (typeof drawIsoArena === 'function') drawIsoArena();
+    return;
+  }
+
+  if (!c.skinned) {
+    c.skinned = true;
+    const skinLvl = getPassiveLevel('skinning');
+    const qty = (skinLvl >= 3 && Math.random() < 0.4) ? 2 : 1;
+    const ex = hero.bag.find(x => x.name === c.lootName);
+    if (ex) ex.count = (ex.count || 1) + qty;
+    else hero.bag.push({ name: c.lootName, type: 'trophy', count: qty, cost: c.isAlpha ? 8 : 4 });
+
+    const meatEx = hero.bag.find(x => x.name === 'Сырое мясо (1 шт.)');
+    if (meatEx) meatEx.count = (meatEx.count || 1) + 1;
+    else hero.bag.push({ name: 'Сырое мясо (1 шт.)', type: 'food', val: 35, count: 1, cost: 2 });
+
+    gainPassiveXp('skinning', 1);
+    addExpLog('sys', '🔪 ' + cur.name + ' разделывает тушу (' + c.name + '): в сумку добавлены «' + c.lootName + '» (x' + qty + ') и Сырое мясо!');
+    renderBattleHud(); saveAll();
+    if (typeof drawIsoArena === 'function') drawIsoArena();
+  }
 }
 
 function toggleTorch() {

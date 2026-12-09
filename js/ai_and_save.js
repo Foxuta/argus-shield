@@ -154,7 +154,7 @@ async function callLiveMaster(mode, userText) {
 
   if (aiMode !== 'demo' && apiKey) {
     const endpoints = {
-      proxyapi: { url: 'https://' + 'api.proxyapi' + '.ru/openai/v1/chat/completions', model: customModel || 'gpt-4o-mini' },
+      proxyapi: { url: 'https://api.proxyapi.ru' + '/v1/chat/completions', model: customModel || 'gpt-4o-mini' },
       openrouter: { url: 'https://' + 'openrouter' + '.ai/api/v1/chat/completions', model: customModel || 'openai/gpt-4o-mini' },
       deepseek: { url: 'https://' + 'api.deepseek' + '.com/chat/completions', model: customModel || 'deepseek-chat' }
     };

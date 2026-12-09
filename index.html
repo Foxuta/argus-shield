@@ -12,7 +12,6 @@
     <span class="badge" id="topBadge">Щит Аргуса</span>
     <span id="topResources" style="color:#b8bfd1;">День 1 (Утро) | HP: 16/16 | 15 з.</span>
   </div>
-
   <div class="screen active" id="screenMenu">
     <div class="fantasy-crest">[ ЩИТ АРГУСА ]</div>
     <h1 class="fantasy-title">Щит Аргуса</h1>
@@ -26,7 +25,6 @@
     <div class="fantasy-divider"></div>
     <div style="font-size:11px; color:#8a806c; font-style:italic;">«Боги кидают кости, но выживает лишь тот, кто проверяет каждый тёмный угол и считает факелы»</div>
   </div>
-
   <div class="screen" id="screenAiSetup">
     <div class="card">
       <h2>Настройка ИИ-Мастера</h2>
@@ -46,7 +44,6 @@
     </div>
     <button class="btn btn-gold" onclick="openMenuSub('screenMenu')">Сохранить и вернуться в меню</button>
   </div>
-
   <div class="screen" id="screenVoice">
     <div class="card">
       <h2>Настройка озвучки ИИ</h2>
@@ -64,8 +61,7 @@
     </div>
     <button class="btn btn-gold" onclick="openMenuSub('screenMenu')">Назад в главное меню</button>
   </div>
-
-  <div class="screen" id="screenFeedback">
+<div class="screen" id="screenFeedback">
     <div class="card">
       <h2>Отзывы и предложения</h2>
       <div style="background:#151822; border:1px solid #2e3446; border-radius:8px; padding:10px; margin-bottom:8px;">
@@ -78,7 +74,7 @@
     </div>
     <button class="btn btn-gold" onclick="openMenuSub('screenMenu')">Назад в главное меню</button>
   </div>
-<div class="screen" id="screenCreate">
+  <div class="screen" id="screenCreate">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h2 style="margin:0;">1. Раса (Мир Четырёх Углов)</h2>
@@ -108,7 +104,6 @@
       <button class="btn btn-gold" onclick="finishCreation(true)">Тест личности (15)</button>
     </div>
   </div>
-
   <div class="screen" id="screenTest">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -119,7 +114,6 @@
       <div id="testAnswers" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </div>
-
   <div class="screen" id="guildHub" style="padding:0;">
     <div class="screen active" id="tabHero">
       <div class="card">
@@ -154,7 +148,7 @@
       </div>
       <div class="card">
         <h3>Черты характера и расовые особенности</h3>
-<div id="modifiersSummary"></div>
+        <div id="modifiersSummary"></div>
       </div>
       <div class="card">
         <h3>Летопись героя</h3>
@@ -165,8 +159,7 @@
         <button class="btn btn-red" onclick="deleteHero()">Удалить героя</button>
       </div>
     </div>
-
-    <div class="screen" id="tabInv">
+<div class="screen" id="tabInv">
       <div class="card">
         <h3>Отряд (<span id="partyCount">1</span>/4)</h3>
         <div id="partyList"></div>
@@ -196,7 +189,7 @@
         <div id="invList"></div>
       </div>
     </div>
-<div class="screen" id="tabGuild">
+    <div class="screen" id="tabGuild">
       <div class="card" style="background:linear-gradient(135deg,#232018,#181b24); border-color:#8f6810; display:flex; justify-content:space-between; align-items:center;">
         <div>
           <b style="color:#f0c850; font-size:14px;">Таверна «Щит Аргуса»</b>
@@ -233,14 +226,13 @@
         <div id="questsList"></div>
       </div>
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <h3 style="margin:0;">Биржа наёмников (<span id="tavernPartyCount">1</span>/4)</h3>
           <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="refreshMercs()">Обновить</button>
         </div>
         <div id="mercList"></div>
       </div>
     </div>
-
     <div class="screen" id="tabCity">
       <div class="city-banner">
         <img src="images/city.png" alt="Пограничный город" onerror="this.src='images/city.jpg'; this.onerror=null;">
@@ -249,23 +241,12 @@
           <div style="font-size:11px; color:#d8cfa8;">Улицы ремесленников, Храм Матери-Земли и ворота в дикие земли</div>
         </div>
       </div>
-      <div class="class-grid">
-        <div class="city-loc-card" onclick="switchTab('tabGuild', document.getElementById('navTabTavern'))">
-          <b style="color:#f0c850; font-size:13px;">🍺 Таверна «Щит Аргуса»</b>
-          <span style="font-size:11px; color:#9aa2b8; display:block; margin-top:3px;">Контракты, наёмники, трактирщик и ночлег.</span>
-        </div>
-        <div class="city-loc-card" onclick="openCitySub('cityForge')">
-          <b style="color:#f0c850; font-size:13px;">⚒️ Городская кузня</b>
-          <span style="font-size:11px; color:#9aa2b8; display:block; margin-top:3px;">Сдача трофеев в заказ (готовность на след. день) и ковка.</span>
-        </div>
-        <div class="city-loc-card" onclick="openCitySub('cityTemple')">
-          <b style="color:#6ee7a8; font-size:13px;">⛪ Храм Матери-Земли</b>
-          <span style="font-size:11px; color:#9aa2b8; display:block; margin-top:3px;">Молитва «Исцеление ран» (лечит инфекцию!) и святая вода.</span>
-        </div>
-        <div class="city-loc-card" onclick="openCitySub('cityMarket')">
-          <b style="color:#f0c850; font-size:13px;">⚖️ Торговый рынок</b>
-          <span style="font-size:11px; color:#9aa2b8; display:block; margin-top:3px;">Припасы (факелы, бинты, зелья) и скупка трофеев.</span>
-        </div>
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:10px;">
+      <button class="btn" style="padding:10px 4px; font-size:12px; font-weight:bold; color:#f0c850;" onclick="switchTab('tabGuild')">🍺 Таверна</button>
+      <button class="btn" style="padding:10px 4px; font-size:12px; font-weight:bold; color:#f0c850;" onclick="openCitySub('cityForge')">⚒️ Кузня</button>
+      <button class="btn" style="padding:10px 4px; font-size:12px; font-weight:bold; color:#6ee7b7;" onclick="openCitySub('cityTemple')">⛪ Храм</button>
+      <button class="btn" style="padding:10px 4px; font-size:12px; font-weight:bold; color:#f0c850;" onclick="openCitySub('cityMarket')">💰 Рынок</button>
+    </div>
       </div>
       <button class="btn btn-gold" style="width:100%; padding:12px;" onclick="enterOpenWorld()">🌲 Выйти за городские ворота (Карта мира)</button>
       <div class="card" id="cityForge" style="display:none;">
@@ -292,7 +273,6 @@
       <div class="nav-tab" id="navTabCity" onclick="switchTab('tabCity', this)">4. Город</div>
     </div>
   </div>
-
   <div class="screen" id="screenWorld">
     <div class="card" style="padding:10px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -316,7 +296,6 @@
       </div>
     </div>
   </div>
-
   <div class="screen" id="screenExpedition">
     <div class="card" style="padding:6px 10px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -331,7 +310,7 @@
         <button class="btn btn-red" style="padding:5px 8px; font-size:11px;" onclick="retreatFromBattle()">Отступить</button>
       </div>
     </div>
-    <div class="world-canvas-wrap"><canvas id="isoArena" width="560" height="350"></canvas></div>
+    <div class="world-canvas-wrap"><canvas id="isoArena" width="760" height="480"></canvas></div>
     <div class="skill-popup" id="fighterSkillPopup">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <b style="font-size:12px; color:#f0c850;" id="popupFighterTitle">Приёмы бойца</b>
@@ -363,6 +342,55 @@
       <button class="btn" style="flex:0 0 58px; padding:7px; font-size:11px;" onclick="toggleTorch()">🔥 Свет</button>
       <input type="text" id="expCustomInput" style="font-size:12px; padding:7px;" placeholder="Трюк (опрокинуть жаровню, зайти со спины)..." onkeydown="if(event.key==='Enter')sendCustomExp()">
       <button class="btn btn-gold" style="flex:0 0 56px; padding:7px; font-size:11px;" onclick="sendCustomExp()">Ход</button>
+    </div>
+  </div>
+</div>
+
+<div id="tradeModal" class="trade-overlay">
+  <div class="trade-window">
+    <div class="trade-header">
+      <b style="color:#f0c850;font-size:14px;">⚖️ Лавка и бартер Пограничья</b>
+      <button class="btn" style="padding:4px 10px;font-size:11px;" onclick="closeTradeModal()">✕ Закрыть</button>
+    </div>
+    <div class="trade-grid">
+      <div class="trade-col">
+        <div class="trade-actor-bar">
+          <button class="btn" style="padding:2px 6px;font-size:11px;" onclick="switchTradeActor(-1)">◀</button>
+          <b id="tradeHeroName">Герой</b>
+          <button class="btn" style="padding:2px 6px;font-size:11px;" onclick="switchTradeActor(1)">▶</button>
+        </div>
+        <div class="trade-gold">Кошелёк отряда: <span id="tradeHeroGold">0</span> з.</div>
+        <div id="tradeHeroItems" class="trade-items-box"></div>
+      </div>
+      <div class="trade-col">
+        <div class="trade-scales">
+          <span style="color:#6ee7a8;">Отдаёте: +<span id="tradeGiveSum">0</span> з.</span>
+          <span style="font-size:16px;">⚖️</span>
+          <span style="color:#f28b8b;">Берёте: -<span id="tradeTakeSum">0</span> з.</span>
+        </div>
+        <div class="trade-offer-split">
+          <div class="trade-offer-col">
+            <div style="font-size:10px;color:#9aa2b8;margin-bottom:4px;text-align:center;">Ваши вещи</div>
+            <div id="tradeGiveList"></div>
+          </div>
+          <div class="trade-offer-col">
+            <div style="font-size:10px;color:#9aa2b8;margin-bottom:4px;text-align:center;">Товары купца</div>
+            <div id="tradeTakeList"></div>
+          </div>
+        </div>
+        <div id="tradeBalanceText" style="text-align:center;font-size:12px;margin-bottom:6px;color:#f0c850;">Баланс сделки: 0 з.</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-gold" style="flex:1;padding:7px;" onclick="confirmTradeDeal()">⚖️ Совершить сделку</button>
+          <button class="btn" style="padding:7px;" onclick="resetTradeOffer()">Сброс</button>
+        </div>
+      </div>
+      <div class="trade-col">
+        <div class="trade-actor-bar">
+          <b>🧔 Купец Марк Пограничник</b>
+        </div>
+        <div class="trade-gold">Казна лавки: <span id="tradeMerchantGold">250</span> з.</div>
+        <div id="tradeMerchantItems" class="trade-items-box"></div>
+      </div>
     </div>
   </div>
 </div>

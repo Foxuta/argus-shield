@@ -258,20 +258,28 @@ function orderForgeItem(recId) {
   if (!rec) return;
   const smithDiscount = Math.min(3, Math.floor(getPassiveLevel('smithing') / 2));
   const finalCost = Math.max(1, rec.goldCost - smithDiscount);
-  if (hero.gold < finalCost) return alert('Нужно ' + finalCost + ' з. для работы кузнеца!');
+  if (hero.gold < finalCost) return alert('Нужно ' + finalCost + ' з.');
   const matIdx = hero.bag.findIndex(it => it.name === rec.needMat && (it.count || 1) >= rec.needCount);
-  if (matIdx === -1) return alert('Не хватает трофеев: нужно «' + rec.needMat + '» (x' + rec.needCount + ')!');
+  if (matIdx === -1) return alert('Не хватает трофеев: нужно ' + rec.needMat + ' (x' + rec.needCount + ')');
   hero.gold -= finalCost;
   const mat = hero.bag[matIdx];
   mat.count = (mat.count || 1) - rec.needCount;
   if (mat.count <= 0) hero.bag.splice(matIdx, 1);
   const readyDay = (hero.day || 1) + (rec.days || 1);
-  forgeOrders.push({ id: 'ord_' + Date.now(), recId: rec.id, name: rec.result.name, readyDay, result: Object.assign({}, rec.result), unlocks: rec.unlocks || null });
+  const resItem = rec.result || rec.reward || { name: rec.name, type: 'weapon', dmg: rec.dmg || 4, desc: 'Выковано мастером Бруно.' };
+  forgeOrders.push({
+    id: 'ord_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+    recId: rec.id,
+    name: rec.name,
+    readyDay,
+    result: Object.assign({}, resItem),
+    unlocks: rec.unlocks || null
+  });
   gainPassiveXp('smithing', 1);
-  alert('Мастер Бруно принял трофеи в работу! Заказ «' + rec.result.name + '» будет готов на День ' + readyDay + '.');
+  saveAll();
   renderAllTabs();
+  alert('Мастер Бруно принял трофеи в работу! Заказ «' + rec.name + '» будет готов на День ' + readyDay + '.');
 }
-
 function claimForgeOrder(ordId) {
   const idx = forgeOrders.findIndex(o => o.id === ordId);
   if (idx === -1) return;
@@ -449,6 +457,7 @@ function cureInfectionAtTemple() {
 }
 
 function openCitySub(subId) {
+  if (subId === 'cityMarket' || subId === 'market') return openTradeModal();
   ['cityForge', 'cityTemple', 'cityMarket'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = (id === subId && el.style.display === 'none') ? 'block' : 'none';
@@ -1230,4 +1239,175 @@ async function worldFreeAction(actionText) {
   const hpMatch = reply.match(/\[HP:([+-]\d+)\]/i);
   if (hpMatch) hero.hp = Math.max(0, Math.min(hero.maxHp, hero.hp + parseInt(hpMatch[1], 10)));
   updateWorldUI(); saveAll();
+}
+let tradeState = { actorIdx: 0, give: [], take: [], merchantGold: 250 };
+
+function openTradeModal() {
+  tradeState.give = [];
+  tradeState.take = [];
+  tradeState.actorIdx = 0;
+  const m = document.getElementById('tradeModal');
+  if (m) m.classList.add('active');
+  renderTradeModal();
+}
+
+function closeTradeModal() {
+  const m = document.getElementById('tradeModal');
+  if (m) m.classList.remove('active');
+}
+
+function switchTradeActor(dir) {
+  const members = [hero, ...(hero.party || [])];
+  tradeState.actorIdx = (tradeState.actorIdx + dir + members.length) % members.length;
+  renderTradeModal();
+}
+
+function resetTradeOffer() {
+  tradeState.give = [];
+  tradeState.take = [];
+  renderTradeModal();
+}
+
+function getSellPrice(it) {
+  const isTrophy = it.type === 'trophy' || /шкура|клык|ухо|железа|трофей/i.test(it.name);
+  return Math.max(1, it.sellPrice || (isTrophy ? (it.cost || 3) : Math.floor((it.cost || 4) / 2)));
+}
+
+function renderTradeModal() {
+  const members = [hero, ...(hero.party || [])];
+  const actor = members[tradeState.actorIdx] || hero;
+  document.getElementById('tradeHeroName').innerText = actor.name + (actor.cls ? ' (' + actor.cls + ')' : '');
+  document.getElementById('tradeHeroGold').innerText = hero.gold;
+  document.getElementById('tradeMerchantGold').innerText = tradeState.merchantGold;
+
+  const hBox = document.getElementById('tradeHeroItems');
+  hBox.innerHTML = '';
+  (hero.bag || []).forEach((it, bagIdx) => {
+    if (it.equipped) return;
+    const totalCnt = it.count || 1;
+    const inOffer = tradeState.give.filter(x => x.bagIdx === bagIdx).length;
+    const avail = totalCnt - inOffer;
+    if (avail <= 0) return;
+    const price = getSellPrice(it);
+    const slot = document.createElement('div');
+    slot.className = 'trade-slot';
+    slot.innerHTML = '<span>' + it.name + (avail > 1 ? ' (x' + avail + ')' : '') + '</span><span class="trade-slot-price">+' + price + ' з.</span>';
+    slot.onclick = () => {
+      tradeState.give.push({ bagIdx, name: it.name, price });
+      renderTradeModal();
+    };
+    hBox.appendChild(slot);
+  });
+
+  const mBox = document.getElementById('tradeMerchantItems');
+  mBox.innerHTML = '';
+  SHOP_ITEMS.forEach((it, shopIdx) => {
+    const slot = document.createElement('div');
+    slot.className = 'trade-slot';
+    slot.innerHTML = '<span>' + it.name + '</span><span class="trade-slot-price">-' + it.cost + ' з.</span>';
+    slot.onclick = () => {
+      tradeState.take.push({ shopIdx, item: Object.assign({}, it), price: it.cost });
+      renderTradeModal();
+    };
+    mBox.appendChild(slot);
+  });
+
+  const gList = document.getElementById('tradeGiveList');
+  gList.innerHTML = '';
+  let giveSum = 0;
+  tradeState.give.forEach((g, idx) => {
+    giveSum += g.price;
+    const d = document.createElement('div');
+    d.className = 'trade-slot';
+    d.style.marginBottom = '4px';
+    d.innerHTML = '<span>' + g.name + '</span><span class="trade-slot-price">+' + g.price + ' з. ✕</span>';
+    d.onclick = () => { tradeState.give.splice(idx, 1); renderTradeModal(); };
+    gList.appendChild(d);
+  });
+
+  const tList = document.getElementById('tradeTakeList');
+  tList.innerHTML = '';
+  let takeSum = 0;
+  tradeState.take.forEach((t, idx) => {
+    takeSum += t.price;
+    const d = document.createElement('div');
+    d.className = 'trade-slot';
+    d.style.marginBottom = '4px';
+    d.innerHTML = '<span>' + t.item.name + '</span><span class="trade-slot-price">-' + t.price + ' з. ✕</span>';
+    d.onclick = () => { tradeState.take.splice(idx, 1); renderTradeModal(); };
+    tList.appendChild(d);
+  });
+
+  document.getElementById('tradeGiveSum').innerText = giveSum;
+  document.getElementById('tradeTakeSum').innerText = takeSum;
+  const diff = giveSum - takeSum;
+  const bTxt = document.getElementById('tradeBalanceText');
+  if (diff > 0) bTxt.innerText = 'Купец доплатит вам: +' + diff + ' з.';
+  else if (diff < 0) bTxt.innerText = 'Вы доплатите купцу: ' + Math.abs(diff) + ' з.';
+  else bTxt.innerText = 'Равный бартер: 0з.';
+}
+
+function confirmTradeDeal() {
+  if (!tradeState.give.length && !tradeState.take.length) return alert('Выложите товары на весы!');
+  const giveSum = tradeState.give.reduce((s, x) => s + x.price, 0);
+  const takeSum = tradeState.take.reduce((s, x) => s + x.price, 0);
+  const diff = giveSum - takeSum;
+  if (diff < 0 && hero.gold < Math.abs(diff)) return alert('Не хватает золота для доплаты! Нужно ' + Math.abs(diff) + ' з.');
+  if (diff > 0 && tradeState.merchantGold < diff) return alert('У купца не хватает золота в казне!');
+
+  const countsToRemove = {};
+  tradeState.give.forEach(g => { countsToRemove[g.bagIdx] = (countsToRemove[g.bagIdx] || 0) + 1; });
+  Object.keys(countsToRemove).sort((a, b) => b - a).forEach(idxStr => {
+    const idx = parseInt(idxStr, 10);
+    const rem = countsToRemove[idx];
+    if (hero.bag[idx].count && hero.bag[idx].count > rem) hero.bag[idx].count -= rem;
+    else hero.bag.splice(idx, 1);
+  });
+
+  tradeState.take.forEach(t => {
+    const it = t.item;
+    const ex = it.count ? hero.bag.find(x => x.name === it.name) : null;
+    if (ex) ex.count += it.count;
+    else hero.bag.push(Object.assign({}, it));
+  });
+
+  hero.gold += diff;
+  tradeState.merchantGold -= diff;
+  tradeState.give = [];
+  tradeState.take = [];
+  saveAll();
+  renderAllTabs();
+  renderTradeModal();
+  alert('Сделка совершена! ' + (diff >= 0 ? ('Получено +' + diff + ' з.') : ('Уплачено ' + Math.abs(diff) + ' з.')));
+}
+function ensureSurvivalStats() { if (!hero) return; if (typeof hero.food !== 'number') hero.food = 100; if (typeof hero.water !== 'number') hero.water = 100; if (!hero.gotStarterFood) { hero.gotStarterFood = true; hero.bag.push({ name: 'Дорожный паёк (2 шт.)', type: 'food', val: 45, count: 2, cost: 3 }); hero.bag.push({ name: 'Бурдюк с водой (2 шт.)', type: 'water', val: 55, count: 2, cost: 2 }); } }
+
+function consumeProvisions(kind) {
+  ensureSurvivalStats();
+  const idx = (hero.bag || []).findIndex(it => it.type === kind && (it.count || 1) > 0);
+  if (idx === -1) return alert(kind === 'food' ? 'В рюкзаке нет еды!' : 'В рюкзаке нет воды!');
+  const it = hero.bag[idx];
+  const gain = it.val || 45;
+  if (kind === 'food') hero.food = Math.min(100, hero.food + gain);
+  else hero.water = Math.min(100, hero.water + gain);
+
+  if (it.count && it.count > 1) it.count -= 1;
+  else hero.bag.splice(idx, 1);
+
+  saveAll();
+  renderAllTabs();
+  if (typeof updateWorldUI === 'function') updateWorldUI();
+}
+
+function spendTravelProvisions() {
+  ensureSurvivalStats();
+  const partyMult = 1 + (hero.party || []).length * 0.25;
+  hero.food = Math.max(0, Math.round(hero.food - 7 * partyMult));
+  hero.water = Math.max(0, Math.round(hero.water - 10 * partyMult));
+  if (hero.food === 0 || hero.water === 0) {
+    hero.hp = Math.max(1, hero.hp - 2);
+    if (typeof addWorldLog === 'function') {
+      addWorldLog('sys', '⚠️ Отряд страдает от голода или жажды (-2 HP)! Используйте паёк или воду.');
+    }
+  }
 }

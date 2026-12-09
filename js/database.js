@@ -203,6 +203,8 @@ const MERC_NAMES = {
 };
 
 const SHOP_ITEMS = [
+  { name: 'Дорожный паёк (2 шт.)', type: 'food', val: 45, count: 2, cost: 3, desc: 'Сухари и вяленое мясо. Утоляет голод в походе.' },
+  { name: 'Бурдюк с водой (2 шт.)', type: 'water', val: 55, count: 2, cost: 2, desc: 'Чистая вода. Спасает от жажды в диких землях.' },
   { name: 'Зелье лечения (+6 HP)', type: 'potion', cost: 6, count: 1 },
   { name: 'Бинты (2 шт.)', type: 'bandage', cost: 3, count: 2 },
   { name: 'Факел (2 шт.)', type: 'torch', cost: 2, count: 2 },
