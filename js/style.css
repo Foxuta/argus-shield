@@ -205,3 +205,15 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .screen { display: none !important; }
 .screen.active { display: block !important; }
 .app { padding-bottom: 85px !important; }
+.nav-tabs, .bottom-nav, .nav-bar {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 4px !important;
+  padding: 5px 6px !important;
+}
+.nav-tab {
+  padding: 8px 2px !important;
+  font-size: 12px !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
