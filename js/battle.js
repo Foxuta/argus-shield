@@ -341,9 +341,9 @@ function generateBiomeTerrain(biome) {
     t[3][4] = 5; t[2][4] = 4; t[4][2] = 6;
   } else {
     t[1][2] = 7; t[1][3] = 8; t[1][4] = 8;
-    t[3][2] = 2; t[3][3] = 9; t[4][2] = 9;
-    t[2][5] = 1; t[3][5] = 8; t[3][6] = 8;
-  }
+    t[3][1] = 2; t[3][2] = 9; t[4][1] = 9;
+    t[2][4] = 1; t[3][4] = 8; t[3][5] = 8;
+  } 
   return t;
 } 
 function buildAllyUnits() {
@@ -376,7 +376,13 @@ function startIsoBattle(biome, title, isNight, stage = 1) {
   const hasTorch = hero.bag.some(it => it.type === 'torch' && it.count > 0);
   const rIdx = getRankIndex(hero.rep || 0);
   const units = buildAllyUnits();
-  const spawnCoords = [{ gx: 5, gy: 1 }, { gx: 5, gy: 3 }, { gx: 6, gy: 2 }, { gx: 5, gy: 2 }];
+  const spawnCoords = [
+    { gx: 7, gy: 0 },
+    { gx: 8, gy: 2 },
+    { gx: 7, gy: 4 },
+    { gx: 6, gy: 1 },
+    { gx: 6, gy: 4 }
+  ];
   let hasLairAfter = false;
 
   if (stage === 2 && biome === 'lair_wolf') {
@@ -564,7 +570,7 @@ function drawIsoArena() {
         } else if (cell === 7) {
         const pImg = getArenaPropImg('log');
         if (pImg.complete && pImg.naturalWidth > 0) {
-          ctx.drawImage(pImg, sx - 28, sy - 34, 206, 68);
+        ctx.drawImage(pImg, sx - 28, sy - 52, 210, 105);  
         } else {
           ctx.save();
           ctx.fillStyle = 'rgba(0,0,0,0.42)';
