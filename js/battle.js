@@ -497,7 +497,7 @@ function drawIsoArena() {
       
       if (cell === 1) {
         const pImg = getArenaPropImg('rock');
-        if (pImg.complete && pImg.naturalWidth > 0) {
+          (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0))        
           ctx.drawImage(pImg, sx - 25, sy - 38, 125, 110);
         } else {
           ctx.save();
