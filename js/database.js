@@ -192,7 +192,21 @@ const CRAFT_RECIPES = [
   { id: 'gator_armor', name: 'Панцирь аллигатора (+3 броня)', needMat: 'Толстая шкура аллигатора', needCount: 1, goldCost: 8, days: 2,
     result: { name: 'Панцирь аллигатора (+3 броня)', slot: 'chest', absorb: 3 } },
   { id: 'chitin_shield', name: 'Хитиновый башенный щит (+3 броня)', needMat: 'Пластина хитина камнееда', needCount: 1, goldCost: 8, days: 2,
-    result: { name: 'Хитиновый башенный щит (+3 броня)', slot: 'offHand', absorb: 3 } }
+    result: { name: 'Хитиновый башенный щит (+3 броня)', slot: 'offHand', absorb: 3 } },
+  { id: 'rat_boots', name: 'Крысиные сапоги тихого шага (+1 броня)', needMat: 'Крысиный хвост', needCount: 3, goldCost: 3, days: 1,
+    result: { name: 'Крысиные сапоги тихого шага (+1 броня)', slot: 'legs', absorb: 1 } },
+  { id: 'goblin_dagger', name: 'Гоблинский зазубренный кинжал (+4 урон)', needMat: 'Гоблинский ушной трофей', needCount: 2, goldCost: 4, days: 1,
+    result: { name: 'Гоблинский зазубренный кинжал (+4 урон)', slot: 'mainHand', dmg: 4, wpnType: 'oneHand' } },
+  { id: 'poison_quiver', name: 'Отравленные стрелы и наконечники (+1 урон)', needMat: 'Отравленные наконечники', needCount: 2, goldCost: 5, days: 1,
+    result: { name: 'Отравленный колчан следопыта (+1 броня/урон)', slot: 'acc', absorb: 1 } },
+  { id: 'bone_charm', name: 'Костяной оберег древних (+1 защита)', needMat: 'Древний костяной амулет', needCount: 2, goldCost: 6, days: 1,
+    result: { name: 'Костяной оберег древних (+1 броня)', slot: 'acc', absorb: 1 } },
+  { id: 'ghoul_claws', name: 'Перчатки с когтями упыря (+5 урон)', needMat: 'Коготь упыря', needCount: 2, goldCost: 7, days: 2,
+    result: { name: 'Перчатки с когтями упыря (+5 урон)', slot: 'mainHand', dmg: 5, wpnType: 'oneHand' } },
+  { id: 'totem_staff', name: 'Обережный посох тотема (+5 урон)', needMat: 'Посох-тотем гоблинов', needCount: 1, goldCost: 8, days: 2,
+    result: { name: 'Обережный посох тотема (+5 урон)', slot: 'mainHand', dmg: 5, range: 3, wpnType: 'staff' } },
+  { id: 'troll_plate', name: 'Троллий панцирь (+4 броня)', needMat: 'Кровь и шкура тролля', needCount: 1, goldCost: 14, days: 3,
+    result: { name: 'Троллий панцирь (+4 броня)', slot: 'chest', absorb: 4 } }
 ];
 
 const MERC_NAMES = {
@@ -206,11 +220,19 @@ const SHOP_ITEMS = [
   { name: 'Дорожный паёк (2 шт.)', type: 'food', val: 45, count: 2, cost: 3, desc: 'Сухари и вяленое мясо. Утоляет голод в походе.' },
   { name: 'Бурдюк с водой (2 шт.)', type: 'water', val: 55, count: 2, cost: 2, desc: 'Чистая вода. Спасает от жажды в диких землях.' },
   { name: 'Зелье лечения (+6 HP)', type: 'potion', cost: 6, count: 1 },
+  { name: 'Большой эликсир жизни (+10 HP)', type: 'potion', cost: 12, count: 1 },
   { name: 'Бинты (2 шт.)', type: 'bandage', cost: 3, count: 2 },
   { name: 'Факел (2 шт.)', type: 'torch', cost: 2, count: 2 },
   { name: 'Дымовая шашка', type: 'smoke', cost: 5, count: 1 },
+  { name: 'Охотничий капкан (2 шт.)', type: 'trap', cost: 5, count: 2 },
+  { name: 'Кожаный шлем разведчика (+1 броня)', slot: 'head', absorb: 1, cost: 8 },
+  { name: 'Железный шлем стражи (+2 броня)', slot: 'head', absorb: 2, cost: 15 },
+  { name: 'Укреплённые сапоги (+1 броня)', slot: 'legs', absorb: 1, cost: 9 },
   { name: 'Укреплённый щит (+2 броня)', slot: 'offHand', absorb: 2, cost: 12 },
-  { name: 'Кольчуга стражи (+3 броня)', slot: 'chest', absorb: 3, cost: 18 }
+  { name: 'Кольчуга стражи (+3 броня)', slot: 'chest', absorb: 3, cost: 18 },
+  { name: 'Боевой топор пограничника (+4 урон)', slot: 'mainHand', dmg: 4, sharp: 0, wpnType: 'oneHand', cost: 14 },
+  { name: 'Длинный тисовый лук (+4 урон)', slot: 'mainHand', dmg: 4, sharp: 0, range: 5, wpnType: 'bow', cost: 14 },
+  { name: 'Рунический посох ученика (+4 урон)', slot: 'mainHand', dmg: 4, sharp: 0, range: 4, wpnType: 'staff', cost: 15 }
 ];
 
 const MAP_NODES = [

@@ -217,7 +217,18 @@ function useShieldBash(actor, target) {
   if (actor.isHero) gainPassiveXp('shield', 1);
   return true;
 }
-
+const arenaPropCache = {};
+function getArenaPropImg(name) {
+  if (arenaPropCache[name]) return arenaPropCache[name];
+  const img = new Image();
+  img.src = 'images/prop_' + name + '.png';
+  img.onload = () => {
+    try { arenaPropCache[name] = cleanWhiteBgSprite(img); } catch (e) {}
+    if (battleState.active) drawIsoArena();
+  };
+  arenaPropCache[name] = img;
+  return img;
+}
 function getArenaBgImage(biome) {
   let key = 'forest';
   if (biome === 'lair_entrance') key = 'lair_entrance';
@@ -282,18 +293,35 @@ function getHeroAc(extraBonus = 0) {
   }
   return { total: 10 + dexBonus + itemAc + extraBonus };
 }
+
+function isHexBlocked(r, c) {
+  if (!battleState.terrain || !battleState.terrain[r]) return false;
+  const v = battleState.terrain[r][c];
+  return v === 1 || v === 7 || v === 8;
+}
 function generateBiomeTerrain(biome) {
   const t = Array.from({ length: HEX_ROWS }, () => Array(HEX_COLS).fill(0));
-  if (biome === 'cave' || biome === 'lair_wolf') {
-    t[0][2] = 1; t[1][4] = 1; t[3][3] = 2; t[4][2] = 1;
+  if (biome === 'lair_entrance' || biome === 'lair_wolf') {
+    t[1][2] = 1; t[1][3] = 8; t[2][2] = 8;
+    t[3][4] = 6; t[2][5] = 5; t[4][3] = 6;
+  } else if (biome === 'cave' || biome === 'mountain') {
+    t[1][2] = 1; t[1][3] = 8; t[2][2] = 8;
+    t[3][4] = 1; t[3][5] = 8; t[4][4] = 8;
+    t[0][4] = 5; t[2][3] = 4;
   } else if (biome === 'flooded' || biome === 'swamp') {
-    t[1][3] = 3; t[2][2] = 3; t[2][4] = 3; t[3][3] = 2;
+    t[1][3] = 3; t[2][2] = 3; t[2][4] = 3; t[3][3] = 3;
+    t[4][2] = 7; t[4][3] = 8; t[4][4] = 8;
+    t[1][5] = 5;
+  } else if (biome === 'ruins') {
+    t[1][2] = 1; t[1][3] = 8; t[2][2] = 8;
+    t[3][4] = 5; t[2][4] = 4; t[4][2] = 6;
   } else {
-    t[1][2] = 2; t[2][4] = 1; t[3][2] = 2;
+    t[1][2] = 7; t[1][3] = 8; t[1][4] = 8;
+    t[3][2] = 2; t[3][3] = 9; t[4][2] = 9;
+    t[2][5] = 1; t[3][5] = 8; t[3][6] = 8;
   }
   return t;
-}
-
+} 
 function buildAllyUnits() {
   const units = [];
   const wpn = hero.equipped && hero.equipped.mainHand ? hero.equipped.mainHand : { dmg: 3, range: 1, wpnType: 'oneHand' };
@@ -426,23 +454,104 @@ function drawIsoArena() {
       const cell = battleState.terrain[r][c];
       const occ = battleState.units.find(u => u.gx === c && u.gy === r && u.hp > 0);
       const dist = cur ? hexDist(cur.gx, cur.gy, c, r) : 99;
-      const canMove = cur && cur.side === 'ally' && !cur.prone && cur.ap > 0 && dist <= cur.ap && dist > 0 && cell !== 1 && !occ;
+      const canMove = cur && cur.side === 'ally' && !cur.prone && cur.ap > 0 && dist <= cur.ap && dist > 0 && !isHexBlocked(r, c) && !occ;      
 
-      let fill = cell === 3 ? 'rgba(30, 90, 130, 0.42)' : cell === 1 ? 'rgba(45, 52, 68, 0.55)' : 'rgba(235, 205, 145, 0.14)';
-      let stroke = cell === 1 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(245, 222, 165, 0.38)';
+      let fill = cell === 3 ? 'rgba(30, 90, 130, 0.42)' : isHexBlocked(r, c) ? 'rgba(45, 52, 68, 0.55)' : 'rgba(235, 205, 145, 0.14)';
+      let stroke = isHexBlocked(r, c) ? 'rgba(148, 163, 184, 0.45)' : 'rgba(245, 222, 165, 0.38)';
       let lw = 1.4;
       const canAtk = cur && cur.side === 'ally' && occ && occ.side === 'enemy' && cur.ap > 0 && dist <= atkRange + (cur.ap - 1);
       if (occ && occ === cur) { fill = 'rgba(250, 204, 21, 0.28)'; stroke = '#facc15'; lw = 2.2; }
       else if (canAtk) { fill = 'rgba(239, 68, 68, 0.28)'; stroke = '#ef4444'; lw = 2.0; }
       else if (canMove) { fill = 'rgba(74, 222, 128, 0.26)'; stroke = '#4ade80'; lw = 1.8; }
       drawHexPoly(ctx, sx, sy, HEX_R - 2, fill, stroke, lw);
-
+      
       if (cell === 1) {
-        ctx.font = '24px "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🪨', sx, sy + 6);
-      } else if (cell === 2) {
-        ctx.font = '20px "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('📦', sx, sy + 6);
-      }
-
+        const pImg = getArenaPropImg('rock');
+        if (pImg.complete && pImg.naturalWidth > 0) {
+          ctx.drawImage(pImg, sx - 25, sy - 38, 125, 110);
+        } else {
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,0.42)';
+          ctx.beginPath(); ctx.ellipse(sx + 28, sy + 24, 56, 30, 0, 0, Math.PI * 2); ctx.fill();
+          const rg = ctx.createRadialGradient(sx + 16, sy - 4, 8, sx + 28, sy + 14, 58);
+          rg.addColorStop(0, '#94a3b8'); rg.addColorStop(0.6, '#475569'); rg.addColorStop(1, '#1e293b');
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.moveTo(sx - 24, sy + 20); ctx.lineTo(sx - 10, sy - 24); ctx.lineTo(sx + 34, sy - 34);
+          ctx.lineTo(sx + 76, sy - 14); ctx.lineTo(sx + 84, sy + 28); ctx.lineTo(sx + 32, sy + 46); ctx.closePath();
+          ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.restore();
+        } 
+        } else if (cell === 2) {
+        const pImg = getArenaPropImg('bush');
+        if (pImg.complete && pImg.naturalWidth > 0) {
+          ctx.drawImage(pImg, sx - 25, sy - 36, 125, 108);
+        } else {
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.beginPath(); ctx.ellipse(sx + 28, sy + 24, 54, 28, 0, 0, Math.PI * 2); ctx.fill();
+          [[0, 0, 24], [48, 2, 24], [24, 34, 26], [24, -12, 22]].forEach(([ox, oy, rad]) => {
+            const bg = ctx.createRadialGradient(sx + ox - 5, sy + oy - 5, 4, sx + ox, sy + oy, rad);
+            bg.addColorStop(0, '#4ade80'); bg.addColorStop(1, '#14532d');
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.arc(sx + ox, sy + oy, rad, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+        }    
+      } else if (cell === 4) {
+        const pImg = getArenaPropImg('chest');
+        if (pImg.complete && pImg.naturalWidth > 0) {
+          ctx.drawImage(pImg, sx - 22, sy - 26, 44, 38);
+        } else {
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,0.4)';
+          ctx.beginPath(); ctx.ellipse(sx, sy + 8, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.5;
+          ctx.fillRect(sx - 14, sy - 10, 28, 16); ctx.strokeRect(sx - 14, sy - 10, 28, 16);
+          ctx.fillStyle = '#facc15'; ctx.fillRect(sx - 3, sy - 4, 6, 5);
+          ctx.restore();
+        }
+      } else if (cell === 5) {
+        const pImg = getArenaPropImg('skeleton');
+        if (pImg.complete && pImg.naturalWidth > 0) {
+          ctx.drawImage(pImg, sx - 26, sy - 24, 52, 40);
+        } else {
+          ctx.save();
+          ctx.strokeStyle = '#e2e8f0'; ctx.fillStyle = '#cbd5e1'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(sx - 10, sy - 2, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(sx - 5, sy); ctx.lineTo(sx + 14, sy + 4); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx + 2, sy + 1); ctx.lineTo(sx - 2, sy + 9); ctx.moveTo(sx + 6, sy + 2); ctx.lineTo(sx + 12, sy - 6); ctx.stroke();
+          ctx.restore();
+        }
+      } else if (cell === 6) {
+        const pImg = getArenaPropImg('bones');
+        if (pImg.complete && pImg.naturalWidth > 0) {
+          ctx.drawImage(pImg, sx - 26, sy - 26, 52, 42);
+        } else {
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.beginPath(); ctx.ellipse(sx, sy + 7, 19, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(sx - 12, sy + 4); ctx.lineTo(sx + 12, sy - 4); ctx.moveTo(sx - 10, sy - 5); ctx.lineTo(sx + 10, sy + 5); ctx.stroke();
+          ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(sx, sy - 5, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      
+        } else if (cell === 7) {
+        const pImg = getArenaPropImg('log');
+        if (pImg.complete && pImg.naturalWidth > 0) {
+          ctx.drawImage(pImg, sx - 28, sy - 34, 206, 68);
+        } else {
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,0.42)';
+          ctx.beginPath(); ctx.ellipse(sx + 74, sy + 10, 96, 12, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#5c4033'; ctx.strokeStyle = '#2d1e17'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(sx - 24, sy - 11, 196, 20, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#4d7c0f';
+          ctx.beginPath(); ctx.arc(sx + 10, sy - 10, 9, 0, Math.PI, true); ctx.arc(sx + 74, sy - 10, 11, 0, Math.PI, true); ctx.arc(sx + 132, sy - 10, 8, 0, Math.PI, true); ctx.fill();
+          ctx.restore();
+        } 
+      }     
       const corpse = (battleState.corpses || []).find(cr => cr.gx === c && cr.gy === r);
       if (corpse) {
         ctx.save();
@@ -828,7 +937,7 @@ document.addEventListener('DOMContentLoaded', () => {
           let bestHex = null, bestD = 99;
           for (let r = 0; r < HEX_ROWS; r++) {
             for (let c = 0; c < HEX_COLS; c++) {
-              if (battleState.terrain[r][c] === 1 || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
+              if (battleState.terrain[r][c] === 7 || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
               const dToMe = hexDist(cur.gx, cur.gy, c, r);
               const dToEn = hexDist(c, r, target.gx, target.gy);
               if (dToMe === 1 && dToEn <= atkRange && dToEn < bestD) { bestD = dToEn; bestHex = { c, r }; }
@@ -893,8 +1002,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else { renderBattleHud(); drawIsoArena(); saveAll(); }
       return;
     }
-
-    if (dist > 0 && dist <= cur.ap && battleState.terrain[gy][gx] !== 1 && clickedUnitIdx === -1) {
+      if (dist > 0 && dist <= cur.ap && !isHexBlocked(gy, gx) && clickedUnitIdx === -1) {
       cur.gx = gx; cur.gy = gy; cur.ap -= dist;
       if (cur.ap <= 0) switchToNextAlly();
       else { renderBattleHud(); drawIsoArena(); saveAll(); }
@@ -941,7 +1049,7 @@ function endBattleRound() {
         let landHex = null;
         for (let r = 0; r < HEX_ROWS; r++) {
           for (let c = 0; c < HEX_COLS; c++) {
-            if (battleState.terrain[r][c] === 1 || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
+            if (battleState.terrain[r][c] === 7 || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
             if (hexDist(en.gx, en.gy, c, r) === 1 && hexDist(c, r, target.gx, target.gy) === 1) {
               landHex = { c, r }; break;
             }
@@ -959,7 +1067,7 @@ function endBattleRound() {
         let bestHex = null, minD = bestD;
         for (let r = 0; r < HEX_ROWS; r++) {
           for (let c = 0; c < HEX_COLS; c++) {
-            if (battleState.terrain[r][c] === 1 || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
+            if (battleState.terrain[r][c] === 7 || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
             if (hexDist(en.gx, en.gy, c, r) === 1) {
               const d2 = hexDist(c, r, target.gx, target.gy);
               if (d2 <= minD) { minD = d2; bestHex = { c, r }; }
