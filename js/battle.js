@@ -495,9 +495,9 @@ function drawIsoArena() {
       else if (canMove) { fill = 'rgba(74, 222, 128, 0.26)'; stroke = '#4ade80'; lw = 1.8; }
       drawHexPoly(ctx, sx, sy, HEX_R - 2, fill, stroke, lw);
       
-      if (cell === 1) {
+       if (cell === 1) {
         const pImg = getArenaPropImg('rock');
-          (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0))        
+        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
           ctx.drawImage(pImg, sx - 25, sy - 38, 125, 110);
         } else {
           ctx.save();
@@ -511,10 +511,10 @@ function drawIsoArena() {
           ctx.lineTo(sx + 76, sy - 14); ctx.lineTo(sx + 84, sy + 28); ctx.lineTo(sx + 32, sy + 46); ctx.closePath();
           ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
           ctx.restore();
-        } 
-        } else if (cell === 2) {
+        }
+      } else if (cell === 2) {
         const pImg = getArenaPropImg('bush');
-        if (pImg.complete && pImg.naturalWidth > 0) {
+        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
           ctx.drawImage(pImg, sx - 25, sy - 36, 125, 108);
         } else {
           ctx.save();
@@ -527,10 +527,10 @@ function drawIsoArena() {
             ctx.beginPath(); ctx.arc(sx + ox, sy + oy, rad, 0, Math.PI * 2); ctx.fill();
           });
           ctx.restore();
-        }    
+        }
       } else if (cell === 4) {
         const pImg = getArenaPropImg('chest');
-        if (pImg.complete && pImg.naturalWidth > 0) {
+        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
           ctx.drawImage(pImg, sx - 22, sy - 26, 44, 38);
         } else {
           ctx.save();
@@ -543,7 +543,7 @@ function drawIsoArena() {
         }
       } else if (cell === 5) {
         const pImg = getArenaPropImg('skeleton');
-        if (pImg.complete && pImg.naturalWidth > 0) {
+        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
           ctx.drawImage(pImg, sx - 26, sy - 24, 52, 40);
         } else {
           ctx.save();
@@ -555,7 +555,7 @@ function drawIsoArena() {
         }
       } else if (cell === 6) {
         const pImg = getArenaPropImg('bones');
-        if (pImg.complete && pImg.naturalWidth > 0) {
+        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
           ctx.drawImage(pImg, sx - 26, sy - 26, 52, 42);
         } else {
           ctx.save();
@@ -565,12 +565,11 @@ function drawIsoArena() {
           ctx.beginPath(); ctx.moveTo(sx - 12, sy + 4); ctx.lineTo(sx + 12, sy - 4); ctx.moveTo(sx - 10, sy - 5); ctx.lineTo(sx + 10, sy + 5); ctx.stroke();
           ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(sx, sy - 5, 5, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
-        }
-      
-        } else if (cell === 7) {
+    }
+      } else if (cell === 7) {
         const pImg = getArenaPropImg('log');
-        if (pImg.complete && pImg.naturalWidth > 0) {
-        ctx.drawImage(pImg, sx - 28, sy - 52, 210, 105);  
+        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
+          ctx.drawImage(pImg, sx - 28, sy - 52, 210, 105);
         } else {
           ctx.save();
           ctx.fillStyle = 'rgba(0,0,0,0.42)';
@@ -580,7 +579,7 @@ function drawIsoArena() {
           ctx.fillStyle = '#4d7c0f';
           ctx.beginPath(); ctx.arc(sx + 10, sy - 10, 9, 0, Math.PI, true); ctx.arc(sx + 74, sy - 10, 11, 0, Math.PI, true); ctx.arc(sx + 132, sy - 10, 8, 0, Math.PI, true); ctx.fill();
           ctx.restore();
-        } 
+        }
       }     
       const corpse = (battleState.corpses || []).find(cr => cr.gx === c && cr.gy === r);
       if (corpse) {
