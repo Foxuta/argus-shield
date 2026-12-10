@@ -214,7 +214,7 @@ function useShieldBash(actor, target) {
   } else {
     addExpLog('sys', '🛡️ ' + actor.name + ' наносит удар щитом (' + dmg + ' ур.), но ' + target.name + ' устоял на ногах.');
   }
-  if (actor.isHero) gainPassiveXp('shield', 1);
+if (actor.isHero) gainPassiveXp('shield', 1);
   return true;
 }
 const arenaPropCache = {};
@@ -223,7 +223,31 @@ function getArenaPropImg(name) {
   const img = new Image();
   img.src = 'images/prop_' + name + '.png';
   img.onload = () => {
-    try { arenaPropCache[name] = cleanWhiteBgSprite(img); } catch (e) {}
+    try {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+      const w = c.width, h = c.height, vis = new Uint8Array(w * h);
+      const st = [0, w - 1, (h - 1) * w, h * w - 1];
+      const bgR = d[0], bgG = d[1], bgB = d[2];
+      while (st.length) {
+        const p = st.pop();
+        if (p < 0 || p >= w * h || vis[p]) continue;
+        vis[p] = 1; const i = p * 4;
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const min = Math.min(r, g, b), max = Math.max(r, g, b);
+        const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+        if (diff < 85 || (min > 175 && max - min < 40)) {
+          d[i + 3] = 0;
+          const px = p % w, py = (p / w) | 0;
+          if (px > 0) st.push(p - 1); if (px < w - 1) st.push(p + 1);
+          if (py > 0) st.push(p - w); if (py < h - 1) st.push(p + w);
+        }
+      }
+      x.putImageData(id, 0, 0);
+      arenaPropCache[name] = c;
+    } catch (e) {}
     if (battleState.active) drawIsoArena();
   };
   arenaPropCache[name] = img;
@@ -234,21 +258,21 @@ function getArenaBgImage(biome) {
   if (biome === 'lair_entrance') key = 'lair_entrance';
   else if (biome === 'cave' || biome === 'lair_wolf' || biome === 'mountain') key = 'cave';
   else if (biome === 'swamp' || biome === 'flooded') key = 'swamp';
-
+  else if (biome === 'ruins') key = 'ruins';
   if (!arenaBgCache[key]) {
     const img = new Image();
     img.src = 'images/arena_' + key + '.png';
+    img.onerror = () => { if (key !== 'forest') img.src = 'images/arena_forest.png'; };
     img.onload = () => { if (battleState.active) drawIsoArena(); };
     arenaBgCache[key] = img;
   }
   return arenaBgCache[key];
 }
 
-function addFloatingText(gx, gy, text, color = '#ff5555') {
+  function addFloatingText(gx, gy, text, color = '#ff5555') {
   floatingTexts.push({ gx, gy, text, color, alpha: 1.0, offsetY: 0 });
   if (floatingTexts.length === 1) requestAnimationFrame(animateFloatingTexts);
 }
-
 function animateFloatingTexts() {
   if (!floatingTexts.length) return;
   floatingTexts.forEach(ft => { ft.offsetY -= 0.7; ft.alpha -= 0.025; });
