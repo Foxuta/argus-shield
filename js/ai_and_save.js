@@ -106,34 +106,203 @@ function gainSkillXp(sk, amount = 1, ownerName = null) {
     else if (typeof addWorldLog === 'function') addWorldLog('sys', msg);
   }
 }
+
+let cachedRuVoices = [];
+let voiceQueueTimer = null;
+let currentNeuroAudio = null;
+
+function loadRuVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  const all = window.speechSynthesis.getVoices() || [];
+  cachedRuVoices = all.filter(v => /ru/i.test(v.lang));
+  const sel = document.getElementById('voiceSelect');
+  if (sel) {
+    const curVal = voiceCfg.voiceURI || '';
+    sel.innerHTML =
+      '<option value="">Авто (Лучший рабочий голос)</option>' +
+      '<option value="neuro_male">🎙️ Нейро-голос: Мужской (Клон)</option>' +
+      '<option value="neuro_female">🎙️ Нейро-голос: Женский (Клон)</option>';
+    cachedRuVoices.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.voiceURI;
+      opt.textContent = v.name.replace(/Microsoft |Google |Online \(Natural\) - /g, '');
+      sel.appendChild(opt);
+    });
+    if (curVal) sel.value = curVal;
+  }
+  return cachedRuVoices;
+}
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = loadRuVoices;
+  setTimeout(loadRuVoices, 300);
+}
+
+function pickBestRuVoice(preferFemale = false) {
+  const list = cachedRuVoices.length ? cachedRuVoices : loadRuVoices();
+  if (!list.length) return null;
+  if (voiceCfg.voiceURI && !voiceCfg.voiceURI.startsWith('neuro_')) {
+    const chosen = list.find(v => v.voiceURI === voiceCfg.voiceURI);
+    if (chosen) return chosen;
+  }
+  const femaleOrder = [/irina|ирина/i, /milena|милена/i, /svetlana|светлана/i, /google/i];
+  const maleOrder = [/pavel|павел/i, /yuri|юрий/i, /dmitry|дмитрий/i, /google/i, /irina|ирина/i];
+  const order = preferFemale ? femaleOrder : maleOrder;
+  for (let i = 0; i < order.length; i++) {
+    const match = list.find(v => order[i].test(v.name));
+    if (match) return match;
+  }
+  return list[0];
+}
+
+function applyVoicePreset(preset) {
+  if (preset === 'chronicler') {
+    voiceCfg.gmPitch = 0.8; voiceCfg.gmRate = 0.95; voiceCfg.gmPause = 300; voiceCfg.gmVol = 100;
+    voiceCfg.npcPitch = 0.95; voiceCfg.npcRate = 1.05; voiceCfg.preferFemale = false;
+  } else if (preset === 'alice') {
+    voiceCfg.gmPitch = 1.1; voiceCfg.gmRate = 1.05; voiceCfg.gmPause = 150; voiceCfg.gmVol = 100;
+    voiceCfg.npcPitch = 0.9; voiceCfg.npcRate = 1.05; voiceCfg.preferFemale = true;
+    const fem = pickBestRuVoice(true);
+    if (fem && !String(voiceCfg.voiceURI || '').startsWith('neuro_')) voiceCfg.voiceURI = fem.voiceURI;
+  } else if (preset === 'tavern') {
+    voiceCfg.gmPitch = 1.0; voiceCfg.gmRate = 1.1; voiceCfg.gmPause = 100; voiceCfg.gmVol = 100;
+    voiceCfg.npcPitch = 0.9; voiceCfg.npcRate = 1.15; voiceCfg.preferFemale = false;
+  } else if (preset === 'demon') {
+    voiceCfg.gmPitch = 0.55; voiceCfg.gmRate = 0.82; voiceCfg.gmPause = 400; voiceCfg.gmVol = 100;
+    voiceCfg.npcPitch = 0.7; voiceCfg.npcRate = 0.9; voiceCfg.preferFemale = false;
+  }
+  syncVoiceInputsFromCfg();
+  localStorage.setItem('argus_voice_cfg', JSON.stringify(voiceCfg));
+  testVoice('gm');
+}
+
+function syncVoiceInputsFromCfg() {
+  const setVal = (id, val, txtId) => {
+    const el = document.getElementById(id);
+    if (el && val !== undefined) el.value = val;
+    const tx = document.getElementById(txtId);
+    if (tx && val !== undefined) tx.innerText = val;
+  };
+  if (document.getElementById('voiceEnabled')) document.getElementById('voiceEnabled').checked = !!voiceCfg.enabled;
+  setVal('gmPitch', voiceCfg.gmPitch ?? 0.9, 'gmPitchVal');
+  setVal('gmRate', voiceCfg.gmRate ?? 1.0, 'gmRateVal');
+  setVal('gmPause', voiceCfg.gmPause ?? 250, 'gmPauseVal');
+  setVal('gmVol', voiceCfg.gmVol ?? 100, 'gmVolVal');
+  setVal('npcPitch', voiceCfg.npcPitch ?? 0.85, 'npcPitchVal');
+  setVal('npcRate', voiceCfg.npcRate ?? 1.05, 'npcRateVal');
+  const sel = document.getElementById('voiceSelect');
+  if (sel && voiceCfg.voiceURI !== undefined) sel.value = voiceCfg.voiceURI;
+}
+
 function saveVoiceSettings() {
   voiceCfg.enabled = document.getElementById('voiceEnabled').checked;
   voiceCfg.gmPitch = parseFloat(document.getElementById('gmPitch').value);
   voiceCfg.gmRate = parseFloat(document.getElementById('gmRate').value);
+  voiceCfg.gmPause = parseInt(document.getElementById('gmPause')?.value || '250', 10);
+  voiceCfg.gmVol = parseInt(document.getElementById('gmVol')?.value || '100', 10);
   voiceCfg.npcPitch = parseFloat(document.getElementById('npcPitch').value);
-  document.getElementById('gmPitchVal').innerText = voiceCfg.gmPitch;
-  document.getElementById('gmRateVal').innerText = voiceCfg.gmRate;
-  document.getElementById('npcPitchVal').innerText = voiceCfg.npcPitch;
+  voiceCfg.npcRate = parseFloat(document.getElementById('npcRate')?.value || '1.05', 10);
+  const sel = document.getElementById('voiceSelect');
+  if (sel) voiceCfg.voiceURI = sel.value;
+  syncVoiceInputsFromCfg();
   localStorage.setItem('argus_voice_cfg', JSON.stringify(voiceCfg));
 }
 
-function speakText(who, text) {
-  if (!voiceCfg.enabled || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const clean = text.replace(/\[[^\]]+\]/g, '').trim();
-  const u = new SpeechSynthesisUtterance(clean);
-  u.lang = 'ru-RU';
-  u.pitch = who === 'npc' ? voiceCfg.npcPitch : voiceCfg.gmPitch;
-  u.rate = voiceCfg.gmRate;
-  window.speechSynthesis.speak(u);
+function stopVoice() {
+  if (voiceQueueTimer) { clearTimeout(voiceQueueTimer); voiceQueueTimer = null; }
+  if (currentNeuroAudio) {
+    try { currentNeuroAudio.pause(); currentNeuroAudio.src = ''; } catch (e) {}
+    currentNeuroAudio = null;
+  }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+async function speakText(who, text) {
+  if (!voiceCfg.enabled) return;
+  stopVoice();
+  const clean = text
+    .replace(/\[[^\]]+\]/g, '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!clean) return;
+
+  const vol = Math.max(0.1, Math.min(1, (voiceCfg.gmVol ?? 100) / 100));
+  const baseRate = who === 'npc' ? (voiceCfg.npcRate || 1.05) : (voiceCfg.gmRate || 1.0);
+
+  if (voiceCfg.voiceURI === 'neuro_male' || voiceCfg.voiceURI === 'neuro_female') {
+    try {
+      const gender = voiceCfg.voiceURI === 'neuro_female' ? 'female' : 'male';
+      const ttsUrl = ['http://', '127.0.0.1', ':5055/tts'].join('');
+      const res = await fetch(ttsUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: clean, gender, speed: baseRate })
+      });
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.volume = vol;
+        audio.onended = () => URL.revokeObjectURL(url);
+        currentNeuroAudio = audio;
+        await audio.play();
+        return;
+      }
+    } catch (e) {}
+  }
+
+  if (!('speechSynthesis' in window)) return;
+  const chunks = clean.split(/(?<=[.!?…])\s+/).filter(Boolean);
+  const pauseMs = who === 'npc' ? Math.round((voiceCfg.gmPause || 250) * 0.6) : (voiceCfg.gmPause ?? 250);
+
+  let idx = 0;
+  const speakNextChunk = (useSelectedVoice = true) => {
+    if (idx >= chunks.length) return;
+    const phrase = chunks[idx];
+    const u = new SpeechSynthesisUtterance(phrase);
+    u.lang = 'ru-RU';
+    if (useSelectedVoice) {
+      const bestVoice = pickBestRuVoice(!!voiceCfg.preferFemale);
+      if (bestVoice) u.voice = bestVoice;
+    } else {
+      const fallback = (cachedRuVoices || []).find(v => !/online|natural|дмитрий|светлана|dmitry|svetlana/i.test(v.name));
+      if (fallback) u.voice = fallback;
+    }
+    const basePitch = who === 'npc' ? (voiceCfg.npcPitch || 0.85) : (voiceCfg.gmPitch || 0.9);
+    u.pitch = phrase.endsWith('?') ? Math.min(1.6, basePitch + 0.08) : phrase.endsWith('!') ? Math.min(1.6, basePitch + 0.05) : basePitch;
+    u.rate = baseRate;
+    u.volume = vol;
+
+    u.onend = () => {
+      idx++;
+      if (idx < chunks.length) {
+        voiceQueueTimer = setTimeout(() => speakNextChunk(useSelectedVoice), pauseMs);
+      }
+    };
+    u.onerror = () => {
+      if (useSelectedVoice) {
+        window.speechSynthesis.cancel();
+        speakNextChunk(false);
+      }
+    };
+    window.speechSynthesis.speak(u);
+  };
+
+  speakNextChunk(true);
 }
 
 function testVoice(who) {
-  const prev = voiceCfg.enabled; voiceCfg.enabled = true;
-  speakText(who, who === 'npc' ? 'Добро пожаловать в таверну Щит Аргуса, путник.' : 'Боги кидают кости, а мы считаем факелы.');
+  const prev = voiceCfg.enabled;
+  voiceCfg.enabled = true;
+  speakText(
+    who,
+    who === 'npc'
+      ? 'Добро пожаловать в таверну Щит Аргуса, путник! Что налить после дороги?'
+      : 'Боги кидают кости... А мы считаем факелы во тьме Пограничья!'
+  );
   voiceCfg.enabled = prev;
 }
-
+   
 function copyContacts() {
   const txt = 'Почта: ' + CONTACTS.email + ' | ВК: ' + CONTACTS.vk;
   if (navigator.clipboard) navigator.clipboard.writeText(txt);

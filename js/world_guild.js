@@ -811,7 +811,7 @@ function exploreCurrentZone() {
   const near = getNearestMapNode(worldState.px, worldState.py);
   if (!near || near.id === 'argus') return;
   const isNight = (worldState.timeSlot || 0) === 3;
-  startIsoBattle(near.biome, near.name + ' (Подступы)', isNight);
+  startIsoBattle(near.biome, near.name + ' (Подступы)', isNight, 1, near.id);
 }
 function campRest() {
   const tIdx = hero.bag.findIndex(it => it.type === 'torch' && it.count > 0);

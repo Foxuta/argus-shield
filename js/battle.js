@@ -254,21 +254,33 @@ function getArenaPropImg(name) {
   return img;
 }
 function getArenaBgImage(biome) {
-  let key = 'forest';
-  if (biome === 'lair_entrance') key = 'lair_entrance';
-  else if (biome === 'cave' || biome === 'lair_wolf' || biome === 'mountain') key = 'cave';
-  else if (biome === 'swamp' || biome === 'flooded') key = 'swamp';
-  else if (biome === 'ruins') key = 'ruins';
-  if (!arenaBgCache[key]) {
-    const img = new Image();
-    img.src = 'images/arena_' + key + '.png';
-    img.onerror = () => { if (key !== 'forest') img.src = 'images/arena_forest.png'; };
-    img.onload = () => { if (battleState.active) drawIsoArena(); };
-    arenaBgCache[key] = img;
-  }
-  return arenaBgCache[key];
-}
+  const aliases = {
+    tract: ['arena_tract', 'arena_old_road', 'arena_forest'],
+    forest: ['arena_forest', 'arena_wolf_hollow', 'arena_coal_pits', 'arena_abandoned_mill'],
+    swamp: ['arena_swamp', 'arena_rotten_bog', 'arena_troll_ford'],
+    water_ruins: ['arena_water_ruins', 'arena_flooded_quarry', 'arena_ruins', 'arena_ruined_chapel'],
+    goblin_cave: ['arena_goblin_cave', 'arena_cave'],
+    dwarf_mines: ['arena_dwarf_mines', 'arena_jagged_cliffs', 'arena_cave'],
+    lair_entrance: ['arena_lair_entrance', 'arena_wolf_hollow', 'arena_forest'],
+    lair_wolf: ['arena_cave', 'arena_lair_entrance']
+  };
+  const key = battleState.nodeId || biome || 'forest';
+  if (arenaBgCache[key]) return arenaBgCache[key];
 
+  const candidates = aliases[key] || aliases[biome] || ['arena_' + key, 'arena_forest'];
+  const img = new Image();
+  let idx = 0;
+  const tryNext = () => {
+    if (idx < candidates.length) {
+      img.src = 'images/' + candidates[idx++] + '.png';
+    }
+  };
+  img.onerror = tryNext;
+  img.onload = () => { if (battleState.active) drawIsoArena(); };
+  tryNext();
+  arenaBgCache[key] = img;
+  return img;
+}
   function addFloatingText(gx, gy, text, color = '#ff5555') {
   floatingTexts.push({ gx, gy, text, color, alpha: 1.0, offsetY: 0 });
   if (floatingTexts.length === 1) requestAnimationFrame(animateFloatingTexts);
@@ -323,29 +335,35 @@ function isHexBlocked(r, c) {
   const v = battleState.terrain[r][c];
   return v === 1 || v === 7 || v === 8;
 }
-function generateBiomeTerrain(biome) {
+function generateBiomeTerrain(biome, nodeId = null) {
   const t = Array.from({ length: HEX_ROWS }, () => Array(HEX_COLS).fill(0));
-  if (biome === 'lair_entrance' || biome === 'lair_wolf') {
-    t[1][2] = 1; t[1][3] = 8; t[2][2] = 8;
-    t[3][4] = 6; t[2][5] = 5; t[4][3] = 6;
-  } else if (biome === 'cave' || biome === 'mountain') {
-    t[1][2] = 1; t[1][3] = 8; t[2][2] = 8;
-    t[3][4] = 1; t[3][5] = 8; t[4][4] = 8;
-    t[0][4] = 5; t[2][3] = 4;
-  } else if (biome === 'flooded' || biome === 'swamp') {
-    t[1][3] = 3; t[2][2] = 3; t[2][4] = 3; t[3][3] = 3;
-    t[4][2] = 7; t[4][3] = 8; t[4][4] = 8;
-    t[1][5] = 5;
-  } else if (biome === 'ruins') {
-    t[1][2] = 1; t[1][3] = 8; t[2][2] = 8;
-    t[3][4] = 5; t[2][4] = 4; t[4][2] = 6;
+  const variant = Math.floor(Math.random() * 3);
+
+  if (nodeId === 'tract') {
+    if (variant === 0) { t[1][3] = 7; t[1][4] = 8; t[1][5] = 8; t[4][2] = 2; t[4][3] = 9; t[5][2] = 9; }
+    else if (variant === 1) { t[3][3] = 1; t[3][4] = 8; t[4][3] = 8; t[0][4] = 5; t[2][5] = 6; }
+    else { t[2][2] = 2; t[2][3] = 9; t[3][2] = 9; t[4][4] = 7; t[4][5] = 8; t[4][6] = 8; }
+  } else if (nodeId === 'forest' || biome === 'lair_entrance') {
+    if (variant === 0) { t[1][2] = 2; t[1][3] = 9; t[2][2] = 9; t[3][4] = 7; t[3][5] = 8; t[3][6] = 8; }
+    else if (variant === 1) { t[2][4] = 1; t[2][5] = 8; t[3][4] = 8; t[0][3] = 5; t[4][2] = 6; }
+    else { t[1][4] = 7; t[1][5] = 8; t[1][6] = 8; t[3][1] = 2; t[3][2] = 9; t[4][1] = 9; }
+  } else if (nodeId === 'swamp' || biome === 'swamp') {
+    if (variant === 0) { t[1][3] = 3; t[2][2] = 3; t[2][4] = 3; t[4][2] = 7; t[4][3] = 8; t[4][4] = 8; }
+    else if (variant === 1) { t[2][3] = 3; t[3][3] = 3; t[3][4] = 3; t[1][4] = 5; t[4][5] = 6; }
+    else { t[0][3] = 3; t[1][4] = 3; t[3][2] = 7; t[3][3] = 8; t[3][4] = 8; }
+  } else if (nodeId === 'water_ruins' || biome === 'ruins') {
+    if (variant === 0) { t[1][2] = 1; t[1][3] = 8; t[2][2] = 8; t[3][4] = 4; t[4][2] = 6; }
+    else if (variant === 1) { t[2][3] = 3; t[3][3] = 3; t[1][4] = 1; t[1][5] = 8; t[2][4] = 8; t[4][4] = 5; }
+    else { t[3][2] = 1; t[3][3] = 8; t[4][2] = 8; t[1][3] = 4; t[2][5] = 5; }
+  } else if (nodeId === 'goblin_cave' || nodeId === 'dwarf_mines' || biome === 'cave' || biome === 'lair_wolf') {
+    if (variant === 0) { t[1][2] = 1; t[1][3] = 8; t[2][2] = 8; t[3][4] = 4; t[2][5] = 5; }
+    else if (variant === 1) { t[3][3] = 1; t[3][4] = 8; t[4][3] = 8; t[1][4] = 6; t[0][3] = 4; }
+    else { t[1][4] = 1; t[1][5] = 8; t[2][4] = 8; t[3][2] = 5; t[4][4] = 6; }
   } else {
-    t[1][2] = 7; t[1][3] = 8; t[1][4] = 8;
-    t[3][1] = 2; t[3][2] = 9; t[4][1] = 9;
-    t[2][4] = 1; t[3][4] = 8; t[3][5] = 8;
-  } 
+    t[2][3] = 1; t[2][4] = 8; t[3][3] = 8; t[4][2] = 5;
+  }
   return t;
-} 
+}
 function buildAllyUnits() {
   const units = [];
   const wpn = hero.equipped && hero.equipped.mainHand ? hero.equipped.mainHand : { dmg: 3, range: 1, wpnType: 'oneHand' };
@@ -372,7 +390,7 @@ function buildAllyUnits() {
   return units;
 }
 
-function startIsoBattle(biome, title, isNight, stage = 1) {
+  function startIsoBattle(biome, title, isNight, stage = 1, nodeId = null) {
   const hasTorch = hero.bag.some(it => it.type === 'torch' && it.count > 0);
   const rIdx = getRankIndex(hero.rep || 0);
   const units = buildAllyUnits();
@@ -418,10 +436,10 @@ function startIsoBattle(biome, title, isNight, stage = 1) {
 
 const effectiveBiome = (hasLairAfter && stage === 1) ? 'lair_entrance' : biome;
   battleState = {
-    active: true, biome: effectiveBiome, stage, hasLairAfter, round: 1, activeUnitIdx: 0, selectedSkillIdx: -1,
+    active: true, nodeId, biome: effectiveBiome, stage, hasLairAfter, round: 1, activeUnitIdx: 0, selectedSkillIdx: -1,
     light: stage === 2 ? (hasTorch || hero.darkVision) : (!isNight || hasTorch || hero.darkVision),
-    scroll: true, killsThisRun: 0, terrain: generateBiomeTerrain(biome), units, corpses: [], history: []
-  };
+    scroll: true, killsThisRun: 0, terrain: generateBiomeTerrain(biome, nodeId), terrainHp: { log: 12, chest: 8 }, units, corpses: [], history: []
+  }
   document.getElementById('btnEnterLair').style.display = 'none';
   openMenuSub('screenExpedition');
   document.getElementById('topBadge').innerText = 'Схватка: ' + title;
@@ -565,6 +583,7 @@ function drawIsoArena() {
           ctx.beginPath(); ctx.moveTo(sx - 12, sy + 4); ctx.lineTo(sx + 12, sy - 4); ctx.moveTo(sx - 10, sy - 5); ctx.lineTo(sx + 10, sy + 5); ctx.stroke();
           ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(sx, sy - 5, 5, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
+
     }
       } else if (cell === 7) {
         const pImg = getArenaPropImg('log');
@@ -966,7 +985,7 @@ document.addEventListener('DOMContentLoaded', () => {
           let bestHex = null, bestD = 99;
           for (let r = 0; r < HEX_ROWS; r++) {
             for (let c = 0; c < HEX_COLS; c++) {
-              if (battleState.terrain[r][c] === 7 || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
+              if (isHexBlocked(r, c) || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
               const dToMe = hexDist(cur.gx, cur.gy, c, r);
               const dToEn = hexDist(c, r, target.gx, target.gy);
               if (dToMe === 1 && dToEn <= atkRange && dToEn < bestD) { bestD = dToEn; bestHex = { c, r }; }
@@ -1031,6 +1050,42 @@ document.addEventListener('DOMContentLoaded', () => {
       else { renderBattleHud(); drawIsoArena(); saveAll(); }
       return;
     }
+      const clickedCell = battleState.terrain[gy][gx];
+    if (clickedUnitIdx === -1 && (clickedCell === 7 || clickedCell === 8 || clickedCell === 4)) {
+      if (dist > atkRange) return addExpLog('sys', 'Подойдите ближе, чтобы разбить преграду!');
+      const isLog = (clickedCell === 7 || clickedCell === 8);
+      const key = isLog ? 'log' : 'chest';
+      const atkRes = calcAttackDamage(cur, atkRange > 1, false);
+      const dmg = activeSkill ? (activeSkill.dmg || 4) : atkRes.total;
+      cur.ap--;
+      battleState.selectedSkillIdx = -1;
+      if (!battleState.terrainHp) battleState.terrainHp = { log: 12, chest: 8 };
+      battleState.terrainHp[key] = Math.max(0, (battleState.terrainHp[key] || 10) - dmg);
+      triggerUnitAnim(cur, atkRange > 1 ? 'shot' : 'strike', gx, gy);
+      triggerScreenShake(5, 0.25);
+      addFloatingText(gx, gy, '-' + dmg + ' HP', '#f59e0b');
+      if (battleState.terrainHp[key] <= 0) {
+        for (let r = 0; r < HEX_ROWS; r++) {
+          for (let c = 0; c < HEX_COLS; c++) {
+            const v = battleState.terrain[r][c];
+            if (isLog && (v === 7 || v === 8)) battleState.terrain[r][c] = 0;
+            if (!isLog && v === 4) battleState.terrain[r][c] = 0;
+          }
+        }
+        if (isLog) {
+          addExpLog('gm', '🪓 ' + cur.name + ' разбивает поваленное дерево в щепки! Проход открыт!');
+        } else {
+          const lootGold = 3 + Math.floor(Math.random() * 4);
+          hero.gold += lootGold;
+          addExpLog('gm', '💥 ' + cur.name + ' разбивает старый сундук! Внутри найдено +' + lootGold + ' з.!');
+        }
+      } else {
+        addExpLog('gm', '🪓 ' + cur.name + ' бьёт по ' + (isLog ? 'бревну' : 'сундуку') + ' (-' + dmg + ' HP, осталось ' + battleState.terrainHp[key] + ' HP).');
+      }
+      if (cur.ap <= 0) switchToNextAlly();
+      else { renderBattleHud(); drawIsoArena(); saveAll(); }
+      return;
+    }
       if (dist > 0 && dist <= cur.ap && !isHexBlocked(gy, gx) && clickedUnitIdx === -1) {
       cur.gx = gx; cur.gy = gy; cur.ap -= dist;
       if (cur.ap <= 0) switchToNextAlly();
@@ -1078,7 +1133,7 @@ function endBattleRound() {
         let landHex = null;
         for (let r = 0; r < HEX_ROWS; r++) {
           for (let c = 0; c < HEX_COLS; c++) {
-            if (battleState.terrain[r][c] === 7 || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
+            if (isHexBlocked(r, c) || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
             if (hexDist(en.gx, en.gy, c, r) === 1 && hexDist(c, r, target.gx, target.gy) === 1) {
               landHex = { c, r }; break;
             }
@@ -1096,7 +1151,7 @@ function endBattleRound() {
         let bestHex = null, minD = bestD;
         for (let r = 0; r < HEX_ROWS; r++) {
           for (let c = 0; c < HEX_COLS; c++) {
-            if (battleState.terrain[r][c] === 7 || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
+            if (isHexBlocked(r, c) || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
             if (hexDist(en.gx, en.gy, c, r) === 1) {
               const d2 = hexDist(c, r, target.gx, target.gy);
               if (d2 <= minD) { minD = d2; bestHex = { c, r }; }

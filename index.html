@@ -47,22 +47,54 @@
   <div class="screen" id="screenVoice">
     <div class="card">
       <h2>Настройка озвучки ИИ</h2>
-      <label><input type="checkbox" id="voiceEnabled" style="width:auto; margin-right:6px;" onchange="saveVoiceSettings()"> Включить озвучку ответов ИИ</label>
-      <h3 style="margin-top:12px;">Голос ИИ-Мастера</h3>
-      <label>Высота: <span id="gmPitchVal">0.9</span></label>
-      <input type="range" id="gmPitch" min="0.5" max="1.5" step="0.1" value="0.9" oninput="saveVoiceSettings()">
-      <label style="margin-top:6px;">Скорость: <span id="gmRateVal">1.0</span></label>
-      <input type="range" id="gmRate" min="0.7" max="1.4" step="0.1" value="1.0" oninput="saveVoiceSettings()">
-      <button class="btn" style="margin-top:6px; width:100%;" onclick="testVoice('gm')">Прослушать ИИ-Мастера</button>
-      <h3 style="margin-top:12px;">Голос Бармена Гаррета</h3>
-      <label>Высота: <span id="npcPitchVal">0.7</span></label>
-      <input type="range" id="npcPitch" min="0.5" max="1.5" step="0.1" value="0.7" oninput="saveVoiceSettings()">
-      <button class="btn" style="margin-top:6px; width:100%;" onclick="testVoice('npc')">Прослушать Гаррета</button>
-    </div>
-    <button class="btn btn-gold" onclick="openMenuSub('screenMenu')">Назад в главное меню</button>
+  <label><input type="checkbox" id="voiceEnabled" style="width:auto; margin-right:6px;" onchange="saveVoiceSettings()"> Включить озвучку ответов ИИ</label>
+
+<div style="margin:8px 0;">
+  <div style="font-size:11px; color:#9aa2b8; margin-bottom:4px;">🎛️ Быстрые пресеты характера голоса:</div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+    <button class="btn" style="padding:5px; font-size:11px;" onclick="applyVoicePreset('chronicler')">🧙‍♂️ Суровый Хронист</button>
+    <button class="btn" style="padding:5px; font-size:11px;" onclick="applyVoicePreset('alice')">🧚 Мягкий (как Алиса)</button>
+    <button class="btn" style="padding:5px; font-size:11px;" onclick="applyVoicePreset('tavern')">🍺 Бодрый трактирщик</button>
+    <button class="btn" style="padding:5px; font-size:11px;" onclick="applyVoicePreset('demon')">👹 Древний дух</button>
   </div>
+</div>
+
+<div style="margin:6px 0;">
+  <label style="font-size:11px; color:#9aa2b8; display:block; margin-bottom:3px;">🎙️ Диктор устройства:</label>
+  <select id="voiceSelect" onchange="saveVoiceSettings()" style="width:100%; padding:6px; background:#141824; color:#f0c850; border:1px solid #3a4258; border-radius:6px; font-size:12px;">
+    <option value="">Авто (Лучший рабочий голос)</option>
+  </select>
+</div>
+
+<div style="background:rgba(20,24,36,0.7); border:1px solid #2e364a; border-radius:8px; padding:8px; margin-top:8px;">
+  <h3 style="margin:0 0 6px 0; font-size:13px;">🎚️ Эквалайзер Хрониста (ИИ-Мастера)</h3>
+  <label style="font-size:11px;">Высота тона: <span id="gmPitchVal">0.9</span></label>
+  <input type="range" id="gmPitch" min="0.4" max="1.6" step="0.05" value="0.9" oninput="saveVoiceSettings()" style="width:100%;">
+  <label style="font-size:11px;">Скорость речи: <span id="gmRateVal">1</span></label>
+  <input type="range" id="gmRate" min="0.6" max="1.5" step="0.05" value="1" oninput="saveVoiceSettings()" style="width:100%;">
+  <label style="font-size:11px;">Драматические паузы: <span id="gmPauseVal">250</span> мс</label>
+  <input type="range" id="gmPause" min="0" max="600" step="50" value="250" oninput="saveVoiceSettings()" style="width:100%;">
+  <label style="font-size:11px;">Громкость: <span id="gmVolVal">100</span>%</label>
+  <input type="range" id="gmVol" min="20" max="100" step="5" value="100" oninput="saveVoiceSettings()" style="width:100%;">
+  <div style="display:flex; gap:6px; margin-top:6px;">
+    <button class="btn btn-gold" style="flex:1;" onclick="testVoice('gm')">▶️ Прослушать Мастера</button>
+    <button class="btn" style="padding:6px 10px;" onclick="stopVoice()">⏹️ Стоп</button>
+  </div>
+</div>
+
+<div style="background:rgba(20,24,36,0.7); border:1px solid #2e364a; border-radius:8px; padding:8px; margin-top:8px;">
+  <h3 style="margin:0 0 6px 0; font-size:13px;">🍺 Эквалайзер Бармена Гаррета</h3>
+  <label style="font-size:11px;">Высота тона: <span id="npcPitchVal">0.85</span></label>
+  <input type="range" id="npcPitch" min="0.4" max="1.6" step="0.05" value="0.85" oninput="saveVoiceSettings()" style="width:100%;">
+  <label style="font-size:11px;">Скорость речи: <span id="npcRateVal">1.05</span></label>
+  <input type="range" id="npcRate" min="0.6" max="1.5" step="0.05" value="1.05" oninput="saveVoiceSettings()" style="width:100%;">
+  <button class="btn" style="margin-top:6px; width:100%;" onclick="testVoice('npc')">▶️ Прослушать Гаррета</button>
+</div>
+</div>
+<button class="btn btn-gold" onclick="openMenuSub('screenMenu')">Назад в главное меню</button>
+</div>
 <div class="screen" id="screenFeedback">
-    <div class="card">
+<div class="card">
       <h2>Отзывы и предложения</h2>
       <div style="background:#151822; border:1px solid #2e3446; border-radius:8px; padding:10px; margin-bottom:8px;">
         <span style="font-size:11px; color:#9aa2b8;">Почта:</span> <b id="contactEmailText" style="color:#f0c850; font-size:13px;"></b>
