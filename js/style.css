@@ -83,3 +83,18 @@ max-height: 560px and (orientation: landscape) {
   #expCustomInput { display: none !important; }
   .kb-icon-btn { min-height: 34px !important; padding: 2px !important; font-size: 13px !important; }
 } 
+.nav-tabs {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 100% !important;
+  max-width: 600px !important;
+  z-index: 900 !important;
+  background: #141722 !important;
+  border-top: 1px solid #3c445c !important;
+  padding-bottom: calc(6px + env(safe-area-inset-bottom)) !important;
+}
+#guildHub .screen {
+  padding-bottom: 65px !important;
+}
