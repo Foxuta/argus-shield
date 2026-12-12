@@ -98,3 +98,19 @@ max-height: 560px and (orientation: landscape) {
 #guildHub .screen {
   padding-bottom: 65px !important;
 }
+.trade-overlay {
+  align-items: flex-start !important;
+  padding-top: 12px !important;
+  overflow-y: auto !important;
+}
+.trade-window {
+  max-height: 88vh !important;
+  overflow-y: auto !important;
+}
+.trade-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 20 !important;
+  background: #181c26 !important;
+  padding: 6px 4px !important;
+}
