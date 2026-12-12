@@ -199,18 +199,29 @@
       <div class="card">
         <h3>Кукла снаряжения (нажмите слот для снятия)</h3>
         <div class="doll-wrap">
-          <div class="doll-col">
-            <div class="slot-box" id="slot-head" onclick="unequipSlot('head')"><span class="slot-title">Голова</span><b id="val-head">—</b></div>
-            <div class="slot-box" id="slot-chest" onclick="unequipSlot('chest')"><span class="slot-title">Тело</span><b id="val-chest">—</b></div>
-            <div class="slot-box" id="slot-legs" onclick="unequipSlot('legs')"><span class="slot-title">Ноги</span><b id="val-legs">—</b></div>
-          </div>
-          <div class="doll-center" id="dollCenterImg"></div>
-          <div class="doll-col">
-            <div class="slot-box" id="slot-mainHand" onclick="unequipSlot('mainHand')"><span class="slot-title">Правая рука</span><b id="val-mainHand">—</b></div>
-            <div class="slot-box" id="slot-offHand" onclick="unequipSlot('offHand')"><span class="slot-title">Левая рука</span><b id="val-offHand">—</b></div>
-            <div class="slot-box" id="slot-acc" onclick="unequipSlot('acc')"><span class="slot-title">Реликвия</span><b id="val-acc">—</b></div>
-          </div>
-        </div>
+           <div class="doll-col">
+    <div class="slot-box" id="slot-head" onclick="unequipSlot('head')"><span class="slot-title">Голова</span><b id="val-head">—</b></div>
+    <div class="slot-box" id="slot-necklace" onclick="unequipSlot('necklace')"><span class="slot-title">Ожерелье</span><b id="val-necklace">—</b></div>
+    <div class="slot-box" id="slot-cloak" onclick="unequipSlot('cloak')"><span class="slot-title">Плащ</span><b id="val-cloak">—</b></div>
+    <div class="slot-box" id="slot-chest" onclick="unequipSlot('chest')"><span class="slot-title">Торс</span><b id="val-chest">—</b></div>
+    <div class="slot-box" id="slot-pants" onclick="unequipSlot('pants')"><span class="slot-title">Штаны</span><b id="val-pants">—</b></div>
+    <div class="slot-box" id="slot-boots" onclick="unequipSlot('boots')"><span class="slot-title">Сапоги</span><b id="val-boots">—</b></div>
+  </div>
+  <div class="doll-center-wrap">
+    <div class="doll-center" id="dollCenterImg"></div>
+    <div class="doll-stats-pill" id="dollLiveStats">🛡️ КД: <b>10</b>
+⚔️ Урон: <b>1к6</b></div>
+  </div>
+  <div class="doll-col">
+    <div class="slot-box" id="slot-mainHand" onclick="unequipSlot('mainHand')"><span class="slot-title">Правая рука</span><b id="val-mainHand">—</b></div>
+    <div class="slot-box" id="slot-offHand" onclick="unequipSlot('offHand')"><span class="slot-title">Левая рука</span><b id="val-offHand">—</b></div>
+    <div class="slot-box" id="slot-gloves" onclick="unequipSlot('gloves')"><span class="slot-title">Перчатки</span><b id="val-gloves">—</b></div>
+    <div class="slot-box" id="slot-belt" onclick="unequipSlot('belt')"><span class="slot-title">Пояс</span><b id="val-belt">—</b></div>
+    <div class="slot-box" id="slot-strap" onclick="unequipSlot('strap')"><span class="slot-title">Ремень</span><b id="val-strap">—</b></div>
+    <div class="slot-box" id="slot-ring1" onclick="unequipSlot('ring1')"><span class="slot-title">Кольцо 1</span><b id="val-ring1">—</b></div>
+    <div class="slot-box" id="slot-ring2" onclick="unequipSlot('ring2')"><span class="slot-title">Кольцо 2</span><b id="val-ring2">—</b></div>
+  </div>
+</div>  
         <div class="btn-row" style="margin-top:8px;">
           <button class="btn" onclick="sharpenWeapon()">Заточка (+1 урон, 4 з.)</button>
           <button class="btn btn-green" onclick="useBandage()">Перевязка (+4 HP)</button>
@@ -304,7 +315,7 @@
       <div class="nav-tab" id="navTabCity" onclick="switchTab('tabCity', this)">4. Город</div>
     </div>
   </div>
-  <div class="screen" id="screenWorld">
+   <div class="screen" id="screenWorld">
     <div class="card" style="padding:10px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <h2 style="font-size:15px; margin:0;" id="worldZoneTitle">Пограничье (У ворот города)</h2>
@@ -336,12 +347,31 @@
           <div id="expBars" style="font-size:10px; color:#b8bfd1;">Раунд 1 • ОД: 2/2</div>
         </div>
       </div>
-      <div style="display:flex; gap:4px;">
+     <div style="display:flex; gap:4px;">
         <button class="btn btn-gold" id="btnEnterLair" style="display:none; padding:5px 8px; font-size:11px;" onclick="enterWolfLairStage()">🕳️ В логово</button>
+        <button class="btn" id="btnEditHud" style="padding:5px 8px; font-size:11px;" onclick="toggleHudEditor(true)">⚙️ Кнопки</button>
         <button class="btn btn-red" style="padding:5px 8px; font-size:11px;" onclick="retreatFromBattle()">Отступить</button>
       </div>
     </div>
     <div class="world-canvas-wrap"><canvas id="isoArena" width="760" height="480"></canvas></div>
+    <div id="hudEditorBar" class="hud-editor-bar" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <b style="font-size:12px; color:#f0c850;" id="hudSelectedLabel">⚙️ Перетащите любую кнопку пальцем</b>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-green" style="padding:4px 8px; font-size:11px;" onclick="saveCustomHudLayout()">💾 Сохранить</button>
+          <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="resetCustomHudLayout()">🔄 Сброс</button>
+          <button class="btn btn-red" style="padding:4px 8px; font-size:11px;" onclick="toggleHudEditor(false)">✕</button>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11px;">
+        <div>Размер: <span id="hudScaleVal">100</span>%
+          <input type="range" id="hudScaleRange" min="70" max="150" step="5" value="100" oninput="updateSelectedHudProp('scale', this.value)">
+        </div>
+        <div>Прозрачность: <span id="hudAlphaVal">100</span>%
+          <input type="range" id="hudAlphaRange" min="35" max="100" step="5" value="100" oninput="updateSelectedHudProp('alpha', this.value)">
+        </div>
+      </div>
+    </div>
     <div class="skill-popup" id="fighterSkillPopup">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <b style="font-size:12px; color:#f0c850;" id="popupFighterTitle">Приёмы бойца</b>
@@ -356,27 +386,27 @@
       </div>
       <div id="expBagList"></div>
     </div>
-    <div class="kb-hud">
+    <div class="kb-hud" id="battleKbHud">
       <div class="kb-side">
-        <button class="kb-icon-btn" onclick="openExpBag()">🎒<span>Рюкзак</span></button>
-        <button class="kb-icon-btn" onclick="skinAndLootEnemies()">🔪<span>Трофеи</span></button>
+        <button class="kb-icon-btn" data-hud-id="bag" onclick="openExpBag()">🎒<span>Рюкзак</span></button>
+        <button class="kb-icon-btn" data-hud-id="loot" onclick="skinAndLootEnemies()">🔪<span>Трофеи</span></button>
       </div>
       <div class="kb-log" id="expLog"></div>
       <div class="kb-btn-grid">
-        <button class="kb-icon-btn" onclick="openCurrentFighterSkills()">⚔️<span>Приёмы</span></button>
-        <button class="kb-icon-btn" onclick="unitDefendAction()">🛡️<span>Оборона</span></button>
-        <button class="kb-icon-btn" onclick="unitWaitAction()">⏳<span>Ждать</span></button>
-        <button class="kb-icon-btn" onclick="endBattleRound()">🏁<span>Раунд</span></button>
+        <button class="kb-icon-btn" data-hud-id="skills" onclick="openCurrentFighterSkills()">⚔️<span>Приёмы</span></button>
+        <button class="kb-icon-btn" data-hud-id="defend" onclick="unitDefendAction()">🛡️<span>Оборона</span></button>
+        <button class="kb-icon-btn" data-hud-id="wait" onclick="unitWaitAction()">⏳<span>Ждать</span></button>
+        <button class="kb-icon-btn" data-hud-id="round" onclick="endBattleRound()">🏁<span>Раунд</span></button>
       </div>
     </div>
     <div class="btn-row" style="margin-top:4px;">
-      <button class="btn" style="flex:0 0 58px; padding:7px; font-size:11px;" onclick="toggleTorch()">🔥 Свет</button>
+      <button class="btn" data-hud-id="torch" style="flex:0 0 58px; padding:7px; font-size:11px;" onclick="toggleTorch()">🔥 Свет</button>
       <input type="text" id="expCustomInput" style="font-size:12px; padding:7px;" placeholder="Трюк (опрокинуть жаровню, зайти со спины)..." onkeydown="if(event.key==='Enter')sendCustomExp()">
       <button class="btn btn-gold" style="flex:0 0 56px; padding:7px; font-size:11px;" onclick="sendCustomExp()">Ход</button>
     </div>
   </div>
-</div>
-
+</div> 
+ 
 <div id="tradeModal" class="trade-overlay">
   <div class="trade-window">
     <div class="trade-header">
