@@ -361,6 +361,19 @@ function cureInfectionAtTemple() {
   alert('⛪ Жрица Матери-Земли сотворила молитву «Исцеление ран»! Трупная инфекция полностью очищена.');
   renderAllTabs();
 }
+function sellOldFriendToTemple() {
+  let foundInHand = hero.equipped && hero.equipped.mainHand && (hero.equipped.mainHand.isOldFriend || /старый друг/i.test(hero.equipped.mainHand.name));
+  let bagIdx = (hero.bag || new Array()).findIndex(x => x.isOldFriend || /старый друг/i.test(x.name));
+  if (!foundInHand && bagIdx === -1) return alert('У вас нет очищенного меча «Старый друг».');
+  if (!confirm('Передать реликвию «Старый друг» обратно в Храм за 65 з. и +15 репутации?')) return;
+  if (foundInHand) hero.equipped.mainHand = null;
+  else hero.bag.splice(bagIdx, 1);
+  hero.gold += 65;
+  hero.rep = (hero.rep || 0) + 15;
+  alert('⛪ Жрец со слезами принимает клинок паладина: «С нами бог... Пусть эта реликвия покоится под сводами Храма». Получено +65 з. и +15 репутации!');
+  saveAll();
+  renderAllTabs();
+}
 function openCitySub(subId) {
   if (subId === 'cityMarket' || subId === 'market') return openTradeModal();
   ['cityForge', 'cityTemple', 'cityMarket'].forEach(id => {
@@ -474,7 +487,9 @@ function renderAllTabs() {
   if (dollStatBox) {
     const acTotal = typeof getHeroAc === 'function' ? getHeroAc().total : (10 + (hero.stats['Ловкость'] || 0));
     const wpn = hero.equipped.mainHand;
-    const wpnTxt = wpn ? ('1к' + (wpn.dice || 6) + '+' + ((wpn.range > 1 ? hero.stats['Ловкость'] : hero.stats['Сила']) || 0)) : '1к2 (Кулак)';
+    const curDie = wpn ? ((wpn.twoHandDice && !hero.equipped.offHand) ? wpn.twoHandDice : (wpn.dice || 6)) : 2;
+    const dCnt = (wpn && wpn.diceCount) ? wpn.diceCount : 1;
+    const wpnTxt = wpn ? (dCnt + 'к' + curDie + '+' + ((wpn.range > 1 ? hero.stats['Ловкость'] : hero.stats['Сила']) || 0)) : '1к2 (Кулак)';   
     dollStatBox.innerHTML = '🛡️ КД: <b style="color:#f0c850;">' + acTotal + '</b> ⚔️ Урон: <b style="color:#6ee7a8;">' + wpnTxt + '</b>';
   }
   const inv = document.getElementById('invList'); inv.innerHTML = '';
@@ -488,6 +503,13 @@ function renderAllTabs() {
         let targetSlot = it.slot;
         if (targetSlot === 'legs') targetSlot = 'boots';
         if (targetSlot === 'acc') targetSlot = 'necklace';
+        if (targetSlot === 'mainHand' && (it.wpnType === 'twoHand' || it.wpnType === 'bow') && hero.equipped.offHand) {
+          hero.bag.push(hero.equipped.offHand);
+          hero.equipped.offHand = null;
+        }
+        if (targetSlot === 'offHand' && hero.equipped.mainHand && (hero.equipped.mainHand.wpnType === 'twoHand' || hero.equipped.mainHand.wpnType === 'bow')) {
+          return alert('Сначала уберите двуручное оружие или лук из правой руки!');
+        }
         if (targetSlot === 'ring') {
           targetSlot = !hero.equipped.ring1 ? 'ring1' : (!hero.equipped.ring2 ? 'ring2' : 'ring1');
         }
@@ -503,6 +525,17 @@ function renderAllTabs() {
         hero.hp = Math.min(hero.maxHp, hero.hp + heal);
         if (it.count > 1) it.count--; else hero.bag.splice(i, 1);
         renderAllTabs();
+      };
+    } else if (it.type === 'holy_water') {
+      b.innerText = 'Освятить оружие';
+      b.onclick = () => {
+        if (typeof cleanseRustyFriendItem === 'function' && cleanseRustyFriendItem()) {
+          if (it.count > 1) it.count--; else hero.bag.splice(i, 1);
+          alert('✨ Вы пролили Святую воду на клинок! Ржавчина и злая аура исчезли — перед вами «Старый друг» (2к6) с гравировкой «С нами бог»!');
+          renderAllTabs();
+        } else {
+          alert('Святую воду можно пролить на проклятый предмет (или использовать против нежити).');
+        }
       };
     } else if (it.type === 'food' || it.type === 'water') {
       b.innerText = 'Употребить';
@@ -530,43 +563,30 @@ function renderAllTabs() {
       row.appendChild(b); crList.appendChild(row);
     });
   }
-
-  const tBox = document.getElementById('templeStatusBox');
+  
+   const tBox = document.getElementById('templeStatusBox');
   if (tBox) {
+    let templeHtml = '';
     if (hero.infection) {
       const part = hero.infection.part;
       const days = hero.infection.daysLeft;
-      const btn = ' <button class="btn btn-green" onclick="cureInfectionAtTemple()">Исцеление (12 з.)</button>';
-      tBox.innerHTML = '🤢 Заражение (' + part + '), жить: ' + days + ' дн.' + btn;
+      templeHtml += '<div>🤢 Заражение (' + part + '), жить: ' + days + ' дн. <button class="btn btn-green" onclick="cureInfectionAtTemple()">Исцеление (12 з.)</button></div>';
     } else {
-      tBox.innerHTML = '✨ Ваша кровь чиста. Жрицы благословляют ваш путь.';
+      templeHtml += '<div>✨ Ваша кровь чиста. Жрицы благословляют ваш путь.</div>';
     }
+    const hasCursed = (hero.equipped && hero.equipped.mainHand && hero.equipped.mainHand.isRustyFriend) ||
+      (hero.bag || new Array()).some(x => x.isRustyFriend || /ржавый друг/i.test(x.name));
+    const hasOldFriend = (hero.equipped && hero.equipped.mainHand && (hero.equipped.mainHand.isOldFriend || /старый друг/i.test(hero.equipped.mainHand.name))) ||
+      (hero.bag || new Array()).some(x => x.isOldFriend || /старый друг/i.test(x.name));
+    if (hasCursed) {
+      templeHtml += '<div style="margin-top:8px; padding-top:8px; border-top:1px solid #2e3446;">🕯️ Жрец хмурится, глядя на ваш ржавый двуручник: «От него веет скверной... Пролейте на него Святую воду».</div>';
+    }
+    if (hasOldFriend) {
+      templeHtml += '<div style="margin-top:8px; padding-top:8px; border-top:1px solid #8f6810; color:#f0c850;">⚔️ Жрец замирает, увидев гравировку <b>«С нами бог»</b>: «Это же клинок нашего павшего паладина! Храм готов выкупить реликвию за <b>65 з.</b>» <button class="btn btn-gold" style="margin-top:4px;" onclick="sellOldFriendToTemple()">Передать меч Храму (+65 з.)</button></div>';
+    }
+    tBox.innerHTML = templeHtml;
   }
-  const shop = document.getElementById('shopList');
-  if (shop) {
-    shop.innerHTML = '';
-    SHOP_ITEMS.forEach(it => {
-      const row = document.createElement('div');
-      row.className = 'inv-item';
-      row.innerHTML = '<span>' + it.name + ' — <b>' + it.cost + ' з.</b></span>';
-      const b = document.createElement('button');
-      b.className = 'btn btn-gold';
-      b.style.padding = '4px 8px';
-      b.style.fontSize = '11px';
-      b.innerText = 'Купить';
-      b.onclick = () => {
-        if (hero.gold < it.cost) return alert('Не хватает золота!');
-        hero.gold -= it.cost;
-        const ex = it.count ? hero.bag.find(x => x.name === it.name) : null;
-        if (ex) ex.count += it.count;
-        else hero.bag.push(Object.assign({}, it));
-        renderAllTabs();
-      };
-      row.appendChild(b);
-      shop.appendChild(row);
-    });
-  }
-  renderMercBoard(); renderPartyUI();
+    renderMercBoard(); renderPartyUI();
   const aqBox = document.getElementById('activeQuestBox');
   if (!activeQuest) aqBox.innerHTML = 'Нет взятого контракта.';
   else {

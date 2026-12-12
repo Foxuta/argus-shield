@@ -157,6 +157,9 @@ function calcAttackDamage(attacker, isRanged, isCrit) {
     if (wpn) {
       diceSides = wpn.dice || (/двуруч|секир|длинн|арбалет|молот/i.test(wpn.name) ? 8 : /кинжал/i.test(wpn.name) ? 4 : 6);
       diceCount = wpn.diceCount || 1;
+      if (wpn.twoHandDice && !(hero.equipped && hero.equipped.offHand)) {
+        diceSides = wpn.twoHandDice;
+      }
       sharpBonus = wpn.sharp || 0;
     } else {
       diceSides = 2;
@@ -166,6 +169,9 @@ function calcAttackDamage(attacker, isRanged, isCrit) {
       const it = hero.equipped && hero.equipped[sl];
       if (it && it.bonusDmg) accBonus += it.bonusDmg;
     });
+    if (wpn && wpn.isOldFriend && wpn.hitStreak > 0) {
+      buffBonus += wpn.hitStreak;
+    }
     passBonus = isRanged
       ? Math.floor(getPassiveLevel('bow') / 3)
       : Math.floor(getPassiveLevel(attacker.wpnType || 'oneHand') / 3);
