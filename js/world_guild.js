@@ -101,7 +101,11 @@ function finishCreation(withTest) {
       return { id: tpl.id, name: tpl.name, desc: tpl.desc, lvl: 1, xp: 0 };
     }),
     stats,
-    equipped: { head: null, chest: null, legs: null, mainHand: null, offHand: null, acc: null },
+    
+    equipped: {
+      head: null, necklace: null, cloak: null, chest: null, pants: null, boots: null,
+      mainHand: null, offHand: null, gloves: null, belt: null, strap: null, ring1: null, ring2: null
+    },
     bag: [], states: [race.trait], traits: [], portrait: back
   };
   cls.items.forEach(it => {
@@ -435,17 +439,44 @@ function renderAllTabs() {
     d.innerText = s.text; ms.appendChild(d);
   });
   document.getElementById('portraitBox').innerText = hero.portrait;
+  const allSlots = ['head', 'necklace', 'cloak', 'chest', 'pants', 'boots', 'mainHand', 'offHand', 'gloves', 'belt', 'strap', 'ring1', 'ring2'];
+  if (!hero.equipped) hero.equipped = {};
+  if (hero.equipped.legs && !hero.equipped.boots) { hero.equipped.boots = hero.equipped.legs; delete hero.equipped.legs; }
+  if (hero.equipped.acc && !hero.equipped.necklace) { hero.equipped.necklace = hero.equipped.acc; delete hero.equipped.acc; }
+  allSlots.forEach(s => { if (hero.equipped[s] === undefined) hero.equipped[s] = null; });
+
   const imgMap = { 'Воин': 'images/warrior.png', 'Следопыт': 'images/ranger.png', 'Маг': 'images/mage.png', 'Ремесленник': 'images/craftsman.png' };
   const boxImg = document.getElementById('dollCenterImg');
-  boxImg.innerHTML = '';
-  const imgEl = document.createElement('img'); imgEl.src = imgMap[hero.cls] || 'images/warrior.png'; boxImg.appendChild(imgEl);
-  ['head', 'chest', 'legs', 'mainHand', 'offHand', 'acc'].forEach(slot => {
+  if (boxImg) {
+    boxImg.innerHTML = '';
+    const imgEl = document.createElement('img');
+    imgEl.src = imgMap[hero.cls] || 'images/warrior.png';
+    boxImg.appendChild(imgEl);
+  }
+
+  allSlots.forEach(slot => {
     const it = hero.equipped[slot];
     const box = document.getElementById('slot-' + slot);
     const val = document.getElementById('val-' + slot);
-    if (it) { box.classList.add('filled'); val.innerText = it.name + (it.sharp ? ' +' + it.sharp : ''); }
-    else { box.classList.remove('filled'); val.innerText = '—'; }
+    if (!box || !val) return;
+    if (it) {
+      box.classList.add('filled');
+      val.innerText = it.name + (it.sharp ? ' +' + it.sharp : '');
+      box.title = it.name + (it.desc ? (' — ' + it.desc) : '');
+    } else {
+      box.classList.remove('filled');
+      val.innerText = '—';
+      box.title = 'Пустой слот';
+    }
   });
+
+    const dollStatBox = document.getElementById('dollLiveStats');
+  if (dollStatBox) {
+    const acTotal = typeof getHeroAc === 'function' ? getHeroAc().total : (10 + (hero.stats['Ловкость'] || 0));
+    const wpn = hero.equipped.mainHand;
+    const wpnTxt = wpn ? ('1к' + (wpn.dice || 6) + '+' + ((wpn.range > 1 ? hero.stats['Ловкость'] : hero.stats['Сила']) || 0)) : '1к2 (Кулак)';
+    dollStatBox.innerHTML = '🛡️ КД: <b style="color:#f0c850;">' + acTotal + '</b> ⚔️ Урон: <b style="color:#6ee7a8;">' + wpnTxt + '</b>';
+  }
   const inv = document.getElementById('invList'); inv.innerHTML = '';
   hero.bag.forEach((it, i) => {
     const row = document.createElement('div'); row.className = 'inv-item';
@@ -453,36 +484,38 @@ function renderAllTabs() {
     const b = document.createElement('button'); b.className = 'btn'; b.style.padding = '4px 8px'; b.style.fontSize = '11px';
     if (it.slot) {
       b.innerText = 'Надеть';
-      b.onclick = () => { if (hero.equipped[it.slot]) hero.bag.push(hero.equipped[it.slot]); hero.equipped[it.slot] = it; hero.bag.splice(i, 1); renderAllTabs(); };
+      b.onclick = () => {
+        let targetSlot = it.slot;
+        if (targetSlot === 'legs') targetSlot = 'boots';
+        if (targetSlot === 'acc') targetSlot = 'necklace';
+        if (targetSlot === 'ring') {
+          targetSlot = !hero.equipped.ring1 ? 'ring1' : (!hero.equipped.ring2 ? 'ring2' : 'ring1');
+        }
+        if (hero.equipped[targetSlot]) hero.bag.push(hero.equipped[targetSlot]);
+        hero.equipped[targetSlot] = it;
+        hero.bag.splice(i, 1);
+        renderAllTabs();
+      };
     } else if (it.type === 'potion') {
-      b.innerText = 'Выпить (+6 HP)';
-      b.onclick = () => { hero.hp = Math.min(hero.maxHp, hero.hp + 6); it.count--; if (it.count <= 0) hero.bag.splice(i, 1); renderAllTabs(); };
-    } else if (it.type === 'material') {
-      b.innerText = 'Продать (' + it.cost + ' з.)';
-      b.onclick = () => { hero.gold += it.cost; it.count = (it.count || 1) - 1; if (it.count <= 0) hero.bag.splice(i, 1); renderAllTabs(); };
+      b.innerText = 'Выпить';
+      b.onclick = () => {
+        const heal = it.name.includes('10') ? 10 : 6;
+        hero.hp = Math.min(hero.maxHp, hero.hp + heal);
+        if (it.count > 1) it.count--; else hero.bag.splice(i, 1);
+        renderAllTabs();
+      };
+    } else if (it.type === 'food' || it.type === 'water') {
+      b.innerText = 'Употребить';
+      b.onclick = () => consumeProvisions(it.type);
     } else {
-      b.innerText = 'Взять';
-      b.onclick = () => alert('Пригодится в походе!');
+      b.innerText = 'Выбросить';
+      b.onclick = () => {
+        if (it.count > 1) it.count--; else hero.bag.splice(i, 1);
+        renderAllTabs();
+      };
     }
     row.appendChild(b); inv.appendChild(row);
   });
-
-  const ordList = document.getElementById('forgeOrdersList');
-  if (ordList) {
-    ordList.innerHTML = forgeOrders.length ? '' : 'Нет активных заказов у кузнеца.';
-    forgeOrders.forEach(ord => {
-      const ready = (hero.day || 1) >= ord.readyDay;
-      const row = document.createElement('div'); row.className = 'inv-item';
-      const stTxt = ready ? 'Готово!' : ('В работе (День ' + ord.readyDay + ')');
-      row.innerHTML = '<div><b>' + ord.name + '</b> — ' + stTxt + '</div>';
-      const b = document.createElement('button');
-      b.className = 'btn ' + (ready ? 'btn-green' : '');
-      b.style.padding = '5px 8px'; b.style.fontSize = '11px';
-      b.innerText = ready ? 'Забрать' : 'Ждать';
-      b.disabled = !ready; b.onclick = () => claimForgeOrder(ord.id);
-      row.appendChild(b); ordList.appendChild(row);
-    });
-  }
 
   const crList = document.getElementById('craftRecipesList');
   if (crList) {
@@ -553,8 +586,10 @@ function renderAllTabs() {
   saveAll();
 }
 function unequipSlot(slot) {
-  if (hero.equipped[slot]) { hero.bag.push(hero.equipped[slot]); hero.equipped[slot] = null; renderAllTabs(); }
+  if (hero.equipped[slot]) { 
+hero.bag.push(hero.equipped[slot]); hero.equipped[slot] = null; renderAllTabs(); }
 }
+
 function sharpenWeapon() {
   const w = hero.equipped.mainHand;
   if (!w) return alert('Возьмите оружие в руку!');

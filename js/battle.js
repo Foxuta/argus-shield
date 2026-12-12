@@ -94,72 +94,263 @@ function getCleanUnitSprite(key) {
 
 function getUnitSpriteKey(occ) {
   if (occ.side === 'enemy') {
+    if (occ.sprite) return occ.sprite;
+    if (/марод.*луч/i.test(occ.name)) return 'marauder_archer';
+    if (/марод.*маг/i.test(occ.name)) return 'marauder_mage';
+    if (/марод/i.test(occ.name)) return 'marauder';
     if (/гоблин.*луч|стрел/i.test(occ.name)) return 'goblin_archer';
+    if (/гоблин.*шам/i.test(occ.name)) return 'goblin_shaman';
+    if (/гоблин.*воин/i.test(occ.name)) return 'goblin';
+    if (/хобгоблин/i.test(occ.name)) return 'hobgoblin';
     if (/гоблин/i.test(occ.name)) return 'goblin';
     if (occ.isAlpha) return 'wolf_alpha';
     if (/волк/i.test(occ.name)) return 'wolf';
+    if (/тролл/i.test(occ.name)) return 'troll';
+    if (/утопл|гул|упыр/i.test(occ.name)) return 'ghoul';
+    if (/скелет/i.test(occ.name)) return 'skeleton';
+    if (/совомед/i.test(occ.name)) return 'owlbear';
+    if (/медвед/i.test(occ.name)) return 'bear';
+    if (/паук/i.test(occ.name)) return 'spider';
+    if (/аллигатор/i.test(occ.name)) return 'alligator';
+    if (/доспех/i.test(occ.name)) return 'animated_armor';
+    if (/крыс/i.test(occ.name)) return 'giant_rat';
+    if (/мыш|нетопыр/i.test(occ.name)) return 'giant_bat';
+    if (/фанатик/i.test(occ.name)) return 'cultist_fanatic';
+    if (/культист/i.test(occ.name)) return 'cultist';
+    if (/некромант/i.test(occ.name)) return 'necromancer';
+    if (/орк/i.test(occ.name)) return 'orc';
+    if (/пиявк/i.test(occ.name)) return 'giant_leech';
     return null;
   }
   const cls = occ.isHero ? hero.cls : (occ.allyRef ? occ.allyRef.cls : 'Воин');
   if (cls === 'Следопыт') return 'ranger';
-  if (cls === 'Ремесленник') return 'artisan';
+  if (cls === 'Ремесленник') return 'warrior';
   if (cls === 'Маг') return 'mage';
-  if (cls === 'Жрец') return 'priest';
-  return 'warrior';
+  if (cls === 'Жрец') return 'mage';
+  const hasShield = occ.isHero
+    ? !!(hero.equipped && hero.equipped.offHand && /щит/i.test(hero.equipped.offHand.name))
+    : true;
+  return hasShield ? 'warrior_shield' : 'warrior';
 }
 
-function rollDice(sides) {
-  return 1 + Math.floor(Math.random() * sides);
+function rollDice(sides, count = 1) {
+  let sum = 0;
+  for (let i = 0; i < count; i++) sum += 1 + Math.floor(Math.random() * sides);
+  return sum;
 }
 
-function getStatMod(val) {
-  return Math.floor(((val || 10) - 10) / 2);
+function getMonsterSaveDc(mob, statKey = 'strMod') {
+  const pb = mob.pb || 2;
+  const mod = mob[statKey] != null ? mob[statKey] : (mob.strMod || 0);
+  return 8 + pb + mod;
 }
 
 function calcAttackDamage(attacker, isRanged, isCrit) {
   let diceSides = 6;
+  let diceCount = 1;
   let sharpBonus = 0;
   let buffBonus = attacker.dmgBuff || 0;
   let statMod = 0;
   let passBonus = 0;
-
   if (attacker.isHero) {
-    const wpn = hero.equip && hero.equip.mainHand;
+    const wpn = hero.equipped && hero.equipped.mainHand;
     if (wpn) {
       diceSides = wpn.dice || (/двуруч|секир|длинн|арбалет|молот/i.test(wpn.name) ? 8 : /кинжал/i.test(wpn.name) ? 4 : 6);
+      diceCount = wpn.diceCount || 1;
       sharpBonus = wpn.sharp || 0;
     } else {
       diceSides = 2;
     }
-    const statVal = isRanged ? hero.stats.dex : hero.stats.str;
-    statMod = getStatMod(statVal);
+    let accBonus = 0;
+    new Array('necklace', 'cloak', 'gloves', 'belt', 'strap', 'ring1', 'ring2').forEach(sl => {
+      const it = hero.equipped && hero.equipped[sl];
+      if (it && it.bonusDmg) accBonus += it.bonusDmg;
+    });
     passBonus = isRanged
-      ? Math.floor(getPassiveLevel('archery') / 3)
-      : Math.floor(getPassiveLevel('blade') / 3);
+      ? Math.floor(getPassiveLevel('bow') / 3)
+      : Math.floor(getPassiveLevel(attacker.wpnType || 'oneHand') / 3);
   } else if (attacker.side === 'ally') {
-    const statVal = isRanged ? (attacker.dex || 14) : (attacker.str || 14);
-    statMod = getStatMod(statVal);
+    statMod = isRanged ? (attacker.dex || 2) : (attacker.str || 2);
   } else {
-    diceSides = attacker.isAlpha ? 8 : 6;
-    statMod = attacker.strMod != null ? attacker.strMod : (attacker.isAlpha ? 3 : 2);
+    diceSides = attacker.dice || 6;
+    diceCount = attacker.diceCount || 1;
+    statMod = isRanged ? (attacker.dexMod != null ? attacker.dexMod : 2) : (attacker.strMod != null ? attacker.strMod : 2);
+    if (attacker.auraDmgBonus) buffBonus += attacker.auraDmgBonus;
   }
-
-  const d1 = rollDice(diceSides);
-  const d2 = isCrit ? rollDice(diceSides) : 0;
-  const diceTotal = d1 + d2;
+  const totalDice = diceCount * (isCrit ? 2 : 1);
+  const diceTotal = rollDice(diceSides, totalDice);
   const extra = sharpBonus + buffBonus + passBonus;
   const total = Math.max(1, diceTotal + statMod + extra);
-
   const statName = isRanged ? 'Лов' : 'Сил';
-  let breakdown = (isCrit ? '2к' : '1к') + diceSides + '[' + diceTotal + ']';
+  let breakdown = totalDice + 'к' + diceSides + '[' + diceTotal + ']';
   if (statMod !== 0) breakdown += (statMod > 0 ? ' + ' : ' - ') + statName + '[' + Math.abs(statMod) + ']';
   if (extra > 0) breakdown += ' + Бафф[' + extra + ']';
-
   return { total, breakdown };
 }
+
+function generateEnemyDrops(u) {
+  const rnd = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+  const chance = p => Math.random() < p;
+  const pick = arr => arr.at(Math.floor(Math.random() * arr.length));
+  const id = u.tplId || '';
+  let gold = 0;
+  const items = new Array();
+  const addIt = it => items.push(Object.assign({ count: 1 }, it));
+
+  if (id === 'marauder') {
+    gold = rnd(10, 20);
+    addIt(pick(new Array(
+      { name: 'Ржавый меч мародёра', slot: 'mainHand', dice: 6, dmg: 3, wpnType: 'oneHand', cost: 6 },
+      { name: 'Топор разбойника', slot: 'mainHand', dice: 6, dmg: 3, wpnType: 'oneHand', cost: 6 },
+      { name: 'Окованная дубина', slot: 'mainHand', dice: 6, dmg: 3, wpnType: 'oneHand', cost: 5 }
+    )));
+    addIt({ name: 'Стёганая куртка мародёра (КД 11 + Лов)', slot: 'chest', baseAc: 11, maxDex: null, cost: 6 });
+    if (u.hasShield || chance(0.4)) addIt({ name: 'Деревянный щит (+2 КД)', slot: 'offHand', shieldAc: 2, cost: 5 });
+    addIt({ name: 'Вещмешок мародёра', type: 'material', cost: 6 });
+    if (chance(0.3)) addIt({ name: 'Склянка с жиром', type: 'grease', cost: 4 });
+    if (chance(0.3)) addIt({ name: 'Дымовая шашка (3 клетки)', type: 'smoke', cost: 5 });
+    addIt(pick(new Array(
+      { name: 'Бинты (1 шт.)', type: 'bandage', cost: 2 },
+      { name: 'Факел (1 шт.)', type: 'torch', cost: 1 },
+      { name: 'Дорожный паёк (1 шт.)', type: 'food', val: 40, cost: 2 }
+    )));
+  } else if (id === 'marauder_archer') {
+    gold = rnd(10, 18);
+    addIt({ name: 'Охотничий лук мародёра', slot: 'mainHand', dice: 6, dmg: 3, range: 4, wpnType: 'bow', cost: 8 });
+    if (chance(0.4)) addIt({ name: 'Стёганый камзол разведчика (КД 11 + Лов)', slot: 'chest', baseAc: 11, maxDex: null, cost: 7 });
+    addIt({ name: 'Вещмешок мародёра', type: 'material', cost: 6 });
+    if (chance(0.6)) addIt({ name: 'Колчан утяжелённых стрел', type: 'material', cost: 4 });
+    if (chance(0.5)) addIt(pick(new Array({ name: 'Бинты (1 шт.)', type: 'bandage', cost: 2 }, { name: 'Охотничий капкан', type: 'trap', cost: 4 })));
+  } else if (id === 'marauder_mage') {
+    gold = rnd(15, 28);
+    addIt({ name: 'Посох отступника', slot: 'mainHand', dice: 6, dmg: 4, range: 3, wpnType: 'staff', cost: 12 });
+    if (chance(0.45)) addIt({ name: 'Потрёпанная мантия мага (КД 10 + Лов)', slot: 'chest', baseAc: 10, maxDex: null, cost: 9 });
+    addIt({ name: 'Вещмешок мародёра', type: 'material', cost: 6 });
+    if (chance(0.4)) addIt({ name: 'Кристалл маны', type: 'material', cost: 9 });
+    if (chance(0.6)) addIt({ name: 'Зелье лечения (+6 HP)', type: 'potion', cost: 6 });
+  } else if (id === 'goblin_scout') {
+    gold = rnd(2, 6);
+    addIt(pick(new Array(
+      { name: 'Ржавый кинжал гоблина', slot: 'mainHand', dice: 4, dmg: 2, wpnType: 'oneHand', cost: 3 },
+      { name: 'Кривой тесак гоблина', slot: 'mainHand', dice: 6, dmg: 3, wpnType: 'oneHand', cost: 4 }
+    )));
+    if (chance(0.3)) addIt({ name: 'Деревянный щиток (+2 КД)', slot: 'offHand', shieldAc: 2, cost: 4 });
+    addIt({ name: 'Гоблинский ушной трофей', type: 'material', count: rnd(1, 2), cost: 2 });
+    if (chance(0.4)) addIt(pick(new Array({ name: 'Факел (1 шт.)', type: 'torch', cost: 1 }, { name: 'Бинты (1 шт.)', type: 'bandage', cost: 2 })));
+  } else if (id === 'goblin_archer') {
+    gold = rnd(3, 8);
+    addIt({ name: 'Короткий лук гоблинов', slot: 'mainHand', dice: 6, dmg: 3, range: 4, wpnType: 'bow', cost: 5 });
+    if (chance(0.6)) addIt({ name: 'Отравленные наконечники', type: 'material', cost: 3 });
+    addIt({ name: 'Гоблинский ушной трофей', type: 'material', count: rnd(1, 2), cost: 2 });
+  } else if (id === 'goblin_warrior') {
+    gold = rnd(5, 12);
+    addIt({ name: 'Зазубренный клинок гоблина', slot: 'mainHand', dice: 6, dmg: 3, wpnType: 'oneHand', cost: 5 });
+    if (chance(0.4)) addIt({ name: 'Клёпаная кожанка гоблинов (КД 12 + Лов)', slot: 'chest', baseAc: 12, maxDex: null, cost: 7 });
+    if (u.hasShield || chance(0.5)) addIt({ name: 'Окованный щит гоблинов (+2 КД)', slot: 'offHand', shieldAc: 2, cost: 6 });
+    addIt({ name: 'Гоблинский ушной трофей', type: 'material', count: rnd(1, 2), cost: 2 });
+    if (chance(0.3)) addIt({ name: 'Склянка с жиром', type: 'grease', cost: 4 });
+    if (chance(0.25)) addIt({ name: 'Вонючая бомба', type: 'stink', cost: 5 });
+  } else if (id === 'goblin_shaman') {
+    gold = rnd(8, 16);
+    addIt({ name: 'Посох-тотем гоблинов', type: 'material', cost: 8 });
+    addIt({ name: 'Гоблинский ушной трофей', type: 'material', count: rnd(1, 2), cost: 2 });
+    if (chance(0.4)) addIt({ name: 'Амулет из черепков (+1 КД)', slot: 'acc', bonusAc: 1, cost: 7 });
+    if (chance(0.6)) addIt({ name: 'Зелье лечения (+6 HP)', type: 'potion', cost: 6 });
+  } else if (id === 'hobgoblin') {
+    gold = rnd(12, 25);
+    addIt({ name: 'Меч «Ржавый друг»', slot: 'mainHand', dice: 8, dmg: 5, wpnType: 'oneHand', isRustyFriend: true, cost: 22, desc: 'При атаке накладывает на владельца кровотечение, но вводит в Ярость (любой физ. урон делится пополам).' });
+    addIt({ name: 'Броня хобгоблина (КД 14 + Лов макс.2)', slot: 'chest', baseAc: 14, maxDex: 2, cost: 16 });
+    if (u.hasShield || chance(0.4)) addIt({ name: 'Укреплённый железный щит (+2 КД)', slot: 'offHand', shieldAc: 2, cost: 10 });
+    addIt({ name: 'Клык хобгоблина', type: 'material', count: rnd(1, 2), cost: 6 });
+    if (chance(0.3)) addIt({ name: 'Жетон военачальника', type: 'material', cost: 8 });
+  } else if (id === 'dire_wolf') {
+    addIt({ name: 'Волчья шкура', type: 'material', cost: 4 });
+    addIt({ name: 'Волчий жир', type: 'material', cost: 3 });
+    addIt({ name: 'Сырое мясо (1 шт.)', type: 'food', val: 35, count: rnd(1, 2), cost: 2 });
+    if (chance(0.4)) addIt({ name: 'Волчий клык', type: 'material', cost: 3 });
+  } else if (id === 'alpha_wolf') {
+    addIt({ name: 'Шкура Матёрого вожака', type: 'material', cost: 10 });
+    addIt({ name: 'Клык вожака', type: 'material', count: rnd(1, 2), cost: 5 });
+    addIt({ name: 'Волчий жир', type: 'material', cost: 3 });
+    addIt({ name: 'Сырое мясо (1 шт.)', type: 'food', val: 35, count: rnd(2, 3), cost: 2 });
+  } else if (id === 'troll') {
+    gold = rnd(15, 30);
+    addIt({ name: 'Огромная дубина тролля', slot: 'mainHand', dice: 8, dmg: 5, wpnType: 'twoHand', cost: 14 });
+    addIt({ name: 'Кровь и шкура тролля', type: 'material', cost: 16 });
+    if (chance(0.5)) gold += rnd(10, 25);
+    } else if (id === 'ghoul') {
+    gold = rnd(1, 5);
+    addIt({ name: 'Коготь упыря', type: 'material', count: rnd(1, 2), cost: 5 });
+    addIt({ name: 'Гнилая плоть', type: 'material', cost: 2 });
+  } else if (id === 'skeleton') {
+    gold = rnd(3, 10);
+    addIt({ name: 'Древний ржавый меч', slot: 'mainHand', dice: 6, dmg: 3, wpnType: 'oneHand', cost: 5 });
+    if (chance(0.45)) addIt({ name: 'Треснувший башенный щит (+2 КД)', slot: 'offHand', shieldAc: 2, cost: 7 });
+    addIt({ name: 'Древний костяной амулет', type: 'material', cost: 4 });
+  } else if (id === 'bear') {
+    addIt({ name: 'Медвежья шкура', type: 'material', cost: 10 });
+    addIt({ name: 'Медвежий жир', type: 'material', count: rnd(1, 2), cost: 4 });
+    addIt({ name: 'Медвежьи когти', type: 'material', count: rnd(1, 2), cost: 4 });
+    addIt({ name: 'Сырое мясо (1 шт.)', type: 'food', val: 35, count: rnd(3, 4), cost: 2 });
+  } else if (id === 'spider') {
+    addIt({ name: 'Паучья железа', type: 'material', cost: 8 });
+    addIt({ name: 'Прочная паутина', type: 'material', count: rnd(1, 2), cost: 3 });
+    addIt({ name: 'Хитиновый панцирь', type: 'material', cost: 6 });
+  } else if (id === 'alligator') {
+    addIt({ name: 'Толстая шкура аллигатора', type: 'material', cost: 12 });
+    addIt({ name: 'Зубы аллигатора', type: 'material', count: rnd(1, 2), cost: 4 });
+    addIt({ name: 'Сырое мясо (1 шт.)', type: 'food', val: 35, count: rnd(2, 3), cost: 2 });
+  } else if (id === 'animated_armor') {
+    gold = rnd(5, 15);
+    addIt({ name: 'Двуручный меч стража', slot: 'mainHand', dice: 10, dmg: 5, wpnType: 'twoHand', cost: 18 });
+    if (chance(0.35)) addIt({ name: 'Пластинчатый нагрудник руин (КД 16, тяж.)', slot: 'chest', baseAc: 16, maxDex: 0, cost: 20 });
+    addIt({ name: 'Пластины закалённой стали', type: 'material', count: rnd(1, 2), cost: 14 });
+    if (chance(0.4)) addIt({ name: 'Осколок рунного ядра', type: 'material', cost: 15 });
+  } else if (id === 'giant_rat') {
+    addIt({ name: 'Крысиный хвост', type: 'material', cost: 1 });
+    addIt({ name: 'Гнилая плоть', type: 'material', cost: 1 });
+  } else if (id === 'giant_bat') {
+    addIt({ name: 'Крыло нетопыря', type: 'material', count: rnd(1, 2), cost: 3 });
+    addIt({ name: 'Клыки летучей мыши', type: 'material', cost: 3 });
+  } else if (id === 'cultist') {
+    gold = rnd(8, 18);
+    addIt({ name: 'Ритуальный кривой кинжал', slot: 'mainHand', dice: 4, dmg: 3, wpnType: 'oneHand', cost: 7 });
+    addIt({ name: 'Медальон Тёмного Культа', type: 'material', cost: 8 });
+    if (chance(0.5)) addIt({ name: 'Зелье лечения (+6 HP)', type: 'potion', cost: 6 });
+  } else if (id === 'orc') {
+    gold = rnd(10, 22);
+    addIt({ name: 'Орочья секира', slot: 'mainHand', dice: 12, dmg: 5, wpnType: 'twoHand', cost: 15 });
+    addIt({ name: 'Шкурный доспех орка (КД 12 + Лов макс.2)', slot: 'chest', baseAc: 12, maxDex: 2, cost: 10 });
+    addIt({ name: 'Орочьи клыки', type: 'material', count: rnd(1, 2), cost: 5 });
+  } else if (id === 'necromancer') {
+    gold = rnd(18, 35);
+    addIt({ name: 'Костяной жезл некроманта', slot: 'mainHand', dice: 6, dmg: 5, range: 3, wpnType: 'staff', cost: 22 });
+    addIt({ name: 'Череп с рунами', type: 'material', cost: 15 });
+    addIt({ name: 'Зелье лечения (+6 HP)', type: 'potion', cost: 6 });
+  } else if (id === 'giant_leech') {
+    addIt({ name: 'Железа пиявки', type: 'material', count: rnd(1, 2), cost: 4 });
+  } else if (id === 'owlbear') {
+    addIt({ name: 'Шкура и перья Совомеда', type: 'material', cost: 18 });
+    addIt({ name: 'Клюв Совомеда', type: 'material', cost: 8 });
+    addIt({ name: 'Когти Совомеда', type: 'material', count: 2, cost: 5 });
+    addIt({ name: 'Сырое мясо (1 шт.)', type: 'food', val: 35, count: rnd(4, 5), cost: 2 });
+  } else if (id === 'cultist_fanatic') {
+    gold = rnd(15, 30);
+    addIt({ name: 'Зачарованный ритуальный клинок', slot: 'mainHand', dice: 6, dmg: 5, wpnType: 'oneHand', cost: 18 });
+    addIt({ name: 'Печать Верховного Культа', type: 'material', cost: 14 });
+    addIt({ name: 'Зелье лечения (+6 HP)', type: 'potion', cost: 6 });
+  } else {
+    gold = u.isHumanoid ? rnd(2, 6) : 0;
+    if (u.loot) addIt(Object.assign({}, u.loot));
+  }
+  return { gold, items };
+}
+
 function addBattleCorpse(u) {
   if (!u || !battleState.corpses) return;
-  const isBeast = /волк|вожак|медведь|паук|зверь|аллигатор/i.test(u.name);
+  const isBeast = !u.isHumanoid && !u.isUndead && !u.isConstruct;
+  const drops = generateEnemyDrops(u);
+  const firstItem = drops.items.length > 0 ? drops.items.at(0) : null;
   battleState.corpses.push({
     gx: u.gx,
     gy: u.gy,
@@ -169,8 +360,9 @@ function addBattleCorpse(u) {
     isAlpha: !!u.isAlpha,
     looted: isBeast,
     skinned: !isBeast,
-    gold: isBeast ? 0 : (1 + Math.floor(Math.random() * 3)),
-    lootName: isBeast ? (u.isAlpha ? 'Клык вожака' : 'Волчья шкура') : 'Ухо гоблина'
+    gold: drops.gold,
+    dropItems: drops.items,
+    lootName: firstItem ? firstItem.name : (u.loot ? u.loot.name : 'Трофей')
   });
 }
 
@@ -218,6 +410,7 @@ if (actor.isHero) gainPassiveXp('shield', 1);
   return true;
 }
 const arenaPropCache = {};
+
 function getArenaPropImg(name) {
   if (arenaPropCache[name]) return arenaPropCache[name];
   const img = new Image();
@@ -231,14 +424,19 @@ function getArenaPropImg(name) {
       const w = c.width, h = c.height, vis = new Uint8Array(w * h);
       const st = [0, w - 1, (h - 1) * w, h * w - 1];
       const bgR = d[0], bgG = d[1], bgB = d[2];
+      const cornerMax = Math.max(bgR, bgG, bgB);
+      const isCornerDark = cornerMax < 45;
+      const isCornerLight = Math.min(bgR, bgG, bgB) > 200;
       while (st.length) {
-        const p = st.pop();
+        const p = stackPop(st);
         if (p < 0 || p >= w * h || vis[p]) continue;
         vis[p] = 1; const i = p * 4;
+        if (d[i + 3] < 20) continue;
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const min = Math.min(r, g, b), max = Math.max(r, g, b);
         const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
-        if (diff < 85 || (min > 175 && max - min < 40)) {
+        const matchBg = diff < 55 || (isCornerDark && max < 38) || (isCornerLight && min > 210 && max - min < 25);
+        if (matchBg) {
           d[i + 3] = 0;
           const px = p % w, py = (p / w) | 0;
           if (px > 0) st.push(p - 1); if (px < w - 1) st.push(p + 1);
@@ -246,13 +444,20 @@ function getArenaPropImg(name) {
         }
       }
       x.putImageData(id, 0, 0);
-      arenaPropCache[name] = c;
+      const out = document.createElement('canvas');
+      out.width = w; out.height = h;
+      const ox = out.getContext('2d');
+      ox.filter = 'brightness(1.25) saturate(1.15)';
+      ox.drawImage(c, 0, 0);
+      arenaPropCache[name] = out;
     } catch (e) {}
     if (battleState.active) drawIsoArena();
   };
   arenaPropCache[name] = img;
   return img;
 }
+function stackPop(st) { return st.pop(); }
+
 function getArenaBgImage(biome) {
   const aliases = {
     tract: ['arena_tract', 'arena_old_road', 'arena_forest'],
@@ -321,13 +526,32 @@ function hexDist(c1, r1, c2, r2) {
 }
 
 function getHeroAc(extraBonus = 0) {
-  const dexBonus = Math.min(2, hero.stats['Ловкость'] || 0);
-  const dodgeBonus = (hero.equipped && (!hero.equipped.chest || (hero.equipped.chest.absorb || 0) <= 1)) ? Math.floor(getPassiveLevel('dodge') / 2) : 0;
-  let itemAc = (hero.acMod || 0) + dodgeBonus;
-  if (hero.equipped) {
-    Object.values(hero.equipped).forEach(it => { if (it) itemAc += (it.absorb || 0); });
+  const dex = hero.stats['Ловкость'] || 0;
+  let baseAc = 10;
+  let maxDex = null;
+  let shieldBonus = 0;
+  let extraItemAc = 0;
+  const chest = hero.equipped && hero.equipped.chest;
+  if (chest) {
+    if (typeof chest.baseAc === 'number') {
+      baseAc = chest.baseAc;
+      maxDex = chest.maxDex !== undefined ? chest.maxDex : null;
+    } else if (chest.absorb) {
+      baseAc = 10 + chest.absorb;
+    }
   }
-  return { total: 10 + dexBonus + itemAc + extraBonus };
+  const off = hero.equipped && hero.equipped.offHand;
+  if (off) {
+    shieldBonus = off.shieldAc || (/щит/i.test(off.name) ? 2 : 0);
+  }
+    new Array('head', 'necklace', 'cloak', 'pants', 'boots', 'gloves', 'belt', 'strap', 'ring1', 'ring2').forEach(sl => {  
+    const it = hero.equipped && hero.equipped[sl];
+    if (it) extraItemAc += (it.bonusAc || it.absorb || 0);
+  });
+  const appliedDex = (maxDex === null) ? dex : Math.min(maxDex, dex);
+  const isLightOrNone = !chest || maxDex === null;
+  const dodgeBonus = isLightOrNone ? Math.floor(getPassiveLevel('dodge') / 2) : 0;
+  return { total: baseAc + appliedDex + shieldBonus + extraItemAc + (hero.acMod || 0) + dodgeBonus + extraBonus };
 }
 
 function isHexBlocked(r, c) {
@@ -442,6 +666,7 @@ const effectiveBiome = (hasLairAfter && stage === 1) ? 'lair_entrance' : biome;
   }
   document.getElementById('btnEnterLair').style.display = 'none';
   openMenuSub('screenExpedition');
+  applyCustomHudLayout();
   document.getElementById('topBadge').innerText = 'Схватка: ' + title;
   document.getElementById('fighterSkillPopup').style.display = 'none';
   document.getElementById('expLog').innerHTML = '';
@@ -512,7 +737,12 @@ function drawIsoArena() {
       else if (canAtk) { fill = 'rgba(239, 68, 68, 0.28)'; stroke = '#ef4444'; lw = 2.0; }
       else if (canMove) { fill = 'rgba(74, 222, 128, 0.26)'; stroke = '#4ade80'; lw = 1.8; }
       drawHexPoly(ctx, sx, sy, HEX_R - 2, fill, stroke, lw);
-      
+      const cellZone = (battleState.zones || new Array()).find(z => z.gx === c && z.gy === r);
+      if (cellZone) {
+        if (cellZone.type === 'ice') drawHexPoly(ctx, sx, sy, HEX_R - 4, 'rgba(56, 189, 248, 0.45)', '#7dd3fc', 2);
+        else if (cellZone.type === 'smoke') drawHexPoly(ctx, sx, sy, HEX_R - 3, 'rgba(148, 163, 184, 0.65)', '#cbd5e1', 2);
+        else if (cellZone.type === 'stink') drawHexPoly(ctx, sx, sy, HEX_R - 3, 'rgba(132, 204, 22, 0.45)', '#a3e635', 2);
+      }
        if (cell === 1) {
         const pImg = getArenaPropImg('rock');
         if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
@@ -1031,7 +1261,9 @@ document.addEventListener('DOMContentLoaded', () => {
         triggerUnitAnim(cur, atkRange > 1 ? 'shot' : 'strike', target.gx, target.gy);
         if (roll === 20) triggerScreenShake(9, 0.35);  
         const atkRes = calcAttackDamage(cur, atkRange > 1, roll === 20);
-        const dmg = activeSkill ? ((activeSkill.dmg || 4) * (roll === 20 ? 2 : 1)) : atkRes.total;
+        const rawPlayerDmg = activeSkill ? ((activeSkill.dmg || 4) * (roll === 20 ? 2 : 1)) : atkRes.total;
+        if (!activeSkill && cur.isHero) triggerRustyFriendOnAttack(cur);
+        const dmg = modifyIncomingDamageDnd(target, rawPlayerDmg, activeSkill ? 'magic' : 'phys', atkRange > 1 && cur.wpnType === 'bow');
         target.hp = Math.max(0, target.hp - dmg);
         addFloatingText(target.gx, target.gy, (roll === 20 ? 'КРИТ -' : '-') + dmg, roll === 20 ? '#f0c850' : '#ff5555');
         let msg = '⚔️ ' + cur.name + (activeSkill ? ' [' + activeSkill.name + ']' : '') + ' → «' + target.name + '»: -' + dmg + ' HP' + (activeSkill ? '!' : ' (' + atkRes.breakdown + ')!');       
@@ -1107,27 +1339,50 @@ function checkBattleVictory() {
 function endBattleRound() {
   battleState.round++;
   document.getElementById('fighterSkillPopup').style.display = 'none';
+  processStartOfRoundZonesAndAuras();
   const enemies = battleState.units.filter(u => u.side === 'enemy' && u.hp > 0);
-
   enemies.forEach(en => {
     en.ap = en.maxAp || 2;
     if (en.lungeCd > 0) en.lungeCd--;
     if (en.trait === 'regen' && en.hp < en.maxHp) {
-      en.hp = Math.min(en.maxHp, en.hp + 3);
-      addExpLog('sys', en.name + ' регенерирует +3 HP!');
+      if (en.regenBlocked > 0) {
+        en.regenBlocked--;
+        addExpLog('sys', '🔥 Ожог мешает ' + en.name + ' регенерировать в этом раунде!');
+      } else {
+        en.hp = Math.min(en.maxHp, en.hp + 3);
+        addExpLog('sys', en.name + ' регенерирует +3 HP!');
+      }
     }
-
+    if (en.aggressiveRush && en.ap > 0) {
+      const aliveAllies = battleState.units.filter(u => u.side === 'ally' && u.hp > 0);
+      if (aliveAllies.length) {
+        let nearA = aliveAllies[0], minD = 99;
+        aliveAllies.forEach(a => { const d = hexDist(en.gx, en.gy, a.gx, a.gy); if (d < minD) { minD = d; nearA = a; } });
+        if (minD > 1) {
+          for (let r = 0; r < HEX_ROWS; r++) {
+            for (let c = 0; c < HEX_COLS; c++) {
+              if (!isHexBlocked(r, c) && !battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0) && hexDist(en.gx, en.gy, c, r) === 1 && hexDist(c, r, nearA.gx, nearA.gy) < minD) {
+                en.gx = c; en.gy = r;
+                addExpLog('sys', '⚡ ' + en.name + ' совершает Агрессивный рывок вперёд!');
+                r = HEX_ROWS; break;
+              }
+            }
+          }
+        }
+      }
+    }
     while (en.ap > 0) {
       const aliveAllies = battleState.units.filter(u => u.side === 'ally' && u.hp > 0);
       if (!aliveAllies.length) break;
-
       let target = aliveAllies[0], bestD = 99;
       aliveAllies.forEach(a => {
         const d = hexDist(en.gx, en.gy, a.gx, a.gy);
         if (d < bestD) { bestD = d; target = a; }
       });
-
-      // Навык волков «Наскок» (прыжок на 2 гекса, сбивание с ног и утаскивание одиночки в логово)
+      if (executeSpecialEnemyAbility(en, target)) {
+        en.ap = 0;
+        break;
+      }
       let usedPounce = false;
       if (en.isWolf && bestD === 2 && en.ap === 2 && !en.lungeCd) {
         let landHex = null;
@@ -1146,7 +1401,6 @@ function endBattleRound() {
           addExpLog('sys', '🐺 ' + en.name + ' совершает «Наскок» на ' + target.name + '!');
         }
       }
-
       if (bestD > en.range) {
         let bestHex = null, minD = bestD;
         for (let r = 0; r < HEX_ROWS; r++) {
@@ -1161,79 +1415,84 @@ function endBattleRound() {
         if (bestHex) { en.gx = bestHex.c; en.gy = bestHex.r; en.ap--; continue; }
         else break;
       }
-
       en.ap = 0;
       const packAlly = en.isWolf && battleState.units.some(u => u !== en && u.isWolf && u.hp > 0 && hexDist(u.gx, u.gy, target.gx, target.gy) <= 1);
-      const hasAdv = packAlly || target.prone;
+      const inSmoke = (battleState.zones || new Array()).some(z => z.type === 'smoke' && ((z.gx === target.gx && z.gy === target.gy) || (z.gx === en.gx && z.gy === en.gy)));
+      const smokePen = inSmoke ? ((en.range || 1) > 1 ? -4 : -2) : 0;
+      const hasAdv = packAlly || target.prone || target.grappled;
       const r1 = Math.floor(Math.random() * 20) + 1;
       const r2 = Math.floor(Math.random() * 20) + 1;
       const rawRoll = hasAdv ? Math.max(r1, r2) : r1;
-      const roll = rawRoll + 2 + (usedPounce ? 1 : 0);
-
+const hitBonus = (en.pb || 2) + (en.strMod != null ? en.strMod : 2) + (en.auraHitBonus || 0) + (usedPounce ? 1 : 0) + smokePen - (en.stinkDebuff ? 2 : 0);
+      const roll = rawRoll + hitBonus;
       if (!target.debuffs) target.debuffs = {};
-      const effAc = target.ac + (target.defBonus || 0);
-
+      const effAc = (target.isHero ? getHeroAc().total : target.ac) + (target.defBonus || 0);
       if (roll >= effAc) {
-        const absorb = target.isHero ? Object.values(hero.equipped || {}).reduce((s, it) => s + (it ? (it.absorb || 0) : 0), 0) : 0;
+        triggerRustyFriendOnAttack(en);
         triggerUnitAnim(en, usedPounce ? 'pounce' : 'bite', target.gx, target.gy);
-      if (usedPounce) triggerScreenShake(6, 0.25);
+        if (usedPounce) triggerScreenShake(6, 0.25);
         const enAtk = calcAttackDamage(en, (en.range || 1) > 1, rawRoll === 20);
-      const rawDmg = enAtk.total + (usedPounce ? 1 : 0);
-      const dmg = Math.max(1, rawDmg - absorb);
-      target.hp = Math.max(0, target.hp - dmg);
-      if (target.isHero) hero.hp = target.hp;
-      else if (target.allyRef) target.allyRef.hp = target.hp;
-      addFloatingText(target.gx, target.gy, '-' + dmg, '#ff4444');
-      let extraTxt = (packAlly ? ' [Тактика стаи!]' : '') + ' (' + enAtk.breakdown + ')';        
-        if (usedPounce && !target.prone) {
-          const athlSave = Math.floor(Math.random() * 20) + 1 + (target
-
-
-.isHero ? getPassiveLevel('athletics') : 0);
-          if (athlSave < 13) {
-            target.prone = true;
-            extraTxt += ' 💥 Сбит с ног (1 ОД чтобы встать)!';
-            const nearbyAllies = battleState.units.filter(u => u !== target && u.side === 'ally' && u.hp > 0 && hexDist(u.gx, u.gy, target.gx, target.gy) <= 2);
-            if (nearbyAllies.length === 0) {
-              if (!target.isHero && target.allyRef) {
-                target.hp = 0; target.allyRef.captured = true;
-                addExpLog('sys', '🚨 СОЮЗНИК ПОХИЩЕН! Волки утащили ' + target.name + ' в своё логово!');
-              } else if (target.isHero && battleState.stage === 1) {
-                addExpLog('sys', '🚨 Одинокого героя сбили с ног и потащили в глубину Волчьего логова!');
-                setTimeout(() => enterWolfLairStage(), 900);
-                return;
-              }
-            }
+        const rawDmg = enAtk.total + (usedPounce ? 1 : 0);
+        const dmg = modifyIncomingDamageDnd(target, rawDmg, 'phys', (en.range || 1) > 1);
+        target.hp = Math.max(0, target.hp - dmg);
+        if (target.isHero) hero.hp = target.hp;
+        else if (target.allyRef) target.allyRef.hp = target.hp;
+        addFloatingText(target.gx, target.gy, '-' + dmg, '#ff4444');
+        let extraTxt = (packAlly ? ' [Тактика стаи!]' : '') + ' (' + enAtk.breakdown + ')';
+        if (en.isLeech && !en.leechTargetId) {
+          en.leechTargetId = target.id;
+          target.grappled = true;
+          extraTxt += ' 🩸 Пиявка намертво присосалась!';
+        }
+        if ((usedPounce || en.isGator) && !target.grappled) {
+          const athlSave = rollDice(20, 1) + (target.isHero ? ((hero.stats['Сила'] || 0) + getPassiveLevel('athletics')) : (target.str || 1));
+          const dcGrab = getMonsterSaveDc(en, 'strMod');
+          if (athlSave < dcGrab) {
+            if (usedPounce) target.prone = true;
+            target.grappled = true;
+            en.grabbedTargetId = target.id;
+            extraTxt += ' 💥 Схвачен (на следующий ход потащит)!';
           } else if (target.isHero) gainPassiveXp('athletics', 1);
         }
-
-        if (en.isWolf && rawDmg > absorb) {
-          if (Math.random() < 0.35 && !target.debuffs.bleed) { target.debuffs.bleed = 3; extraTxt += ' 🩸 Кровотечение!'; }
-          const biteRng = Math.random();
-          if (biteRng < 0.10 && target.isHero && !hero.infection) {
+        if (en.isWolf || en.isUndead) {
+          if (en.isWolf && Math.random() < 0.35 && !target.debuffs.bleed) { target.debuffs.bleed = 3; extraTxt += ' 🩸 Кровотечение!'; }
+          const infChance = en.isAlpha ? 0.20 : (en.isUndead ? 0.15 : 0.10);
+          if (Math.random() < infChance && target.isHero && !hero.infection) {
             const part = Math.random() < 0.5 ? 'руку' : 'ногу';
             hero.infection = { part, daysLeft: 3 };
-            extraTxt += ' 🤢 Инфекция (укус в ' + part + ', осталось 3 дн. — срочно в Храм)!';
-          } else if (biteRng < 0.20 && !target.debuffs.rabies) {
-            target.debuffs.rabies = 2; extraTxt += ' 🌀 Бешенство (-1 ОД)!';
+            extraTxt += ' 🤢 Инфекция (поражена ' + part + ', 3 дн. — срочно в Храм)!';
           }
         }
-        addExpLog('gm', '⚠️ ' + en.name + ' кусает ' + target.name + ' (-' + dmg + ' HP)!' + extraTxt);
+        addExpLog('gm', '⚠️ ' + en.name + ' атакует ' + target.name + ' (-' + dmg + ' HP)!' + extraTxt);
       } else {
         if (target.isHero) {
           if (hero.equipped && hero.equipped.offHand) gainPassiveXp('shield', 1);
           else gainPassiveXp('dodge', 1);
         }
         addFloatingText(target.gx, target.gy, 'Блок!', '#60a5fa');
-        addExpLog('gm', en.name + ' атакует ' + target.name + ', но броня держит удар!');
+        addExpLog('gm', en.name + ' атакует ' + target.name + ', но защита держит удар (' + roll + ' vs КД ' + effAc + ')!');
       }
     }
   });
-
   battleState.units.forEach(u => {
     if (u.side === 'ally' && u.hp > 0) {
       if (!u.debuffs) u.debuffs = {};
-      u.ap = u.maxAp; u.defBonus = 0;
+      u.ap = u.maxAp; u.defBonus = 0; u.stinkDebuff = 0;
+      if (u.fracture) u.ap = Math.max(1, u.ap - 1);
+      if (u.debuffs.burn > 0) {
+        u.hp = Math.max(0, u.hp - 2);
+        if (u.isHero) hero.hp = u.hp; else if (u.allyRef) u.allyRef.hp = u.hp;
+        u.debuffs.burn--;
+        addFloatingText(u.gx, u.gy, '-2 (Огонь)', '#f97316');
+        addExpLog('sys', '🔥 ' + u.name + ' горит и теряет 2 HP!');
+      }
+      if (u.debuffs.poison > 0) {
+        u.hp = Math.max(0, u.hp - 1);
+        if (u.isHero) hero.hp = u.hp; else if (u.allyRef) u.allyRef.hp = u.hp;
+        u.debuffs.poison--;
+        addFloatingText(u.gx, u.gy, '-1 (Яд)', '#84cc16');
+        addExpLog('sys', '🧪 ' + u.name + ' страдает от яда (-1 HP)!');
+      }
       if (u.debuffs.bleed > 0) {
         u.hp = Math.max(0, u.hp - 1);
         if (u.isHero) hero.hp = u.hp; else if (u.allyRef) u.allyRef.hp = u.hp;
@@ -1246,58 +1505,98 @@ function endBattleRound() {
         u.debuffs.rabies--;
         addExpLog('sys', '🌀 ' + u.name + ' в приступе бешенства (-1 ОД)!');
       }
-      (u.skills || []).forEach(sk => { if (sk.cd > 0) sk.cd--; });
+      (u.skills || new Array()).forEach(sk => { if (sk.cd > 0) sk.cd--; });
     }
   });
-
   const firstAlive = battleState.units.findIndex(u => u.side === 'ally' && u.hp > 0);
   battleState.activeUnitIdx = firstAlive !== -1 ? firstAlive : 0;
   if (hero.hp <= 0) addExpLog('sys', '💀 Герой пал! Нажмите «Отступить».');
   else addExpLog('sys', '--- Раунд ' + battleState.round + '. Ход вашего отряда ---');
   renderBattleHud(); drawIsoArena(); saveAll();
 }
-
 function retreatFromBattle() {
   if (hero.hp <= 0) hero.hp = 1;
   battleState.active = false;
   saveAll(); enterOpenWorld();
 }
 
+function getHeroAc(extraBonus = 0) {
+  const dex = hero.stats['Ловкость'] || 0;
+  let baseAc = 10;
+  let maxDex = null;
+  let shieldBonus = 0;
+  let extraItemAc = 0;
+  const chest = hero.equipped && hero.equipped.chest;
+  if (chest) {
+    if (typeof chest.baseAc === 'number') {
+      baseAc = chest.baseAc;
+      maxDex = chest.maxDex !== undefined ? chest.maxDex : null;
+    } else if (chest.absorb) {
+      baseAc = 10 + chest.absorb;
+    }
+  }
+  const off = hero.equipped && hero.equipped.offHand;
+  if (off) {
+    shieldBonus = off.shieldAc || (/щит/i.test(off.name) ? 2 : 0);
+  }
+  new Array('head', 'legs', 'acc').forEach(sl => {
+    const it = hero.equipped && hero.equipped[sl];
+    if (it) extraItemAc += (it.bonusAc || it.absorb || 0);
+  });
+  const appliedDex = (maxDex === null) ? dex : Math.min(maxDex, dex);
+  const isLightOrNone = !chest || maxDex === null;
+  const dodgeBonus = isLightOrNone ? Math.floor(getPassiveLevel('dodge') / 2) : 0;
+  return { total: baseAc + appliedDex + shieldBonus + extraItemAc + (hero.acMod || 0) + dodgeBonus + extraBonus };
+}
+
+function giveDropItemsToBag(items) {
+  const names = new Array();
+  (items || new Array()).forEach(it => {
+    const cnt = it.count || 1;
+    names.push(it.name + (cnt > 1 ? ' (x' + cnt + ')' : ''));
+    if (it.slot) {
+      for (let k = 0; k < cnt; k++) {
+        const copy = Object.assign({}, it);
+        delete copy.count;
+        hero.bag.push(copy);
+      }
+    } else {
+      const ex = hero.bag.find(x => x.name === it.name && !x.slot);
+      if (ex) ex.count = (ex.count || 1) + cnt;
+      else hero.bag.push(Object.assign({}, it, { count: cnt }));
+    }
+  });
+  return names;
+}
+
 function skinAndLootEnemies() {
-  const cur = battleState.units[battleState.activeUnitIdx];
+  const cur = battleState.units.at(battleState.activeUnitIdx);
   if (!cur || cur.side !== 'ally') return;
-  const list = battleState.corpses || [];
+  const list = battleState.corpses || new Array();
   const nearIdx = list.findIndex(c => hexDist(cur.gx, cur.gy, c.gx, c.gy) <= 1 && (!c.looted || !c.skinned));
   if (nearIdx === -1) {
     return addExpLog('sys', 'Рядом нет нетронутых трупов (подойдите вплотную к павшему врагу).');
   }
-  const c = list[nearIdx];
+  const c = list.at(nearIdx);
   if (!c.looted) {
     c.looted = true;
     if (c.gold > 0) hero.gold += c.gold;
-    const ex = hero.bag.find(x => x.name === c.lootName);
-    if (ex) ex.count = (ex.count || 1) + 1;
-    else hero.bag.push({ name: c.lootName, type: 'trophy', count: 1, cost: 3 });
-    addExpLog('sys', '🔍 ' + cur.name + ' обыскивает тело (' + c.name + '): получено «' + c.lootName + '»' + (c.gold ? (' и +' + c.gold + ' з.') : '') + '!');
+    const gotNames = giveDropItemsToBag(c.dropItems);
+    const itemsStr = gotNames.length ? gotNames.join(', ') : 'пусто';
+    addExpLog('sys', '🔍 ' + cur.name + ' обыскивает тело (' + c.name + '): ' + itemsStr + (c.gold ? (' и +' + c.gold + ' з.') : '') + '!');
     renderBattleHud(); saveAll();
     if (typeof drawIsoArena === 'function') drawIsoArena();
     return;
   }
-
   if (!c.skinned) {
     c.skinned = true;
     const skinLvl = getPassiveLevel('skinning');
-    const qty = (skinLvl >= 3 && Math.random() < 0.4) ? 2 : 1;
-    const ex = hero.bag.find(x => x.name === c.lootName);
-    if (ex) ex.count = (ex.count || 1) + qty;
-    else hero.bag.push({ name: c.lootName, type: 'trophy', count: qty, cost: c.isAlpha ? 8 : 4 });
-
-    const meatEx = hero.bag.find(x => x.name === 'Сырое мясо (1 шт.)');
-    if (meatEx) meatEx.count = (meatEx.count || 1) + 1;
-    else hero.bag.push({ name: 'Сырое мясо (1 шт.)', type: 'food', val: 35, count: 1, cost: 2 });
-
+    if (skinLvl >= 3 && Math.random() < 0.4 && c.dropItems && c.dropItems.length > 0) {
+      c.dropItems.at(0).count = (c.dropItems.at(0).count || 1) + 1;
+    }
+    const gotNames = giveDropItemsToBag(c.dropItems);
     gainPassiveXp('skinning', 1);
-    addExpLog('sys', '🔪 ' + cur.name + ' разделывает тушу (' + c.name + '): в сумку добавлены «' + c.lootName + '» (x' + qty + ') и Сырое мясо!');
+    addExpLog('sys', '🔪 ' + cur.name + ' разделывает тушу (' + c.name + '): получено ' + (gotNames.join(', ') || 'трофеи') + '!');
     renderBattleHud(); saveAll();
     if (typeof drawIsoArena === 'function') drawIsoArena();
   }
@@ -1388,3 +1687,468 @@ window.addEventListener('DOMContentLoaded', () => {
   if (keyInput) keyInput.addEventListener('input', () => localStorage.setItem('argus_api_key', keyInput.value.trim()));
   if (modelInput) modelInput.addEventListener('input', () => localStorage.setItem('argus_ai_model', modelInput.value.trim()));
 });
+/* === НАСТРАИВАЕМАЯ РАСКЛАДКА КНОПОК БОЯ (PUBG MOBILE STYLE) === */
+let hudEditActive = false;
+let hudSelectedId = null;
+let hudDraftLayout = {};
+
+function getHudOrientationKey() {
+  return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+}
+
+function loadHudLayoutData() {
+  try {
+    return JSON.parse(localStorage.getItem('argus_battle_hud_v1') || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function applyCustomHudLayout(customMap = null) {
+  const allData = loadHudLayoutData();
+  const map = customMap || allData[getHudOrientationKey()] || {};
+  document.querySelectorAll('#screenExpedition [data-hud-id]').forEach(btn => {
+    const id = btn.getAttribute('data-hud-id');
+    const cfg = map[id];
+    if (cfg && typeof cfg.x === 'number' && typeof cfg.y === 'number') {
+      btn.classList.add('hud-custom-placed');
+      btn.style.left = Math.max(0, Math.min(window.innerWidth - 40, cfg.x)) + 'px';
+      btn.style.top = Math.max(0, Math.min(window.innerHeight - 36, cfg.y)) + 'px';
+      if (cfg.w) btn.style.width = cfg.w + 'px';
+      if (cfg.h) btn.style.height = cfg.h + 'px';
+      btn.style.transform = 'scale(' + ((cfg.scale || 100) / 100) + ')';
+      btn.style.opacity = ((cfg.alpha || 100) / 100).toFixed(2);
+    } else {
+      btn.classList.remove('hud-custom-placed');
+      btn.style.left = '';
+      btn.style.top = '';
+      btn.style.width = '';
+      btn.style.height = '';
+      btn.style.transform = (cfg && cfg.scale && cfg.scale !== 100) ? ('scale(' + (cfg.scale / 100) + ')') : '';
+      btn.style.opacity = (cfg && cfg.alpha && cfg.alpha !== 100) ? ((cfg.alpha / 100).toFixed(2)) : '';
+    }
+  });
+}
+
+function selectHudElement(id) {
+  hudSelectedId = id;
+  document.querySelectorAll('#screenExpedition [data-hud-id]').forEach(el => {
+    el.classList.toggle('hud-selected', el.getAttribute('data-hud-id') === id);
+  });
+  const cfg = hudDraftLayout[id] || { scale: 100, alpha: 100 };
+  const names = { bag: '🎒 Рюкзак', loot: '🔪 Трофеи', skills: '⚔️ Приёмы', defend: '🛡️ Оборона', wait: '⏳ Ждать', round: '🏁 Раунд', torch: '🔥 Свет' };
+  const lbl = document.getElementById('hudSelectedLabel');
+  if (lbl) lbl.innerText = 'Выбрано: ' + (names[id] || id);
+  const sc = document.getElementById('hudScaleRange');
+  const al = document.getElementById('hudAlphaRange');
+  if (sc) { sc.value = cfg.scale || 100; document.getElementById('hudScaleVal').innerText = sc.value; }
+  if (al) { al.value = cfg.alpha || 100; document.getElementById('hudAlphaVal').innerText = al.value; }
+}
+
+function updateSelectedHudProp(prop, val) {
+  const num = parseInt(val, 10);
+  if (prop === 'scale') document.getElementById('hudScaleVal').innerText = num;
+  if (prop === 'alpha') document.getElementById('hudAlphaVal').innerText = num;
+  if (!hudSelectedId) return;
+  if (!hudDraftLayout[hudSelectedId]) hudDraftLayout[hudSelectedId] = { scale: 100, alpha: 100 };
+  hudDraftLayout[hudSelectedId][prop] = num;
+  applyCustomHudLayout(hudDraftLayout);
+}
+
+function toggleHudEditor(enable) {
+  hudEditActive = enable;
+  const scr = document.getElementById('screenExpedition');
+  const bar = document.getElementById('hudEditorBar');
+  if (!scr || !bar) return;
+  scr.classList.toggle('hud-editing', enable);
+  bar.style.display = enable ? 'block' : 'none';
+  if (enable) {
+    const allData = loadHudLayoutData();
+    hudDraftLayout = JSON.parse(JSON.stringify(allData[getHudOrientationKey()] || {}));
+    selectHudElement('skills');
+  } else {
+    applyCustomHudLayout();
+  }
+}
+
+function saveCustomHudLayout() {
+  const allData = loadHudLayoutData();
+  allData[getHudOrientationKey()] = hudDraftLayout;
+  localStorage.setItem('argus_battle_hud_v1', JSON.stringify(allData));
+  toggleHudEditor(false);
+  addExpLog('sys', '✅ Раскладка кнопок боя сохранена!');
+}
+
+function resetCustomHudLayout() {
+  const allData = loadHudLayoutData();
+  delete allData[getHudOrientationKey()];
+  localStorage.setItem('argus_battle_hud_v1', JSON.stringify(allData));
+  hudDraftLayout = {};
+  applyCustomHudLayout({});
+  addExpLog('sys', '🔄 Раскладка кнопок сброшена к стандартной.');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyCustomHudLayout();
+  window.addEventListener('resize', () => { if (!hudEditActive) applyCustomHudLayout(); });
+
+  let dragBtn = null, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+  document.querySelectorAll('#screenExpedition [data-hud-id]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      if (hudEditActive) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        selectHudElement(btn.getAttribute('data-hud-id'));
+      }
+    }, true);
+
+    btn.addEventListener('pointerdown', e => {
+      if (!hudEditActive) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = btn.getAttribute('data-hud-id');
+      selectHudElement(id);
+      const rect = btn.getBoundingClientRect();
+      dragBtn = btn;
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      if (!hudDraftLayout[id]) hudDraftLayout[id] = { scale: 100, alpha: 100 };
+      hudDraftLayout[id].w = Math.round(rect.width);
+      hudDraftLayout[id].h = Math.round(rect.height);
+      btn.setPointerCapture(e.pointerId);
+    });
+
+    btn.addEventListener('pointermove', e => {
+      if (!hudEditActive || dragBtn !== btn) return;
+      const id = btn.getAttribute('data-hud-id');
+      const nx = Math.max(0, Math.min(window.innerWidth - 36, origLeft + (e.clientX - startX)));
+      const ny = Math.max(0, Math.min(window.innerHeight - 32, origTop + (e.clientY - startY)));
+      hudDraftLayout[id].x = Math.round(nx);
+      hudDraftLayout[id].y = Math.round(ny);
+      applyCustomHudLayout(hudDraftLayout);
+    });
+
+    btn.addEventListener('pointerup', e => {
+      if (dragBtn === btn) {
+        dragBtn = null;
+        try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+    });
+  });
+});
+/* === БОЕВЫЕ ПРИЁМЫ ВСЕХ 25 ВРАГОВ, «РЖАВЫЙ ДРУГ» И ТАКТИЧЕСКИЕ ЗОНЫ (D&D 5e) === */
+function ensureBattleZones() {
+  if (!battleState.zones) battleState.zones = new Array();
+  return battleState.zones;
+}
+
+function addBattleZone(type, cells, turns, dc) {
+  const zones = ensureBattleZones();
+  cells.forEach(c => {
+    zones.push({ type, gx: c.gx, gy: c.gy, turns, dc: dc || 12 });
+  });
+}
+
+function getAdjacentHexes(gx, gy) {
+  const res = new Array();
+  for (let x = 0; x < 9; x++) {
+    for (let y = 0; y < 6; y++) {
+      if (hexDist(gx, gy, x, y) === 1) res.push({ gx: x, gy: y });
+    }
+  }
+  return res;
+}
+
+function isRustyFriendActive(u) {
+  if (!u) return false;
+  if (u.hasRustyFriend) return true;
+  if (u.isHero && hero.equipped && hero.equipped.mainHand) {
+    return !!(hero.equipped.mainHand.isRustyFriend || /ржавый друг/i.test(hero.equipped.mainHand.name));
+  }
+  return false;
+}
+
+function triggerRustyFriendOnAttack(u) {
+  if (!isRustyFriendActive(u)) return;
+  if (!u.debuffs) u.debuffs = {};
+  u.debuffs.bleed = Math.max(u.debuffs.bleed || 0, 2);
+  u.rustyRage = 1;
+  addExpLog('sys', '🩸 Клинок «Ржавый друг» режет ладонь ' + u.name + ' (кровотечение), но вводит в ЯРОСТЬ (весь физ. урон делится пополам)!');
+}
+
+function modifyIncomingDamageDnd(target, rawDmg, dmgType = 'phys', isArrow = false) {
+  let dmg = Math.max(1, rawDmg);
+  if (dmgType === 'phys') {
+    if (target.rustyRage > 0) {
+      dmg = Math.max(1, Math.floor(dmg / 2));
+      addExpLog('sys', '💢 Ярость «Ржавого друга» делит физический урон пополам (' + dmg + ')!');
+    }
+    if ((target.isUndead || target.isConstruct) && isArrow) {
+      dmg = Math.max(1, Math.floor(dmg / 2));
+    }
+  }
+  if (dmgType === 'fire' && target.trait === 'regen') {
+    target.regenBlocked = 1;
+    addExpLog('sys', '🔥 Огонь обжигает ' + target.name + ' — регенерация остановлена на 1 ход!');
+  }
+  return dmg;
+}
+
+function processStartOfRoundZonesAndAuras() {
+  if (!battleState || !battleState.units) return;
+  const zones = ensureBattleZones();
+  for (let i = zones.length - 1; i >= 0; i--) {
+    zones.at(i).turns -= 1;
+    if (zones.at(i).turns <= 0) zones.splice(i, 1);
+  }
+  const shamanAlive = battleState.units.some(u => u.hp > 0 && u.auraBlood);
+  const commanderAlive = battleState.units.some(u => u.hp > 0 && u.auraCommander);
+
+  battleState.units.forEach(u => {
+    if (u.hp <= 0) return;
+    if (u.rustyRage > 0) u.rustyRage -= 1;
+
+    if (u.side === 'enemy') {
+      u.auraHitBonus = shamanAlive ? 2 : 0;
+      u.auraDmgBonus = commanderAlive ? 1 : 0;
+    }
+
+    if (u.magicRegen && u.hp < u.maxHp) {
+      const heal = rollDice(4, 1);
+      u.hp = Math.min(u.maxHp, u.hp + heal);
+      addExpLog('sys', '✨ Волшебная регенерация стягивает руны ' + u.name + ' (+' + heal + ' HP).');
+    }
+
+    if (u.leechTargetId) {
+      const victim = battleState.units.find(x => x.id === u.leechTargetId && x.hp > 0);
+      if (victim && hexDist(u.gx, u.gy, victim.gx, victim.gy) <= 1) {
+        const drain = rollDice(4, 1);
+        victim.hp = Math.max(0, victim.hp - drain);
+        u.hp = Math.min(u.maxHp, u.hp + drain);
+        addExpLog('sys', '🩸 ' + u.name + ' высасывает кровь из ' + victim.name + ' (-' + drain + ' HP, лечит себя)!');
+      } else {
+        u.leechTargetId = null;
+      }
+    }
+
+    const cellZones = zones.filter(z => z.gx === u.gx && z.gy === u.gy);
+    cellZones.forEach(z => {
+      if (z.type === 'stink' && !u.isUndead && !u.isConstruct) {
+        const conSave = rollDice(20, 1) + (u.isHero ? (hero.stats['Выносливость'] || 0) : (u.conMod || 0));
+        if (conSave < z.dc) {
+          u.ap = Math.max(0, (u.ap || 2) - 1);
+          u.stinkDebuff = 1;
+          addExpLog('sys', '🤢 ' + u.name + ' задыхается в тошнотворном облаке (спас Вын ' + conSave + ' < ' + z.dc + ': -1 ОД и -2 к атаке)!');
+        }
+      } else if (z.type === 'ice') {
+        const dexSave = rollDice(20, 1) + (u.isHero ? (hero.stats['Ловкость'] || 0) : (u.dexMod || 0));
+        if (dexSave < z.dc) {
+          u.prone = true;
+          addExpLog('sys', '❄️ ' + u.name + ' поскользнулся на льду (спас Лов ' + dexSave + ' < ' + z.dc + ') и упал!');
+        }
+      }
+    });
+  });
+}
+function executeSpecialEnemyAbility(enemy, target) {
+  if (!enemy || !target || enemy.hp <= 0 || target.hp <= 0) return false;
+  const id = enemy.tplId || '';
+  const dist = hexDist(enemy.gx, enemy.gy, target.gx, target.gy);
+  const dcStr = getMonsterSaveDc(enemy, 'strMod');
+  const dcCon = getMonsterSaveDc(enemy, 'conMod');
+  const dcInt = getMonsterSaveDc(enemy, 'intMod');
+  const dcWis = getMonsterSaveDc(enemy, 'wisMod');
+
+  if (enemy.selfDestructHp && enemy.hp <= enemy.selfDestructHp) {
+    if (!enemy.primingBlast) {
+      enemy.primingBlast = true;
+      addExpLog('sys', '💥 ' + enemy.name + ' начинает читать запретный заговор самоподрыва! Убейте его или отбегите до следующего хода!');
+      return true;
+    } else {
+      addExpLog('sys', '💥 ВЗРЫВ! ' + enemy.name + ' подрывает себя, накрывая всех вокруг!');
+      const diceSides = id === 'cultist_fanatic' ? 8 : 6;
+      battleState.units.forEach(u => {
+        if (u.hp > 0 && u !== enemy && hexDist(enemy.gx, enemy.gy, u.gx, u.gy) <= 1) {
+          const dexSave = rollDice(20, 1) + (u.isHero ? (hero.stats['Ловкость'] || 0) : (u.dexMod || 0));
+          let dmg = rollDice(diceSides, 2);
+          if (dexSave >= dcWis) dmg = Math.max(1, Math.floor(dmg / 2));
+          u.hp = Math.max(0, u.hp - dmg);
+          addExpLog('sys', '🔥 Взрыв задевает ' + u.name + ' на -' + dmg + ' HP (спас Лов ' + dexSave + ' vs КС ' + dcWis + ').');
+        }
+      });
+      enemy.hp = 0;
+      addBattleCorpse(enemy);
+      return true;
+    }
+  }
+
+  if (enemy.canRaiseDead && !enemy.usedRaise && battleState.corpses && battleState.corpses.length > 0) {
+    const cIdx = battleState.corpses.findIndex(c => !c.isBeast && hexDist(enemy.gx, enemy.gy, c.gx, c.gy) <= 3);
+    if (cIdx !== -1) {
+      const corpse = battleState.corpses.splice(cIdx, 1).at(0);
+      enemy.usedRaise = true;
+      battleState.units.push({
+        id: 'sk_' + Date.now(), tplId: 'skeleton', sprite: 'skeleton', side: 'enemy',
+        name: 'Поднятый скелет', icon: '💀', gx: corpse.gx, gy: corpse.gy,
+        hp: 10, maxHp: 10, ac: 13, pb: 2, strMod: 2, dexMod: 2, conMod: 2, dice: 6, range: 1, ap: 0, isUndead: true
+      });
+      addExpLog('sys', '💀 ' + enemy.name + ' поднимает труп (' + corpse.name + ') как Скелета-воина!');
+      return true;
+    }
+  }
+
+  if (enemy.grabbedTargetId) {
+    const victim = battleState.units.find(u => u.id === enemy.grabbedTargetId && u.hp > 0);
+    if (victim && hexDist(enemy.gx, enemy.gy, victim.gx, victim.gy) <= 1) {
+      const resist = rollDice(20, 1) + (victim.isHero ? ((hero.stats['Сила'] || 0) + getPassiveLevel('athletics')) : (victim.str || 1));
+      if (resist >= dcStr) {
+        enemy.grabbedTargetId = null;
+        victim.grappled = false;
+        addExpLog('sys', '💪 ' + victim.name + ' упирается и вырывается из хватки ' + enemy.name + ' (' + resist + ' >= КС ' + dcStr + ')!');
+      } else if (enemy.isGator) {
+        victim.suffocating = true;
+        const drownDmg = rollDice(6, 1);
+        victim.hp = Math.max(0, victim.hp - drownDmg);
+        addExpLog('sys', '🐊 ' + enemy.name + ' утаскивает ' + victim.name + ' под воду! Жертва задыхается (-' + drownDmg + ' HP)!');
+      } else {
+        addExpLog('sys', '🐺 ' + enemy.name + ' тащит схваченного ' + victim.name + ' в сторону логова! Срочно отбейте союзника!');
+      }
+      return true;
+    } else {
+      enemy.grabbedTargetId = null;
+    }
+  }
+
+  if (id === 'marauder' && !enemy.usedSmoke && enemy.hp <= enemy.maxHp * 0.5 && dist <= 3) {
+    enemy.usedSmoke = true;
+    const adj = getAdjacentHexes(enemy.gx, enemy.gy).slice(0, 2);
+    addBattleZone('smoke', new Array({ gx: enemy.gx, gy: enemy.gy }).concat(adj), 2, 12);
+    addExpLog('sys', '💨 ' + enemy.name + ' бросает дымовую шашку — 3 клетки заволакивает густым дымом на 2 хода!');
+    return true;
+  }
+
+  if ((id === 'goblin_warrior' || id === 'marauder') && !enemy.usedBomb && dist <= 3) {
+    if (battleState.light && Math.random() < 0.45) {
+      enemy.usedBomb = true;
+      if (!target.debuffs) target.debuffs = {};
+      target.debuffs.burn = 2;
+      addExpLog('sys', '🔥 ' + enemy.name + ' кидает Склянку с жиром в свет факела — ' + target.name + ' вспыхивает на 2 хода (-2 HP/ход)!');
+      return true;
+    } else if (id === 'goblin_warrior' && Math.random() < 0.35) {
+      enemy.usedBomb = true;
+      addBattleZone('stink', new Array({ gx: target.gx, gy: target.gy }), 3, dcCon);
+      addExpLog('sys', '🤢 ' + enemy.name + ' швыряет Вонючую бомбу под ноги ' + target.name + ' — ядовитое облако на 3 хода (КС ' + dcCon + ')!');
+      return true;
+    }
+  }
+
+  if (id === 'marauder_mage' && !enemy.usedIceArrow && dist <= 3) {
+    enemy.usedIceArrow = true;
+    const atk = rollDice(20, 1) + (enemy.intMod || 3);
+    const ac = target.isHero ? getHeroAc().total : (target.ac || 12);
+    if (atk >= ac) {
+      const mainDmg = rollDice(10, 1);
+      target.hp = Math.max(0, target.hp - mainDmg);
+      addExpLog('sys', '❄️ ' + enemy.name + ' выпускает Стрелу льда в ' + target.name + ' (-' + mainDmg + ' HP)!');
+    } else {
+      addExpLog('sys', '❄️ Стрела льда ' + enemy.name + ' разбивается о землю рядом с ' + target.name + '!');
+    }
+    const blastCells = new Array({ gx: target.gx, gy: target.gy }).concat(getAdjacentHexes(target.gx, target.gy).slice(0, 2));
+    addBattleZone('ice', blastCells, 3, dcInt);
+    battleState.units.forEach(u => {
+      if (u.hp > 0 && blastCells.some(c => c.gx === u.gx && c.gy === u.gy)) {
+        const dexSave = rollDice(20, 1) + (u.isHero ? (hero.stats['Ловкость'] || 0) : (u.dexMod || 0));
+        if (dexSave < dcInt) {
+          const splash = rollDice(4, 1);
+          u.hp = Math.max(0, u.hp - splash);
+          addExpLog('sys', '🧊 Осколки льда ранят ' + u.name + ' на -' + splash + ' HP (спас Лов ' + dexSave + ' < КС ' + dcInt + ')!');
+        }
+      }
+    });
+    return true;
+  }
+
+  if (id === 'marauder_archer' && !enemy.usedKnockdown && dist >= 2 && dist <= 4) {
+    enemy.usedKnockdown = true;
+    const atk = rollDice(20, 1) + (enemy.dexMod || 3);
+    const ac = target.isHero ? getHeroAc().total : (target.ac || 12);
+    if (atk >= ac) {
+      const dmg = rollDice(6, 1) + (enemy.dexMod || 3);
+      target.hp = Math.max(0, target.hp - dmg);
+      const strSave = rollDice(20, 1) + (target.isHero ? (hero.stats['Сила'] || 0) : (target.str || 1));
+      if (strSave < getMonsterSaveDc(enemy, 'dexMod')) {
+        target.prone = true;
+        addExpLog('sys', '🏹 Опрокидывающий снаряд ' + enemy.name + ' сбивает ' + target.name + ' с ног (-' + dmg + ' HP)!');
+      } else {
+        addExpLog('sys', '🏹 Утяжелённая стрела ' + enemy.name + ' ранит ' + target.name + ' (-' + dmg + ' HP), но боец устоял!');
+      }
+    } else {
+      addExpLog('sys', '🏹 Опрокидывающий снаряд ' + enemy.name + ' пролетает мимо!');
+    }
+    return true;
+  }
+
+  if (id === 'goblin_scout' && !enemy.usedDagger && dist >= 2 && dist <= 3) {
+    enemy.usedDagger = true;
+    const atk = rollDice(20, 1) + (enemy.dexMod || 2);
+    const ac = target.isHero ? getHeroAc().total : (target.ac || 12);
+    if (atk >= ac) {
+      const dmg = rollDice(4, 1) + (enemy.dexMod || 2);
+      target.hp = Math.max(0, target.hp - dmg);
+      const conSave = rollDice(20, 1) + (target.isHero ? (hero.stats['Выносливость'] || 0) : (target.conMod || 0));
+      if (conSave < getMonsterSaveDc(enemy, 'dexMod')) {
+        if (!target.debuffs) target.debuffs = {};
+        target.debuffs.poison = 2;
+        addExpLog('sys', '🗡️ ' + enemy.name + ' метает отравленный кинжал в ' + target.name + ' (-' + dmg + ' HP + Яд на 2 хода)!');
+      } else {
+        addExpLog('sys', '🗡️ Отравленный кинжал ' + enemy.name + ' ранит ' + target.name + ' (-' + dmg + ' HP), но яд не подействовал.');
+      }
+    } else {
+      addExpLog('sys', '🗡️ Метательный кинжал ' + enemy.name + ' уходит мимо!');
+    }
+    return true;
+  }
+
+  if (id === 'hobgoblin' && !enemy.usedStone && dist >= 2 && dist <= 4) {
+    enemy.usedStone = true;
+    const atk = rollDice(20, 1) + (enemy.strMod || 3);
+    const ac = target.isHero ? getHeroAc().total : (target.ac || 12);
+    if (atk >= ac) {
+      const dmg = rollDice(6, 1) + (enemy.strMod || 3);
+      target.hp = Math.max(0, target.hp - dmg);
+      addExpLog('sys', '🪨 ' + enemy.name + ' швыряет тяжёлый булыжник в ' + target.name + ' (-' + dmg + ' HP)!');
+    } else {
+      addExpLog('sys', '🪨 Камень ' + enemy.name + ' со свистом пролетает мимо!');
+    }
+    return true;
+  }
+
+  if (id === 'goblin_warrior' && dist === 1 && Math.random() < 0.4) {
+    const strSave = rollDice(20, 1) + (target.isHero ? (hero.stats['Сила'] || 0) : (target.str || 1));
+    if (strSave < dcStr) {
+      target.prone = true;
+      addExpLog('sys', '🦵 ' + enemy.name + ' делает подножку и сбивает ' + target.name + ' с ног!');
+    } else {
+      addExpLog('sys', '🛡️ ' + enemy.name + ' бьёт щитом, но ' + target.name + ' удерживает стойку!');
+    }
+    return true;
+  }
+
+  if (enemy.heavyBlow && dist === 1 && Math.random() < 0.45) {
+    const dmg = rollDice(enemy.dice || 6, 2) + (enemy.strMod || 4);
+    target.hp = Math.max(0, target.hp - dmg);
+    const conSave = rollDice(20, 1) + (target.isHero ? (hero.stats['Выносливость'] || 0) : (target.conMod || 1));
+    if (conSave < dcStr) {
+      target.fracture = true;
+      addExpLog('sys', '🐻 Мощный удар ' + enemy.name + ' наносит -' + dmg + ' HP и ломает кости ' + target.name + ' (ТРАВМА/ПЕРЕЛОМ, спас Тела ' + conSave + ' < КС ' + dcStr + ')!');
+    } else {
+      addExpLog('sys', '🐻 Мощный удар ' + enemy.name + ' наносит -' + dmg + ' HP, но ' + target.name + ' выдерживает без перелома!');
+    }
+    return true;
+  }
+
+  return false;
+}

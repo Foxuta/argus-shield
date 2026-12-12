@@ -28,28 +28,28 @@ const RACES = [
 
 const CLASSES = [
   { id: 'Воин', icon: '🛡️', schoolTitle: '3. Школа клинка', desc: 'Тяжёлый боец. Высокое HP и броня.', hp: 16, stats: { Сила: 3, Ловкость: 1, Выносливость: 3, Интеллект: 0, Восприятие: 1 }, items: [
-    { name: 'Железный меч', slot: 'mainHand', dmg: 3, sharp: 0, wpnType: 'oneHand' },
-    { name: 'Деревянный щит', slot: 'offHand', absorb: 1 },
-    { name: 'Клёпаная кираса', slot: 'chest', absorb: 2 },
+    { name: 'Железный меч', slot: 'mainHand', dice: 8, dmg: 3, sharp: 0, wpnType: 'oneHand' },
+    { name: 'Деревянный щит', slot: 'offHand', shieldAc: 2 },
+    { name: 'Проклёпанный кожаный доспех', slot: 'chest', baseAc: 12, maxDex: null },
     { name: 'Бинты (2 шт.)', type: 'bandage', count: 2 },
     { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
   ]},
   { id: 'Следопыт', icon: '🏹', schoolTitle: '3. Путь охоты', desc: 'Лучник и разведчик. Ловкость и засады.', hp: 13, stats: { Сила: 1, Ловкость: 3, Выносливость: 1, Интеллект: 1, Восприятие: 3 }, items: [
-    { name: 'Охотничий лук', slot: 'mainHand', dmg: 3, sharp: 0, range: 4, wpnType: 'bow' },
-    { name: 'Кожаный плащ', slot: 'chest', absorb: 1 },
+    { name: 'Охотничий лук', slot: 'mainHand', dice: 6, dmg: 3, sharp: 0, range: 4, wpnType: 'bow' },
+    { name: 'Кожаный доспех', slot: 'chest', baseAc: 11, maxDex: null },
     { name: 'Охотничий капкан', type: 'trap', count: 1 },
     { name: 'Бинты (2 шт.)', type: 'bandage', count: 2 },
     { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
   ]},
   { id: 'Маг', icon: '🔮', schoolTitle: '3. Школа магии (1-й круг)', desc: 'Стихийные чары. Нет магии лечения на старте!', hp: 11, stats: { Сила: 0, Ловкость: 1, Выносливость: 1, Интеллект: 4, Восприятие: 2 }, items: [
-    { name: 'Посох искр', slot: 'mainHand', dmg: 3, sharp: 0, range: 3, wpnType: 'staff' },
-    { name: 'Мантия ученика', slot: 'chest', absorb: 1 },
+    { name: 'Посох искр', slot: 'mainHand', dice: 6, dmg: 3, sharp: 0, range: 3, wpnType: 'staff' },
+    { name: 'Мантия ученика', slot: 'chest', baseAc: 10, maxDex: null },
     { name: 'Зелье лечения (+6 HP)', type: 'potion', count: 1 },
     { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
   ]},
   { id: 'Ремесленник', icon: '⚒️', schoolTitle: '3. Ремесленная ветвь', desc: 'Мастер ловушек, свежевания и бомб.', hp: 14, stats: { Сила: 2, Ловкость: 2, Выносливость: 2, Интеллект: 2, Восприятие: 1 }, items: [
-    { name: 'Тяжёлый молот', slot: 'mainHand', dmg: 3, sharp: 0, wpnType: 'oneHand' },
-    { name: 'Фартук кузнеца', slot: 'chest', absorb: 2 },
+    { name: 'Тяжёлый молот', slot: 'mainHand', dice: 8, dmg: 3, sharp: 0, wpnType: 'oneHand' },
+    { name: 'Стёганый доспех мастера', slot: 'chest', baseAc: 11, maxDex: null },
     { name: 'Дымовая шашка', type: 'smoke', count: 1 },
     { name: 'Бинты (2 шт.)', type: 'bandage', count: 2 },
     { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
@@ -58,17 +58,17 @@ const CLASSES = [
 const SCHOOLS = {
   'Воин': [
     { id: 'Железная Стена', desc: 'Щит, строй и защита отряда.', skills: [
-      { name: 'Удар щитом', cd: 2, range: 1, dmg: 3, desc: 'Оглушает врага на 1 ход' },
+      { name: 'Удар щитом', cd: 2, range: 1, dmg: 3, desc: 'Оглушает и отталкивает врага' },
       { name: 'Глухая стена', cd: 3, range: 0, dmg: 0, desc: '+3 КД отряду на 1 раунд' },
       { name: 'Провокация', cd: 2, range: 2, dmg: 0, desc: 'Вынуждает врагов бить по Воину' }
     ]},
-    { id: 'Алый Вихрь', desc: 'Тяжёлый клинок и пробитие брони.', skills: [
-      { name: 'Сокрушающий удар', cd: 2, range: 1, dmg: 6, desc: 'Пробивает тяжёлую броню (-2 КД цели)' },
+    { id: 'Алый Вихрь', desc: 'Тяжёлый клинок и сокрушающие удары.', skills: [
+      { name: 'Сокрушающий удар', cd: 2, range: 1, dmg: 6, desc: 'Мощный удар (-2 КД цели на раунд)' },
       { name: 'Круговой выпад', cd: 3, range: 1, dmg: 4, desc: 'Задевает врагов вокруг' },
       { name: 'Кровавый натиск', cd: 2, range: 1, dmg: 7, desc: 'Мощный удар с риском для защиты' }
     ]},
-    { id: 'Теневой Выпад', desc: 'Дуэлянт, парирование и уколы в сочленения.', skills: [
-      { name: 'Укол в сочленение', cd: 2, range: 1, dmg: 5, desc: 'Точный удар в обход брони' },
+    { id: 'Теневой Выпад', desc: 'Дуэлянт, парирование и подсечки.', skills: [
+      { name: 'Укол в сочленение', cd: 2, range: 1, dmg: 5, desc: 'Точный удар в уязвимое место' },
       { name: 'Рипост', cd: 2, range: 1, dmg: 4, desc: 'Контратака в ближнем бою' },
       { name: 'Подсечка', cd: 2, range: 1, dmg: 3, desc: 'Сбивает врага с ног' }
     ]},
@@ -81,7 +81,7 @@ const SCHOOLS = {
   'Следопыт': [
     { id: 'Меткий Стрелок', desc: 'Дальний бой и контроль дистанции.', skills: [
       { name: 'Калечащий выстрел', cd: 2, range: 4, dmg: 4, desc: 'Стрела в ногу: замедляет врага' },
-      { name: 'Выстрел в уязвимость', cd: 3, range: 4, dmg: 7, desc: 'Прицельный выстрел в щель брони' },
+      { name: 'Выстрел в уязвимость', cd: 3, range: 4, dmg: 7, desc: 'Прицельный выстрел с высокой точностью' },
       { name: 'Двойной залп', cd: 3, range: 4, dmg: 5, desc: 'Две стрелы подряд' }
     ]},
     { id: 'Ловчий', desc: 'Капканы, сети и дымовые завесы.', skills: [
@@ -108,15 +108,12 @@ const SCHOOLS = {
     ]},
     { id: 'Вода и Лёд', desc: '1-й круг: ливни и обледенение.', skills: [
       { name: 'Дождь', cd: 3, range: 4, dmg: 1, desc: 'Тушит огонь, делает врагов мокрыми' },
-      { name: 'Ледяной луч', cd: 2, range: 3, dmg: 4, desc: 'Замедляет или морозит мокрую цель' },
+      { name: 'Ледяной луч', cd: 2, range: 3, dmg: 4, desc: 'Замедляет или морозит цель' },
       { name: 'Доспех льда', cd: 3, range: 1, dmg: 0, desc: '+2 КД союзнику на 2 раунда' }
     ]},
     { id: 'Земля', desc: '1-й круг: трясина, камни и ягоды.', skills: [
       { name: 'Грязь', cd: 2, range: 3, dmg: 1, desc: 'Трясина: снижает скорость и уворот' },
-      { name: 'Каменный снаряд',
-
-
-cd: 2, range: 3, dmg: 5, desc: 'Пробивает щиты и сбивает стойку' },
+      { name: 'Каменный снаряд', cd: 2, range: 3, dmg: 5, desc: 'Пробивает щиты и сбивает стойку' },
       { name: 'Волшебные ягоды', cd: 3, range: 0, dmg: 0, heal: 3, desc: 'Восстанавливает +3 HP в бою' }
     ]},
     { id: 'Воздух', desc: '1-й круг: ветер, левитация и толчки.', skills: [
@@ -129,11 +126,11 @@ cd: 2, range: 3, dmg: 5, desc: 'Пробивает щиты и сбивает с
     { id: 'Оружейник и Бронник', desc: 'Правка стали и укрепление щитов.', skills: [
       { name: 'Экспресс-заточка', cd: 3, range: 1, dmg: 0, desc: '+1 урон оружию союзника' },
       { name: 'Укрепление щита', cd: 3, range: 1, dmg: 0, desc: '+2 КД союзнику на бой' },
-      { name: 'Удар в заклёпки', cd: 2, range: 1, dmg: 4, desc: 'Ломает щит и снижает броню врага' }
+      { name: 'Удар в заклёпки', cd: 2, range: 1, dmg: 4, desc: 'Ломает щит и снижает КД врага' }
     ]},
     { id: 'Алхимик', desc: 'Кислота, дымовые склянки и эликсиры.', skills: [
-      { name: 'Кислотная склянка', cd: 3, range: 3, dmg: 5, desc: 'Разъедает броню и жжёт троллей' },
-      { name: 'Дымовая бомба', cd: 3, range: 2, dmg: 0, desc: 'Дымовая завеса для отряда' },
+      { name: 'Кислотная склянка', cd: 3, range: 3, dmg: 5, desc: 'Разъедает защиту и жжёт троллей' },
+      { name: 'Дымовая бомба', cd: 3, range: 2, dmg: 0, desc: 'Дымовая завеса (3 клетки)' },
       { name: 'Бодрящий эликсир', cd: 3, range: 1, dmg: 0, heal: 4, desc: 'Снимает оглушение и лечит +4 HP' }
     ]},
     { id: 'Механик', desc: 'Боевые капканы и растяжки.', skills: [
@@ -142,7 +139,9 @@ cd: 2, range: 3, dmg: 5, desc: 'Пробивает щиты и сбивает с
       { name: 'Разрядка ловушек', cd: 2, range: 2, dmg: 4, desc: 'Обрушивает камни на врага' }
     ]},
     { id: 'Подрывник', desc: 'Горючее масло и направленные заряды.', skills: [
-      { name: 'Масляная бутыль', cd: 2, range: 3, dmg: 3, desc: 'Разливает масло (вспыхивает от огня)' },
+
+
+{ name: 'Масляная бутыль', cd: 2, range: 3, dmg: 3, desc: 'Разливает жир (вспыхивает от огня)' },
       { name: 'Шумовая петарда', cd: 3, range: 3, dmg: 2, desc: 'Оглушает гоблинов, волков и крыс' },
       { name: 'Направленный заряд', cd: 3, range: 2, dmg: 6, desc: 'Пробивает щиты и укрытия' }
     ]}
@@ -153,12 +152,12 @@ const PASSIVE_SKILLS_DB = [
   { id: 'twoHand', name: 'Владение двуручным оружием', desc: '+1 к урону (каждые 2 ур.) тяжёлым оружием' },
   { id: 'polearm', name: 'Владение древковым оружием', desc: 'Удар на упреждение по напрыгивающему врагу' },
   { id: 'bow', name: 'Стрельба из лука и арбалета', desc: 'Снижает штраф стрельбы по укрытым целям' },
-  { id: 'shield', name: 'Владение щитом', desc: '+1 КД при обороне (Ур. 2+) и блокировании' },
+  { id: 'shield', name: 'Владение щитом', desc: '+1 КД при обороне (Ур. 2+) и ударе щитом' },
   { id: 'parry', name: 'Парирование', desc: 'Шанс контратаки при промахе врага в ближнем бою' },
   { id: 'dodge', name: 'Уклонение', desc: '+1 КД в лёгкой броне (Ур. 2+) и при увороте от наскока' },
   { id: 'packTactics', name: 'Тактика стаи / Фланговый бой', desc: '+1 к атаке и урону, если рядом с врагом союзник' },
-  { id: 'athletics', name: 'Атлетика и равновесие', desc: 'Бонус против сбивания с ног при «Наскоке»' },
-  { id: 'fortitude', name: 'Твёрдость духа (Стойкость)', desc: 'Сопротивление кровотечению, шоку и заразе' },
+  { id: 'athletics', name: 'Атлетика и равновесие', desc: 'Бонус против сбивания с ног и утаскивания' },
+  { id: 'fortitude', name: 'Твёрдость духа (Стойкость)', desc: 'Сопротивление кровотечению, переломам и заразе' },
   { id: 'scouting', name: 'Следопытство и разведка', desc: 'Шире обзор на карте и точнее осмотр следов' },
   { id: 'nightVision', name: 'Ночное зрение / Бой во тьме', desc: 'Уменьшает штраф сражения в темноте без факела' },
   { id: 'stealth', name: 'Скрытность и засада', desc: 'Снижает шанс внезапной засады в пути' },
@@ -169,53 +168,69 @@ const PASSIVE_SKILLS_DB = [
 ];
 
 const MONSTERS_DB = [
-  { id: 'dire_wolf', name: 'Пограничный волк', icon: '🐺', rank: 0, hp: 9, ac: 12, dmg: 3, range: 1, isWolf: true, biomes: ['forest', 'road'], loot: { name: 'Волчья шкура', cost: 4, type: 'material' } },
-  { id: 'alpha_wolf', name: 'Матёрый вожак', icon: '🐺', rank: 1, hp: 13, ac: 13, dmg: 4, range: 1, isWolf: true, isAlpha: true, biomes: ['lair_wolf'], loot: { name: 'Шкура Матёрого вожака', cost: 10, type: 'material' } },
-  { id: 'goblin_scout', name: 'Гоблин-разведчик', icon: '🗡️', rank: 0, hp: 7, ac: 13, dmg: 3, range: 1, biomes: ['cave', 'forest', 'ruins'], loot: { name: 'Гоблинский ушной трофей', cost: 2, type: 'material' } },
-  { id: 'goblin_archer', name: 'Гоблин-лучник', icon: '🏹', rank: 0, hp: 6, ac: 12, dmg: 3, range: 4, biomes: ['cave', 'forest', 'ruins'], loot: { name: 'Отравленные наконечники', cost: 3, type: 'material' } },
-  { id: 'giant_rat', name: 'Гигантская крыса', icon: '🐀', rank: 0, hp: 6, ac: 11, dmg: 2, range: 1, biomes: ['cave', 'flooded', 'ruins'], loot: { name: 'Крысиный хвост', cost: 1, type: 'material' } },
-  { id: 'skeleton', name: 'Скелет-страж', icon: '💀', rank: 0, hp: 9, ac: 14, dmg: 4, range: 1, biomes: ['ruins', 'flooded'], loot: { name: 'Древний костяной амулет', cost: 4, type: 'material' } },
-  { id: 'hobgoblin', name: 'Хобгоблин', icon: '🪓', rank: 1, hp: 14, ac: 15, dmg: 5, range: 1, biomes: ['cave', 'ruins'], loot: { name: 'Клык хобгоблина', cost: 6, type: 'material' } },
-  { id: 'goblin_shaman', name: 'Гоблин-шаман', icon: '🔮', rank: 1, hp: 10, ac: 13, dmg: 5, range: 3, biomes: ['cave', 'ruins'], loot: { name: 'Посох-тотем гоблинов', cost: 8, type: 'material' } },
-  { id: 'ghoul', name: 'Гниющий упырь', icon: '🧟', rank: 1, hp: 12, ac: 13, dmg: 4, range: 1, biomes: ['ruins', 'flooded', 'swamp'], loot: { name: 'Коготь упыря', cost: 5, type: 'material' } },
-  { id: 'alligator', name: 'Болотный аллигатор', icon: '🐊', rank: 2, hp: 18, ac: 15, dmg: 6, range: 1, biomes: ['swamp', 'flooded'], loot: { name: 'Толстая шкура аллигатора', cost: 12, type: 'material' } },
-  { id: 'rock_eater', name: 'Камнеед', icon: '🪱', rank: 2, hp: 20, ac: 16, dmg: 6, range: 1, biomes: ['mountain', 'cave'], loot: { name: 'Пластина хитина камнееда', cost: 14, type: 'material' } },
-  { id: 'troll', name: 'Пещерный тролль', icon: '👹', rank: 2, hp: 24, ac: 14, dmg: 7, range: 1, trait: 'regen', biomes: ['mountain', 'cave', 'swamp'], loot: { name: 'Кровь и шкура тролля', cost: 16, type: 'material' } }
-];
-const CRAFT_RECIPES = [
-  { id: 'wolf_cloak', name: 'Плащ из волчьей шкуры (+2 броня)', needMat: 'Волчья шкура', needCount: 2, goldCost: 4, days: 1, unlocks: 'alpha_mantle',
-    result: { name: 'Волчий плащ следопыта (+2 броня)', slot: 'chest', absorb: 2 } },
-  { id: 'alpha_mantle', name: 'Накидка Матёрого вожака (+3 броня)', needMat: 'Шкура Матёрого вожака', needCount: 1, goldCost: 7, days: 2, hiddenByDefault: true,
-    result: { name: 'Накидка Альфы (+3 броня)', slot: 'chest', absorb: 3 } },
-  { id: 'fang_blade', name: 'Клыкастый тесак (+4 урон)', needMat: 'Клык хобгоблина', needCount: 1, goldCost: 5, days: 1,
-    result: { name: 'Клыкастый тесак (+4 урон)', slot: 'mainHand', dmg: 4, sharp: 1, wpnType: 'oneHand' } },
-  { id: 'gator_armor', name: 'Панцирь аллигатора (+3 броня)', needMat: 'Толстая шкура аллигатора', needCount: 1, goldCost: 8, days: 2,
-    result: { name: 'Панцирь аллигатора (+3 броня)', slot: 'chest', absorb: 3 } },
-  { id: 'chitin_shield', name: 'Хитиновый башенный щит (+3 броня)', needMat: 'Пластина хитина камнееда', needCount: 1, goldCost: 8, days: 2,
-    result: { name: 'Хитиновый башенный щит (+3 броня)', slot: 'offHand', absorb: 3 } },
-  { id: 'rat_boots', name: 'Крысиные сапоги тихого шага (+1 броня)', needMat: 'Крысиный хвост', needCount: 3, goldCost: 3, days: 1,
-    result: { name: 'Крысиные сапоги тихого шага (+1 броня)', slot: 'legs', absorb: 1 } },
-  { id: 'goblin_dagger', name: 'Гоблинский зазубренный кинжал (+4 урон)', needMat: 'Гоблинский ушной трофей', needCount: 2, goldCost: 4, days: 1,
-    result: { name: 'Гоблинский зазубренный кинжал (+4 урон)', slot: 'mainHand', dmg: 4, wpnType: 'oneHand' } },
-  { id: 'poison_quiver', name: 'Отравленные стрелы и наконечники (+1 урон)', needMat: 'Отравленные наконечники', needCount: 2, goldCost: 5, days: 1,
-    result: { name: 'Отравленный колчан следопыта (+1 броня/урон)', slot: 'acc', absorb: 1 } },
-  { id: 'bone_charm', name: 'Костяной оберег древних (+1 защита)', needMat: 'Древний костяной амулет', needCount: 2, goldCost: 6, days: 1,
-    result: { name: 'Костяной оберег древних (+1 броня)', slot: 'acc', absorb: 1 } },
-  { id: 'ghoul_claws', name: 'Перчатки с когтями упыря (+5 урон)', needMat: 'Коготь упыря', needCount: 2, goldCost: 7, days: 2,
-    result: { name: 'Перчатки с когтями упыря (+5 урон)', slot: 'mainHand', dmg: 5, wpnType: 'oneHand' } },
-  { id: 'totem_staff', name: 'Обережный посох тотема (+5 урон)', needMat: 'Посох-тотем гоблинов', needCount: 1, goldCost: 8, days: 2,
-    result: { name: 'Обережный посох тотема (+5 урон)', slot: 'mainHand', dmg: 5, range: 3, wpnType: 'staff' } },
-  { id: 'troll_plate', name: 'Троллий панцирь (+4 броня)', needMat: 'Кровь и шкура тролля', needCount: 1, goldCost: 14, days: 3,
-    result: { name: 'Троллий панцирь (+4 броня)', slot: 'chest', absorb: 4 } }
+  { id: 'marauder', name: 'Мародёр', sprite: 'marauder', icon: '🗡️', rank: 0, hp: 14, ac: 12, pb: 2, strMod: 2, dexMod: 1, conMod: 1, dice: 6, range: 1, isHumanoid: true, biomes: ['road', 'forest'], loot: { name: 'Вещмешок мародёра', cost: 6, type: 'material' } },
+  { id: 'marauder_archer', name: 'Мародёр-лучник', sprite: 'marauder_archer', icon: '🏹', rank: 0, hp: 11, ac: 14, pb: 2, strMod: 0, dexMod: 3, conMod: 1, dice: 6, range: 4, isHumanoid: true, biomes: ['road', 'forest'], loot: { name: 'Вещмешок мародёра', cost: 6, type: 'material' } },
+  { id: 'marauder_mage', name: 'Мародёр-маг', sprite: 'marauder_mage', icon: '🔮', rank: 1, hp: 12, ac: 11, pb: 2, strMod: 0, dexMod: 1, intMod: 3, conMod: 1, dice: 8, range: 3, isHumanoid: true, biomes: ['road', 'ruins'], loot: { name: 'Кристалл маны', cost: 9, type: 'material' } },
+  { id: 'goblin_scout', name: 'Гоблин', sprite: 'goblin', icon: '🗡️', rank: 0, hp: 8, ac: 13, pb: 2, strMod: 0, dexMod: 2, conMod: 0, dice: 4, range: 1, isGoblin: true, isHumanoid: true, biomes: ['cave', 'forest', 'ruins'], loot: { name: 'Гоблинский ушной трофей', cost: 2, type: 'material' } },
+  { id: 'goblin_archer', name: 'Гоблин-лучник', sprite: 'goblin_archer', icon: '🏹', rank: 0, hp: 8, ac: 13, pb: 2, strMod: 0, dexMod: 2, conMod: 0, dice: 6, range: 4, isGoblin: true, isHumanoid: true, biomes: ['cave', 'forest', 'ruins'], loot: { name: 'Отравленные наконечники', cost: 3, type: 'material' } },
+  { id: 'goblin_warrior', name: 'Гоблин-воин', sprite: 'goblin_warrior', icon: '🛡️', rank: 0, hp: 13, ac: 15, pb: 2, strMod: 2, dexMod: 2, conMod: 1, dice: 6, range: 1, isGoblin: true, isHumanoid: true, hasShield: true, biomes: ['cave', 'forest', 'road'], loot: { name: 'Гоблинский ушной трофей', cost: 2, type: 'material' } },
+  { id: 'goblin_shaman', name: 'Гоблин-шаман', sprite: 'goblin_shaman', icon: '🔮', rank: 1, hp: 11, ac: 12, pb: 2, strMod: -1, dexMod: 2, intMod: 3, conMod: 0, dice: 4, range: 3, isGoblin: true, isHumanoid: true, auraBlood: true, biomes: ['cave', 'ruins', 'swamp'], loot: { name: 'Посох-тотем гоблинов', cost: 8, type: 'material' } },
+  { id: 'hobgoblin', name: 'Хобгоблин', sprite: 'hobgoblin', icon: '🪓', rank: 1, hp: 24, ac: 15, pb: 2, strMod: 3, dexMod: 1, conMod: 2, dice: 8, range: 1, isGoblin: true, isHumanoid: true, hasRustyFriend: true, auraCommander: true, biomes: ['cave', 'ruins', 'mountain'], loot: { name: 'Клык хобгоблина', cost: 6, type: 'material' } },
+  { id: 'dire_wolf', name: 'Пограничный волк', sprite: 'wolf', icon: '🐺', rank: 0, hp: 11, ac: 13, pb: 2, strMod: 2, dexMod: 2, conMod: 1, dice: 4, diceCount: 2, range: 1, isWolf: true, biomes: ['forest', 'road'], loot: { name: 'Волчья шкура', cost: 4, type: 'material' } },
+  { id: 'alpha_wolf', name: 'Матёрый вожак', sprite: 'wolf_alpha', icon: '🐺', rank: 1, hp: 26, ac: 14, pb: 2, strMod: 3, dexMod: 2, conMod: 2, dice: 6, diceCount: 2, range: 1, isWolf: true, isAlpha: true, biomes: ['lair_wolf'], loot: { name: 'Шкура Матёрого вожака', cost: 10, type: 'material' } },
+  { id: 'troll', name: 'Болотный тролль', sprite: 'troll', icon: '👹', rank: 2, hp: 34, ac: 15, pb: 2, strMod: 4, dexMod: 1, conMod: 5, dice: 8, range: 1, trait: 'regen', biomes: ['mountain', 'cave', 'swamp'], loot: { name: 'Кровь и шкура тролля', cost: 16, type: 'material' } },
+  { id: 'ghoul', name: 'Топкий утопленник', sprite: 'ghoul', icon: '🧟', rank: 1, hp: 13, ac: 12, pb: 2, strMod: 2, dexMod: 2, conMod: 1, dice: 4, diceCount: 2, range: 1, isUndead: true, biomes: ['ruins', 'flooded', 'swamp'], loot: { name: 'Коготь упыря', cost: 5, type: 'material' } },
+  { id: 'skeleton', name: 'Скелет-воин', sprite: 'skeleton', icon: '💀', rank: 0, hp: 14, ac: 13, pb: 2, strMod: 2, dexMod: 2, conMod: 2, dice: 6, range: 1, isUndead: true, biomes: ['ruins', 'flooded', 'mountain'], loot: { name: 'Древний костяной амулет', cost: 4, type: 'material' } },
+  { id: 'bear', name: 'Лесной медведь', sprite: 'bear', icon: '🐻', rank: 1, hp: 34, ac: 11, pb: 2, strMod: 4, dexMod: 0, conMod: 3, dice: 6, diceCount: 2, range: 1, heavyBlow: true, biomes: ['forest', 'mountain'], loot: { name: 'Медвежья шкура', cost: 10, type: 'material' } },
+  { id: 'spider', name: 'Гигантский паук', sprite: 'spider', icon: '🕷️', rank: 1, hp: 26, ac: 14, pb: 2, strMod: 2, dexMod: 3, conMod: 1, dice: 8, range: 1, biomes: ['forest', 'cave'], loot: { name: 'Паучья железа', cost: 8, type: 'material' } },
+  { id: 'alligator', name: 'Болотный аллигатор', sprite: 'alligator', icon: '🐊', rank: 1, hp: 19, ac: 12, pb: 2, strMod: 2, dexMod: 0, conMod: 1, dice: 10, range: 1, isGator: true, biomes: ['swamp', 'flooded'], loot: { name: 'Толстая шкура аллигатора', cost: 12, type: 'material' } },
+  { id: 'animated_armor', name: 'Живой доспех', sprite: 'animated_armor', icon: '🛡️', rank: 2, hp: 24, ac: 18, pb: 2, strMod: 2, dexMod: 0, conMod: 1, dice: 6, diceCount: 2, range: 1, isConstruct: true, magicRegen: true, biomes: ['ruins', 'mountain'], loot: { name: 'Пластины закалённой стали', cost: 14, type: 'material' } },
+  { id: 'giant_rat', name: 'Гигантская крыса', sprite: 'giant_rat', icon: '🐀', rank: 0, hp: 7, ac: 12, pb: 2, strMod: -2, dexMod: 2, conMod: 0, dice: 4, range: 1, biomes: ['cave', 'flooded', 'ruins'], loot: { name: 'Крысиный хвост', cost: 1, type: 'material' } },
+  { id: 'giant_bat', name: 'Гигантская летучая мышь', sprite: 'giant_bat', icon: '🦇', rank: 0, hp: 22, ac: 13, pb: 2, strMod: 2, dexMod: 3, conMod: 0, dice: 6, range: 1, biomes: ['cave', 'mountain', 'forest'], loot: { name: 'Крыло нетопыря', cost: 3, type: 'material' } },
+  { id: 'cultist', name: 'Культист Тьмы', sprite: 'cultist', icon: '🕯️', rank: 1, hp: 16, ac: 12, pb: 2, strMod: 0, dexMod: 1, wisMod: 2, conMod: 1, dice: 4, range: 1, isHumanoid: true, selfDestructHp: 3, biomes: ['ruins', 'mountain'], loot: { name: 'Медальон Тёмного Культа', cost: 8, type: 'material' } },
+  { id: 'orc', name: 'Орк', sprite: 'orc', icon: '🪓', rank: 1, hp: 15, ac: 13, pb: 2, strMod: 3, dexMod: 1, conMod: 3, dice: 12, range: 1, isHumanoid: true, aggressiveRush: true, biomes: ['road', 'forest', 'mountain'], loot: { name: 'Орочьи клыки', cost: 5, type: 'material' } },
+  { id: 'necromancer', name: 'Некромант', sprite: 'necromancer', icon: '💀', rank: 2, hp: 22, ac: 12, pb: 2, strMod: 0, dexMod: 2, intMod: 4, conMod: 1, dice: 6, diceCount: 2, range: 3, isHumanoid: true, canRaiseDead: true, biomes: ['ruins', 'swamp'], loot: { name: 'Череп с рунами', cost: 15, type: 'material' } },
+  { id: 'giant_leech', name: 'Гигантская пиявка', sprite: 'giant_leech', icon: '🪱', rank: 0, hp: 14, ac: 11, pb: 2, strMod: 2, dexMod: 1, conMod: 2, dice: 6, range: 1, isLeech: true, biomes: ['swamp', 'flooded'], loot: { name: 'Железа пиявки', cost: 4, type: 'material' } },
+  { id: 'owlbear', name: 'Совомед', sprite: 'owlbear', icon: '🦉', rank: 2, hp: 42, ac: 13, pb: 2, strMod: 5, dexMod: 1, conMod: 3, dice: 8, diceCount: 2, range: 1, heavyBlow: true, biomes: ['forest', 'mountain'], loot: { name: 'Шкура и перья Совомеда', cost: 18, type: 'material' } },
+  { id: 'cultist_fanatic', name: 'Культист-фанатик', sprite: 'cultist_fanatic', icon: '🔥', rank: 2, hp: 24, ac: 13, pb: 2, strMod: 1, dexMod: 2, wisMod: 2, conMod: 1, dice: 6, range: 1, isHumanoid: true, selfDestructHp: 4, biomes: ['ruins', 'mountain'], loot: { name: 'Печать Верховного Культа', cost: 14, type: 'material' } }
 ];
 
+const CRAFT_RECIPES = [
+  { id: 'wolf_cloak', name: 'Плащ из волчьей шкуры (КД 12 + Лов)', needMat: 'Волчья шкура', needCount: 2, goldCost: 4, days: 1, unlocks: 'alpha_mantle',
+    result: { name: 'Волчий плащ следопыта (КД 12 + Лов)', slot: 'chest', baseAc: 12, maxDex: null } },
+  { id: 'alpha_mantle', name: 'Накидка Матёрого вожака (КД 13 + Лов)', needMat: 'Шкура Матёрого вожака', needCount: 1, goldCost: 7, days: 2, hiddenByDefault: true,
+    result: { name: 'Накидка Альфы (КД 13 + Лов)', slot: 'chest', baseAc: 13, maxDex: null } },
+  { id: 'fang_blade', name: 'Клыкастый тесак (+4 урон)', needMat: 'Клык хобгоблина', needCount: 1, goldCost: 5, days: 1,
+    result: { name: 'Клыкастый тесак (+4 урон)', slot: 'mainHand', dice: 8, dmg: 4, sharp: 1, wpnType: 'oneHand' } },
+  { id: 'gator_armor', name: 'Панцирь аллигатора (КД 14 + Лов макс.2)', needMat: 'Толстая шкура аллигатора', needCount: 1, goldCost: 8, days: 2,
+    result: { name: 'Панцирь аллигатора (КД 14 + Лов макс.2)', slot: 'chest', baseAc: 14, maxDex: 2 } },
+  { id: 'bear_armor', name: 'Медвежья броня пустошей (КД 14 + Лов макс.2)', needMat: 'Медвежья шкура', needCount: 1, goldCost: 8, days: 2,
+    result: { name: 'Медвежья броня пустошей (КД 14 + Лов макс.2)', slot: 'chest', baseAc: 14, maxDex: 2 } },
+  { id: 'chitin_shield', name: 'Хитиновый башенный щит (+2 КД)', needMat: 'Паучья железа', needCount: 1, goldCost: 8, days: 2,
+    result: { name: 'Хитиновый башенный щит (+2 КД)', slot: 'offHand', shieldAc: 2 } },
+  { id: 'rat_boots', name: 'Крысиные сапоги тихого шага (+1 КД)', needMat: 'Крысиный хвост', needCount: 3, goldCost: 3, days: 1,
+    result: { name: 'Крысиные сапоги тихого шага (+1 КД)', slot: 'legs', bonusAc: 1 } },
+  { id: 'goblin_dagger', name: 'Гоблинский зазубренный кинжал (+4 урон)', needMat: 'Гоблинский ушной трофей', needCount: 2, goldCost: 4, days: 1,
+    result: { name: 'Гоблинский зазубренный кинжал (+4 урон)', slot: 'mainHand', dice: 6, dmg: 4, wpnType: 'oneHand' } },
+  { id: 'poison_quiver', name: 'Отравленные наконечники (+1 урон)', needMat: 'Отравленные наконечники', needCount: 2, goldCost: 5, days: 1,
+    result: { name: 'Отравленный колчан следопыта (+1 урон)', slot: 'acc', bonusDmg: 1 } },
+  { id: 'bone_charm', name: 'Костяной оберег древних (+1 КД)', needMat: 'Древний костяной амулет', needCount: 2, goldCost: 6, days: 1,
+    result: { name: 'Костяной оберег древних (+1 КД)', slot: 'acc', bonusAc: 1 } },
+  { id: 'ghoul_claws', name: 'Перчатки с когтями упыря (+5 урон)', needMat: 'Коготь упыря', needCount: 2, goldCost: 7, days: 2,
+    result: { name: 'Перчатки с когтями упыря (+5 урон)', slot: 'mainHand', dice: 8, dmg: 5, wpnType: 'oneHand' } },
+  { id: 'totem_staff', name: 'Обережный посох тотема (+5 урон)', needMat: 'Посох-тотем гоблинов', needCount: 1, goldCost: 8, days: 2,
+    result: { name: 'Обережный посох тотема (+5 урон)', slot: 'mainHand', dice: 8, dmg: 5, range: 3, wpnType: 'staff' } },
+  { id: 'troll_plate', name: 'Троллий панцирь (КД 16, тяж.)', needMat: 'Кровь и шкура тролля', needCount: 1, goldCost: 14, days: 3,
+    result: { name: 'Троллий панцирь (КД 16, тяж.)', slot: 'chest', baseAc: 16, maxDex: 0 } },
+  { id: 'rune_plate', name: 'Рунный нагрудник стража (КД 17, тяж.)', needMat: 'Пластины закалённой стали', needCount: 2, goldCost: 16, days: 3,
+    result: { name: 'Рунный нагрудник стража (КД 17, тяж.)', slot: 'chest', baseAc: 17, maxDex: 0 } }
+];
 const MERC_NAMES = {
   'Воин': ['Борис', 'Гаррик', 'Рогнар', 'Торн'],
   'Следопыт': ['Кира', 'Финн', 'Лира', 'Вен'],
   'Маг': ['Алдар', 'Элена', 'Мира', 'Сорин'],
   'Ремесленник': ['Томас', 'Марта', 'Бром', 'Грета']
 };
-
 const SHOP_ITEMS = [
   { name: 'Дорожный паёк (2 шт.)', type: 'food', val: 45, count: 2, cost: 3, desc: 'Сухари и вяленое мясо. Утоляет голод в походе.' },
   { name: 'Бурдюк с водой (2 шт.)', type: 'water', val: 55, count: 2, cost: 2, desc: 'Чистая вода. Спасает от жажды в диких землях.' },
@@ -223,17 +238,21 @@ const SHOP_ITEMS = [
   { name: 'Большой эликсир жизни (+10 HP)', type: 'potion', cost: 12, count: 1 },
   { name: 'Бинты (2 шт.)', type: 'bandage', cost: 3, count: 2 },
   { name: 'Факел (2 шт.)', type: 'torch', cost: 2, count: 2 },
-  { name: 'Дымовая шашка', type: 'smoke', cost: 5, count: 1 },
+  { name: 'Дымовая шашка (3 клетки)', type: 'smoke', cost: 5, count: 1 },
+  { name: 'Склянка с жиром', type: 'grease', cost: 4, count: 1 },
+  { name: 'Вонючая бомба', type: 'stink', cost: 5, count: 1 },
   { name: 'Охотничий капкан (2 шт.)', type: 'trap', cost: 5, count: 2 },
-  { name: 'Кожаный шлем разведчика (+1 броня)', slot: 'head', absorb: 1, cost: 8 },
-  { name: 'Железный шлем стражи (+2 броня)', slot: 'head', absorb: 2, cost: 15 },
-  { name: 'Укреплённые сапоги (+1 броня)', slot: 'legs', absorb: 1, cost: 9 },
-  { name: 'Укреплённый щит (+2 броня)', slot: 'offHand', absorb: 2, cost: 12 },
-  { name: 'Кольчуга стражи (+3 броня)', slot: 'chest', absorb: 3, cost: 18 },
-  { name: 'Боевой топор пограничника (+4 урон)', slot: 'mainHand', dmg: 4, sharp: 0, wpnType: 'oneHand', cost: 14 },
-  { name: 'Длинный тисовый лук (+4 урон)', slot: 'mainHand', dmg: 4, sharp: 0, range: 5, wpnType: 'bow', cost: 14 },
-  { name: 'Рунический посох ученика (+4 урон)', slot: 'mainHand', dmg: 4, sharp: 0, range: 4, wpnType: 'staff', cost: 15 }
+  { name: 'Кожаный шлем разведчика (+1 КД)', slot: 'head', bonusAc: 1, cost: 8 },
+  { name: 'Железный шлем стражи (+1 КД)', slot: 'head', bonusAc: 1, cost: 14 },
+  { name: 'Укреплённые сапоги (+1 КД)', slot: 'legs', bonusAc: 1, cost: 9 },
+  { name: 'Укреплённый щит (+2 КД)', slot: 'offHand', shieldAc: 2, cost: 12 },
+  { name: 'Кольчужная рубаха (КД 13 + Лов макс.2)', slot: 'chest', baseAc: 13, maxDex: 2, cost: 16 },
+  { name: 'Кольчуга стражи (КД 16, тяж.)', slot: 'chest', baseAc: 16, maxDex: 0, cost: 24 },
+  { name: 'Боевой топор пограничника (+4 урон)', slot: 'mainHand', dice: 8, dmg: 4, sharp: 0, wpnType: 'oneHand', cost: 14 },
+  { name: 'Длинный тисовый лук (+4 урон)', slot: 'mainHand', dice: 8, dmg: 4, sharp: 0, range: 5, wpnType: 'bow', cost: 14 },
+  { name: 'Рунический посох ученика (+4 урон)', slot: 'mainHand', dice: 8, dmg: 4, sharp: 0, range: 4, wpnType: 'staff', cost: 15 }
 ];
+
 
 const MAP_NODES = [
   { id: 'argus', name: 'Пограничный город (Южный)', x: 71, y: 76, biome: 'city', dist: 0, minRank: 0, desc: 'Гильдия «Щит Аргуса», таверна Гаррета, кузница и Храм Матери-Земли.' },
