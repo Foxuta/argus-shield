@@ -540,18 +540,26 @@ async function unlockMasterKeyByPassword(passInput) {
   }
   return false;
 }
-// === SDK ЯНДЕКС ИГР K ЯНДЕКС ИГР И НАГРАЖДАЕМАЯ РЕКЛАМА (4 БОНУСА) === */
+
+// === SDK ВК И ЯНДЕКС + РЕКЛАМА ===
 let ysdkInstance = null;
+let vkBridgeReady = false;
 let dmgBuffUntil = parseInt(localStorage.getItem('argus_dmg_buff_until') || '0', 10);
 
-if (typeof YaGames !== 'undefined') {
-  YaGames.init().then(ysdk => {
-    ysdkInstance = ysdk;
-    if (ysdk.features && ysdk.features.LoadingAPI) {
-      ysdk.features.LoadingAPI.ready();
-    }
-  }).catch(() => {});
-}
+window.addEventListener('load', () => {
+  if (typeof vkBridge !== 'undefined' && vkBridge.send) {
+    vkBridge.send('VKWebAppInit').then(() => {
+      vkBridgeReady = true;
+      vkBridge.send('VKWebAppCheckNativeAds', { ad_format: 'reward' }).catch(() => {});
+    }).catch(() => {});
+  }
+  if (typeof YaGames !== 'undefined') {
+    YaGames.init().then(ysdk => {
+      ysdkInstance = ysdk;
+      if (ysdk.features && ysdk.features.LoadingAPI) ysdk.features.LoadingAPI.ready();
+    }).catch(() => {});
+  }
+});
 
 function getDmgBuffRemainingSec() {
   return Math.max(0, Math.floor((dmgBuffUntil - Date.now()) / 1000));
@@ -571,21 +579,29 @@ function showRewardedBonus(rewardType, onRewardSuccess) {
     if (typeof renderAllTabs === 'function') renderAllTabs();
     if (typeof updateWorldUI === 'function') updateWorldUI();
   };
-  if (ysdkInstance && ysdkInstance.adv && ysdkInstance.adv.showRewardedVideo) {
+
+  if (vkBridgeReady && typeof vkBridge !== 'undefined') {
+    vkBridge.send('VKWebAppShowNativeAds', { ad_format: 'reward' })
+      .then(data => {
+        if (data && data.result) {
+          grant();
+          vkBridge.send('VKWebAppCheckNativeAds', { ad_format: 'reward' }).catch(() => {});
+        } else {
+          alert('Ролик не досмотрен до конца.');
+        }
+      })
+      .catch(() => alert('Реклама ВК сейчас недоступна.'));
+  } else if (ysdkInstance && ysdkInstance.adv && ysdkInstance.adv.showRewardedVideo) {
     ysdkInstance.adv.showRewardedVideo({
       callbacks: {
         onRewarded: () => grant(),
-        onError: () => alert('Рекламный блок сейчас недоступен. Попробуйте чуть позже.')
+        onError: () => alert('Реклама сейчас недоступна.')
       }
     });
-  } else {
-    // Тестовый режим вне каталога Яндекс Игр (локально / GitHub)
-    if (confirm('🎬 [Тест рекламы Яндекс Игр]\nПосмотреть короткий ролик и получить выбранную награду?')) {
-      grant();
-    }
+  } else if (confirm('🎬 [Тест рекламы]\nПолучить награду?')) {
+    grant();
   }
 }
-
 setInterval(() => {
   const sec = getDmgBuffRemainingSec();
   const topRes = document.getElementById('topResources');
