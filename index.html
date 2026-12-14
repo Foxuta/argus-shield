@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Щит Аргуса — Тёмное фэнтези RPG</title>
   <link rel="stylesheet" href="js/style.css?v=2">
+  <script src="https://yandex.ru"></script>
 </head>
 <body>
 <div class="app">
@@ -22,6 +23,7 @@
     <button class="menu-btn-fantasy" onclick="openMenuSub('screenAiSetup')">Настройка ИИ-Мастера (API)</button>
     <button class="menu-btn-fantasy" onclick="openMenuSub('screenVoice')">Голос Хрониста (Озвучка)</button>
     <button class="menu-btn-fantasy" onclick="openMenuSub('screenFeedback')">Письмо Мастеру (Отзывы)</button>
+    <button class="btn" onclick="openMenuSub('screenAbout')">📜 Об игре и Конфиденциальность (16+)</button>
     <div class="fantasy-divider"></div>
     <div style="font-size:11px; color:#8a806c; font-style:italic;">«Боги кидают кости, но выживает лишь тот, кто проверяет каждый тёмный угол и считает факелы»</div>
   </div>
@@ -43,7 +45,8 @@
       </div>
     </div>
     <button class="btn btn-gold" onclick="openMenuSub('screenMenu')">Сохранить и вернуться в меню</button>
-  </div>
+    <button class="btn" style="margin-top:6px; width:100%;" onclick="unlockMasterKeyByPassword()">🔑 Ввести пароль тестера (активировать ИИ)</button>  
+</div>
   <div class="screen" id="screenVoice">
     <div class="card">
       <h2>Настройка озвучки ИИ</h2>
@@ -123,6 +126,13 @@
       <h2 id="schoolSectionTitle">3. Школа клинка / специализация</h2>
       <div class="class-grid" id="schoolGrid"></div>
       <div id="schoolPreview" style="margin-top:8px; padding:8px; background:#13161e; border-radius:6px; font-size:11px; color:#b8bfd1;"></div>
+      <div id="skillPoolSelectBox" style="margin-top:10px; padding:8px; background:rgba(14,17,26,0.85); border:1px solid #3a3222; border-radius:8px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <span style="font-size:12px; font-weight:bold; color:#f0c850;">📜 Выберите 3 навыка / заклинания из 5:</span>
+      <span id="skillPickCounter" style="font-size:11px; color:#6ee7a8; font-weight:bold;">Выбрано: 0 / 3</span>
+    </div>
+    <div id="creationSkillPoolList" style="display:flex; flex-direction:column; gap:5px;"></div>
+  </div>
     </div>
     <div class="card">
       <h2>4. Имя и предыстория</h2>
@@ -146,7 +156,19 @@
       <div id="testAnswers" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </div>
-  <div class="screen" id="guildHub" style="padding:0;">
+<div class="screen" id="screenAbout">
+  <div class="card" style="line-height:1.45; font-size:13px;">
+    <h2>📜 Об игре «Щит Аргуса» (16+)</h2>
+    <p><b>Жанр:</b> тактическая пошаговая RPG в духе тёмного фэнтези (правила D&amp;D 5e).</p>
+    <p><b>Краткие правила:</b> создайте героя, берите контракты на доске гильдии, снаряжайте отряд на 13 слотах куклы и исследуйте Пограничье. В тактическом бою учитываются дистанция, хват оружия (1к8 одной рукой или 1к10 двумя), укрытия и особенности монстров.</p>
+    <h3 style="margin-top:10px;">🔒 Политика конфиденциальности</h3>
+    <p>1. <b>Хранение данных:</b> весь игровой прогресс, персонажи и настройки сохраняются исключительно локально на вашем устройстве (в <code>localStorage</code> браузера/приложения). Разработчик не собирает и не хранит ваши персональные данные на своих серверах.</p>
+    <p>2. <b>ИИ-Мастер (опционально):</b> при использовании собственного API-ключа запросы отправляются напрямую с вашего устройства на выбранный вами провайдер (ProxyAPI / OpenRouter / DeepSeek).</p>
+    <p>3. <b>Возрастное ограничение:</b> 16+ (описания сражений, тёмное фэнтези).</p>
+    <button class="btn btn-gold" style="margin-top:10px; width:100%;" onclick="openMenuSub('screenMenu')">Вернуться в главное меню</button>
+  </div>
+</div>  
+<div class="screen" id="guildHub" style="padding:0;">
     <div class="screen active" id="tabHero">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -249,6 +271,11 @@
           </div>
         </div>
         <div class="btn-row" style="margin-top:8px;">
+          <div class="btn-row" style="margin-top:6px;">
+  <button class="btn btn-gold" onclick="claimAdDmgBuff()">🔥 +10% урон (10 мин) [🎬]</button>
+  <button class="btn" onclick="claimAdTavernRest()">🛏️ Ночлег [🎬]</button>
+  <button class="btn" onclick="claimAdTravelPack()">🎒 Паёк+Факел [🎬]</button>
+</div>
           <button class="btn btn-green" onclick="restAtTavern()">Переночевать (полное HP + новый день, 3 з.)</button>
         </div>
         <div class="chat-box" id="tavernChat" style="margin-top:8px; max-height:150px;"></div>
@@ -284,6 +311,11 @@
           <div style="font-size:11px; color:#d8cfa8;">Улицы ремесленников, Храм Матери-Земли и ворота в дикие земли</div>
         </div>
       </div>
+      <div class="card" id="cityAcademyCard" style="margin-top:8px;">
+  <h3>🎓 Наставник и Сосуд магии</h3>
+  <div id="academyStatusInfo" style="font-size:12px; color:#c8c0b0; margin-bottom:6px;"></div>
+  <div id="academyButtonsBox" style="display:flex; flex-direction:column; gap:6px;"></div>
+</div>
       <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:10px;">
       <button class="btn" style="padding:10px 4px; font-size:12px; font-weight:bold; color:#f0c850;" onclick="switchTab('tabGuild')">🍺 Таверна</button>
       <button class="btn" style="padding:10px 4px; font-size:12px; font-weight:bold; color:#f0c850;" onclick="openCitySub('cityForge')">⚒️ Кузня</button>

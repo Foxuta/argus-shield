@@ -1,4 +1,4 @@
-const CONTACTS = { email: 'argus.rpg.dev@gmail.com', vk: 'https://vk.com' };
+const CONTACTS = { email: 'lipuhine@gmail.com', vk: 'https://vk.ru/club243776117' };
 
 const GUILD_RANKS = [
   { name: 'Фарфор', minRep: 0 },
@@ -27,124 +27,145 @@ const RACES = [
 ];
 
 const CLASSES = [
-  { id: 'Воин', icon: '🛡️', schoolTitle: '3. Школа клинка', desc: 'Тяжёлый боец. Высокое HP и броня.', hp: 16, stats: { Сила: 3, Ловкость: 1, Выносливость: 3, Интеллект: 0, Восприятие: 1 }, items: [
-    { name: 'Железный меч', slot: 'mainHand', dice: 8, dmg: 3, sharp: 0, wpnType: 'oneHand' },
-    { name: 'Деревянный щит', slot: 'offHand', shieldAc: 2 },
-    { name: 'Проклёпанный кожаный доспех', slot: 'chest', baseAc: 12, maxDex: null },
-    { name: 'Бинты (2 шт.)', type: 'bandage', count: 2 },
-    { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
-  ]},
-  { id: 'Следопыт', icon: '🏹', schoolTitle: '3. Путь охоты', desc: 'Лучник и разведчик. Ловкость и засады.', hp: 13, stats: { Сила: 1, Ловкость: 3, Выносливость: 1, Интеллект: 1, Восприятие: 3 }, items: [
-    { name: 'Охотничий лук', slot: 'mainHand', dice: 6, dmg: 3, sharp: 0, range: 4, wpnType: 'bow' },
-    { name: 'Кожаный доспех', slot: 'chest', baseAc: 11, maxDex: null },
-    { name: 'Охотничий капкан', type: 'trap', count: 1 },
-    { name: 'Бинты (2 шт.)', type: 'bandage', count: 2 },
-    { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
-  ]},
-  { id: 'Маг', icon: '🔮', schoolTitle: '3. Школа магии (1-й круг)', desc: 'Стихийные чары. Нет магии лечения на старте!', hp: 11, stats: { Сила: 0, Ловкость: 1, Выносливость: 1, Интеллект: 4, Восприятие: 2 }, items: [
-    { name: 'Посох искр', slot: 'mainHand', dice: 6, dmg: 3, sharp: 0, range: 3, wpnType: 'staff' },
-    { name: 'Мантия ученика', slot: 'chest', baseAc: 10, maxDex: null },
-    { name: 'Зелье лечения (+6 HP)', type: 'potion', count: 1 },
-    { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
-  ]},
-  { id: 'Ремесленник', icon: '⚒️', schoolTitle: '3. Ремесленная ветвь', desc: 'Мастер ловушек, свежевания и бомб.', hp: 14, stats: { Сила: 2, Ловкость: 2, Выносливость: 2, Интеллект: 2, Восприятие: 1 }, items: [
-    { name: 'Тяжёлый молот', slot: 'mainHand', dice: 8, dmg: 3, sharp: 0, wpnType: 'oneHand' },
-    { name: 'Стёганый доспех мастера', slot: 'chest', baseAc: 11, maxDex: null },
-    { name: 'Дымовая шашка', type: 'smoke', count: 1 },
-    { name: 'Бинты (2 шт.)', type: 'bandage', count: 2 },
-    { name: 'Факел (2 шт.)', type: 'torch', count: 2 }
-  ]}
+  {
+    id: 'warrior', name: 'Воин', icon: '🛡️', hpBonus: 4, startGold: 12,
+    startSlots: 0, hasSchools: true,
+    desc: 'Мастер оружия и тактики. Выберите 1 из 4 воинских школ и 3 из 5 приёмов. Сосуд магии закрыт (0 ячеек) — можно развить у Учителя.',
+    startEquip: {
+      mainHand: { name: 'Длинный меч 1к8 (1к10)', slot: 'mainHand', dice: 8, twoHandDice: 10, wpnType: 'oneHand', cost: 15 },
+      chest: { name: 'Кольчужная рубаха (КД 13 + Лов макс.2)', slot: 'chest', baseAc: 13, maxDex: 2, cost: 16 },
+      offHand: { name: 'Деревянный щит (+2 КД)', slot: 'offHand', shieldAc: 2, cost: 8 }
+    },
+    startBag: [{ name: 'Зелье лечения (+6 HP)', type: 'potion', count: 1, cost: 6 }]
+  },
+  {
+    id: 'scout', name: 'Разведчик', icon: '🏹', hpBonus: 2, startGold: 14,
+    startSlots: 0, hasSchools: false,
+    desc: 'Мастер лука, кинжалов, скрытности и ловушек. Выберите 3 из 5 навыков следопыта. Сосуд магии закрыт (0 ячеек).',
+    startEquip: {
+      mainHand: { name: 'Охотничий лук (1к8)', slot: 'mainHand', dice: 8, range: 5, wpnType: 'bow', cost: 12 },
+      chest: { name: 'Кожаная куртка (КД 11 + Лов)', slot: 'chest', baseAc: 11, maxDex: null, cost: 8 }
+    },
+    startBag: [
+      { name: 'Короткий кинжал (1к6)', slot: 'mainHand', dice: 6, wpnType: 'oneHand', cost: 6 },
+      { name: 'Бинты (2 шт.)', type: 'bandage', count: 2, cost: 3 },
+      { name: 'Охотничий капкан (1 шт.)', type: 'trap', count: 1, cost: 3 }
+    ],
+    poolSkills: [
+      { id: 'aim_shot', name: 'Меткий выстрел', desc: 'Выстрел из лука (дист. 5, 1к8 + Лов), игнорирующий укрытия.', range: 5, dice: 8, stat: 'Ловкость', ignoreCover: true, cdMax: 2 },
+      { id: 'backstab', name: 'Удар в спину из тени', desc: 'Удар клинком с преимуществом (+1к6 урона, если цель рядом с союзником).', range: 1, dice: 6, bonusDice: 6, stat: 'Ловкость', cdMax: 2 },
+      { id: 'set_trap', name: 'Постановка капкана', desc: 'Устанавливает охотничий капкан на соседний гекс без расхода предметов.', range: 1, isTrapSkill: true, cdMax: 3 },
+      { id: 'smoke_veil', name: 'Дымовая завеса', desc: 'Создаёт облако дыма на 2 раунда вокруг отряда (укрытие от стрелков).', range: 3, isSmokeSkill: true, cdMax: 3 },
+      { id: 'scout_sense', name: 'Чутьё следопыта (Пассивка)', desc: 'Пассивно: +2 к Восприятию и Скрытности, увеличенный обзор на карте мира.', isPassive: true, passiveId: 'scout_sense' }
+    ]
+  },
+  {
+    id: 'mage', name: 'Маг', icon: '🔮', hpBonus: 0, startGold: 15,
+    startSlots: 2, hasSchools: true,
+    desc: 'Повелитель тайных сил. На старте 2 ячейки магии 1-го уровня в день (расширяются у Учителя). Выберите школу и 3 из 5 заклинаний.',
+    startEquip: {
+      mainHand: { name: 'Дубовый посох (1к6)', slot: 'mainHand', dice: 6, range: 4, wpnType: 'staff', cost: 8 },
+      chest: { name: 'Мантия ученика (КД 11 + Лов)', slot: 'chest', baseAc: 11, maxDex: null, cost: 6 }
+    },
+    startBag: [
+      { name: 'Зелье лечения (+6 HP)', type: 'potion', count: 1, cost: 6 },
+      { name: 'Дымовая шашка (3 клетки)', type: 'smoke', count: 1, cost: 5 }
+    ]
+  },
+  {
+    id: 'artisan', name: 'Ремесленник', icon: '🛠️', hpBonus: 2, startGold: 20,
+    startSlots: 0, hasSchools: false,
+    desc: 'Полевой инженер, алхимик и мастер кузни. Выберите 3 из 5 тактических приёмов. Сосуд магии закрыт (0 ячеек).',
+    startEquip: {
+      mainHand: { name: 'Короткий топор (1к6)', slot: 'mainHand', dice: 6, wpnType: 'oneHand', cost: 8 },
+      chest: { name: 'Кожаная куртка (КД 11 + Лов)', slot: 'chest', baseAc: 11, maxDex: null, cost: 8 }
+    },
+    startBag: [
+      { name: 'Склянка с жиром', type: 'grease', count: 1, cost: 4 },
+      { name: 'Бинты (2 шт.)', type: 'bandage', count: 2, cost: 3 },
+      { name: 'Факел (2 шт.)', type: 'torch', count: 2, cost: 2 }
+    ],
+    poolSkills: [
+      { id: 'flash_bomb', name: 'Ослепляющая вспышка', desc: 'Ослепляет врага на дист. 3 гекса (помеха на атаки на 2 раунда).', range: 3, blind: 2, cdMax: 2 },
+      { id: 'alch_bomb', name: 'Алхимическая бомба', desc: 'Бросок зажигательной склянки (дист. 3, 1к6 урона + поджог цели).', range: 3, dice: 6, burn: 2, stat: 'Интеллект', cdMax: 3 },
+      { id: 'field_repair', name: 'Полевая закалка брони', desc: 'Укрепляет доспехи союзника вблизи: +2 КД на 2 раунда.', range: 1, acBuff: 2, cdMax: 3 },
+      { id: 'field_medic', name: 'Полевой лекарь', desc: 'Перевязывает союзника вплотную на 1к6 + Инт HP и снимает кровотечение.', range: 1, healDice: 6, stat: 'Интеллект', cdMax: 2 },
+      { id: 'master_crafter', name: 'Секрет мастера (Пассивка)', desc: 'Пассивно: скидка 20% в кузне и +2 HP к эффективности всех зелий и бинтов.', isPassive: true, passiveId: 'master_crafter' }
+    ]
+  }
 ];
-const SCHOOLS = {
-  'Воин': [
-    { id: 'Железная Стена', desc: 'Щит, строй и защита отряда.', skills: [
-      { name: 'Удар щитом', cd: 2, range: 1, dmg: 3, desc: 'Оглушает и отталкивает врага' },
-      { name: 'Глухая стена', cd: 3, range: 0, dmg: 0, desc: '+3 КД отряду на 1 раунд' },
-      { name: 'Провокация', cd: 2, range: 2, dmg: 0, desc: 'Вынуждает врагов бить по Воину' }
-    ]},
-    { id: 'Алый Вихрь', desc: 'Тяжёлый клинок и сокрушающие удары.', skills: [
-      { name: 'Сокрушающий удар', cd: 2, range: 1, dmg: 6, desc: 'Мощный удар (-2 КД цели на раунд)' },
-      { name: 'Круговой выпад', cd: 3, range: 1, dmg: 4, desc: 'Задевает врагов вокруг' },
-      { name: 'Кровавый натиск', cd: 2, range: 1, dmg: 7, desc: 'Мощный удар с риском для защиты' }
-    ]},
-    { id: 'Теневой Выпад', desc: 'Дуэлянт, парирование и подсечки.', skills: [
-      { name: 'Укол в сочленение', cd: 2, range: 1, dmg: 5, desc: 'Точный удар в уязвимое место' },
-      { name: 'Рипост', cd: 2, range: 1, dmg: 4, desc: 'Контратака в ближнем бою' },
-      { name: 'Подсечка', cd: 2, range: 1, dmg: 3, desc: 'Сбивает врага с ног' }
-    ]},
-    { id: 'Волчья Схватка', desc: 'Тактик-командир и добивание раненых.', skills: [
-      { name: 'Командный рывок', cd: 3, range: 2, dmg: 0, desc: 'Даёт союзнику +1 ОД' },
-      { name: 'Добивающий удар', cd: 2, range: 1, dmg: 6, desc: 'Усиленный урон по раненым врагам' },
-      { name: 'Боевой клич', cd: 3, range: 3, dmg: 0, desc: 'Снимает страх и пугает мелких тварей' }
-    ]}
-  ],
-  'Следопыт': [
-    { id: 'Меткий Стрелок', desc: 'Дальний бой и контроль дистанции.', skills: [
-      { name: 'Калечащий выстрел', cd: 2, range: 4, dmg: 4, desc: 'Стрела в ногу: замедляет врага' },
-      { name: 'Выстрел в уязвимость', cd: 3, range: 4, dmg: 7, desc: 'Прицельный выстрел с высокой точностью' },
-      { name: 'Двойной залп', cd: 3, range: 4, dmg: 5, desc: 'Две стрелы подряд' }
-    ]},
-    { id: 'Ловчий', desc: 'Капканы, сети и дымовые завесы.', skills: [
-      { name: 'Установка капкана', cd: 2, range: 1, dmg: 4, desc: 'Ставит капкан под ноги врагу' },
-      { name: 'Дымовая завеса', cd: 3, range: 2, dmg: 0, desc: 'Скрывает отряд от вражеских стрелков' },
-      { name: 'Подсекающая сеть', cd: 3, range: 3, dmg: 2, desc: 'Опутывает врага на 1 раунд' }
-    ]},
-    { id: 'Лесной Призрак', desc: 'Скрытность и бой в темноте.', skills: [
-      { name: 'Удар из тени', cd: 2, range: 1, dmg: 6, desc: 'Удар из тени без штрафа темноты' },
-      { name: 'Ослепляющий бросок', cd: 2, range: 2, dmg: 2, desc: 'Зола в глаза: срывает замах врага' },
-      { name: 'Уход в тень', cd: 3, range: 0, dmg: 0, desc: 'Скрывает Следопыта от врагов' }
-    ]},
-    { id: 'Зверобой', desc: 'Яды, травы и знание повадок монстров.', skills: [
-      { name: 'Отравленное лезвие', cd: 2, range: 1, dmg: 5, desc: 'Отравляет цель на 2 раунда' },
-      { name: 'Знание повадок', cd: 3, range: 0, dmg: 0, desc: '+1 к точности отряда против тварей' },
-      { name: 'Полевой отвар', cd: 3, range: 1, dmg: 0, heal: 3, desc: 'Лечит союзнику +3 HP и снимает яд' }
-    ]}
-  ],
-  'Маг': [
-    { id: 'Огонь', desc: '1-й круг: пламя, свет и вспышки.', skills: [
-      { name: 'Огненная стрела', cd: 2, range: 4, dmg: 5, desc: 'Поджигает врага и троллей' },
-      { name: 'Свет', cd: 3, range: 0, dmg: 0, desc: 'Парящий огонёк (не гаснет от ветра)' },
-      { name: 'Вспышка', cd: 2, range: 3, dmg: 2, desc: 'Ослепляет врагов вблизи' }
-    ]},
-    { id: 'Вода и Лёд', desc: '1-й круг: ливни и обледенение.', skills: [
-      { name: 'Дождь', cd: 3, range: 4, dmg: 1, desc: 'Тушит огонь, делает врагов мокрыми' },
-      { name: 'Ледяной луч', cd: 2, range: 3, dmg: 4, desc: 'Замедляет или морозит цель' },
-      { name: 'Доспех льда', cd: 3, range: 1, dmg: 0, desc: '+2 КД союзнику на 2 раунда' }
-    ]},
-    { id: 'Земля', desc: '1-й круг: трясина, камни и ягоды.', skills: [
-      { name: 'Грязь', cd: 2, range: 3, dmg: 1, desc: 'Трясина: снижает скорость и уворот' },
-      { name: 'Каменный снаряд', cd: 2, range: 3, dmg: 5, desc: 'Пробивает щиты и сбивает стойку' },
-      { name: 'Волшебные ягоды', cd: 3, range: 0, dmg: 0, heal: 3, desc: 'Восстанавливает +3 HP в бою' }
-    ]},
-    { id: 'Воздух', desc: '1-й круг: ветер, левитация и толчки.', skills: [
-      { name: 'Поток ветра', cd: 2, range: 3, dmg: 2, desc: 'Сдувает дым, газы и стрелы' },
-      { name: 'Парение', cd: 3, range: 0, dmg: 0, desc: 'Позволяет игнорировать грязь и ловушки' },
-      { name: 'Толчок', cd: 2, range: 2, dmg: 3, desc: 'Отбрасывает врага на 2 клетки' }
-    ]}
-  ],
-  'Ремесленник': [
-    { id: 'Оружейник и Бронник', desc: 'Правка стали и укрепление щитов.', skills: [
-      { name: 'Экспресс-заточка', cd: 3, range: 1, dmg: 0, desc: '+1 урон оружию союзника' },
-      { name: 'Укрепление щита', cd: 3, range: 1, dmg: 0, desc: '+2 КД союзнику на бой' },
-      { name: 'Удар в заклёпки', cd: 2, range: 1, dmg: 4, desc: 'Ломает щит и снижает КД врага' }
-    ]},
-    { id: 'Алхимик', desc: 'Кислота, дымовые склянки и эликсиры.', skills: [
-      { name: 'Кислотная склянка', cd: 3, range: 3, dmg: 5, desc: 'Разъедает защиту и жжёт троллей' },
-      { name: 'Дымовая бомба', cd: 3, range: 2, dmg: 0, desc: 'Дымовая завеса (3 клетки)' },
-      { name: 'Бодрящий эликсир', cd: 3, range: 1, dmg: 0, heal: 4, desc: 'Снимает оглушение и лечит +4 HP' }
-    ]},
-    { id: 'Механик', desc: 'Боевые капканы и растяжки.', skills: [
-      { name: 'Боевой капкан', cd: 2, range: 1, dmg: 4, desc: 'Ставит капкан на пути врага' },
-      { name: 'Сигнальная растяжка', cd: 3, range: 0, dmg: 0, desc: 'Защищает тыл от засады' },
-      { name: 'Разрядка ловушек', cd: 2, range: 2, dmg: 4, desc: 'Обрушивает камни на врага' }
-    ]},
-    { id: 'Подрывник', desc: 'Горючее масло и направленные заряды.', skills: [
+const CLASS_SCHOOLS = {
+  warrior: [
+    {
+      id: 'tank', name: '🛡️ Школа Танка (Бастион)',
+      desc: 'Несокрушимый щит отряда: удержание строя, защита союзников и поглощение физического урона.',
+      skills: [
+        { id: 'shield_bash', name: 'Удар щитом', desc: 'Бьёт щитом (1к4 + Сила) и сбивает врага с ног при провале спасброска Силы.', range: 1, dice: 4, knockDown: true, stat: 'Сила', cdMax: 2 },
+        { id: 'iron_wall', name: 'Глухая стена', desc: 'Даёт +2 КД до следующего хода и прикрывает соседних союзников.', range: 0, acBuff: 2, cdMax: 3 },
+        { id: 'taunt', name: 'Провокация', desc: 'Заставляет врага в радиусе 2 гексов атаковать только Воина.', range: 2, taunt: 1, cdMax: 2 },
+        { id: 'intercept', name: 'Перехват удара (Пассивка)', desc: 'Пассивно: снижает урон по союзнику в соседнем гексе на 2 HP раз за раунд.', isPassive: true, passiveId: 'intercept' },
+        { id: 'iron_skin', name: 'Железная кожа (Пассивка)', desc: 'Пассивно: любая физическая атака по Воину автоматически блокирует 1к6 урона.', isPassive: true, passiveId: 'iron_skin' }
+      ]
+    },
+    {
+      id: 'fighter', name: '⚔️ Школа Бойца (Мастер клинка)',
+      desc: 'Мастер фехтования и универсального хвата (1к8 / 1к10), серии ударов и контратаки.',
+      skills: [
+        { id: 'cleave', name: 'Рассекающий выпад', desc: 'Удар по цели (1к8 + Сила) и задевает соседнего врага на 3 HP.', range: 1, dice: 8, cleaveDmg: 3, stat: 'Сила', cdMax: 2 },
+        { id: 'parry_stance', name: 'Стойка парирования', desc: '+2 КД до следующего хода; промах врага вблизи вызывает ответный удар.', range: 0, acBuff: 2, counter: true, cdMax: 2 },
+        { id: 'pierce_thrust', name: 'Точный укол в брешь', desc: 'Атака с преимуществом (2d20), игнорирующая бонус щита врага.', range: 1, dice: 8, adv: true, ignoreShield: true, stat: 'Сила', cdMax: 3 },
+        { id: 'second_wind', name: 'Второе дыхание', desc: 'Восстанавливает себе 1к6 + Выносливость HP прямо в бою.', range: 0, healDice: 6, stat: 'Выносливость', cdMax: 4 },
+        { id: 'steel_whirl', name: 'Вихрь стали', desc: 'Круговой удар (1к6 + Сила) по всем врагам в соседних гексах.', range: 1, dice: 6, aoeSelf: true, stat: 'Сила', cdMax: 3 }
+      ]
+    },
+    {
+      id: 'skirmisher', name: '🗡️ Школа Разведчика-застрельщика',
+      desc: 'Подвижный боец авангарда: владеет коротким луком и кинжалами, бьёт из флангов.',
+      skills: [
+        { id: 'vanguard_dash', name: 'Рывок авангарда', desc: 'Даёт +2 ОД и уклонение от провоцированных атак в этом ходу.', range: 0, apBuff: 2, cdMax: 3 },
+        { id: 'flank_strike', name: 'Удар в слабую точку', desc: '+1к6 дополнительного урона, если враг рядом с союзником или сбит с ног.', range: 1, dice: 6, bonusDice: 6, stat: 'Ловкость', cdMax: 2 },
+        { id: 'leg_sweep', name: 'Подсечка', desc: 'Удар с шансом сбить врага с ног (спасбросок Ловкости).', range: 1, dice: 4, knockDown: true, stat: 'Ловкость', cdMax: 2 },
+        { id: 'bow_shot', name: 'Выстрел из лука', desc: 'Быстрый выстрел из лука (дист. 5 гексов, 1к8 + Ловкость).', range: 5, dice: 8, stat: 'Ловкость', cdMax: 1 },
+        { id: 'evade_step', name: 'Уклонение из тени', desc: 'Враги атакуют Воина с помехой до начала его следующего хода.', range: 0, dodgeBuff: 1, cdMax: 3 }
+      ]
+    },
+    {
+      id: 'crusher', name: '🪓 Школа Сокрушителя',
+      desc: 'Мастер двуручных мечей и секир (2к6 / 1к12): сокрушает броню и оглушает врагов.',
+      skills: [
+        { id: 'heavy_smash', name: 'Сокрушительный размах', desc: 'Тяжёлый удар двумя руками (+3 к урону), пробивающий блок.', range: 1, dice: 10, flatBonus: 3, stat: 'Сила', cdMax: 2 },
+        { id: 'pommel_stun', name: 'Оглушающий удар обухом', desc: 'Наносит 1к6 + Сила и лишает врага 1 ОД в его следующий ход.', range: 1, dice: 6, stunAp: 1, stat: 'Сила', cdMax: 3 },
+        { id: 'war_cry', name: 'Боевой клич', desc: 'Враги в радиусе 2 гексов проходят спасбросок Мудрости или бьют с помехой.', range: 2, fearAoe: true, cdMax: 3 },
 
 
-{ name: 'Масляная бутыль', cd: 2, range: 3, dmg: 3, desc: 'Разливает жир (вспыхивает от огня)' },
-      { name: 'Шумовая петарда', cd: 3, range: 3, dmg: 2, desc: 'Оглушает гоблинов, волков и крыс' },
-      { name: 'Направленный заряд', cd: 3, range: 2, dmg: 6, desc: 'Пробивает щиты и укрытия' }
-    ]}
+{ id: 'bloodlust', name: 'Жажда битвы (Пассивка)', desc: 'Пассивно: при убийстве врага в ближнем бою Воин получает +1 ОД (раз за ход).', isPassive: true, passiveId: 'bloodlust' },
+        { id: 'armor_rend', name: 'Раскол брони', desc: 'Снижает КД цели на 2 до конца боя (1к6 + Сила).', range: 1, dice: 6, rendAc: 2, stat: 'Сила', cdMax: 3 }
+      ]
+    }
+  ],
+  mage: [
+    {
+      id: 'elemental', name: '🔥 Элементальная магия',
+      desc: 'Стихии огня, льда, молний и ветра. Тратит 1 ячейку магии за заклинание.',
+      skills: [
+        { id: 'fireball', name: 'Огненный шар', desc: '1 ячейка • Дист. 4: 1к8 + Инт по цели + 1к4 по соседям (спасбросок Ловкости), земля горит 2 хода.', range: 4, dice: 8, aoeDice: 4, aoeSave: 'Ловкость', elem: 'fire', burn: 2, slotCost: 1, stat: 'Интеллект' },
+        { id: 'ice_lance', name: 'Ледяное копьё', desc: '1 ячейка • Дист. 4: 1к8 + Инт по цели + 1к4 по соседям (спасбросок Ловкости), земля замерзает на 3 хода.', range: 4, dice: 8, aoeDice: 4, aoeSave: 'Ловкость', elem: 'ice', freeze: 3, slotCost: 1, stat: 'Интеллект' },
+        { id: 'lightning_bolt', name: 'Разряд молнии', desc: '1 ячейка • Дист. 4: 1к10 + Инт (преимущество по целям в металле или воде).', range: 4, dice: 10, elem: 'lightning', slotCost: 1, stat: 'Интеллект' },
+        { id: 'mage_shield', name: 'Магический щит', desc: '1 ячейка • Окружает Мага силовым барьером (+3 КД до следующего хода).', range: 0, acBuff: 3, slotCost: 1 },
+        { id: 'wind_gust', name: 'Поток ветра', desc: '1 ячейка • Отталкивает всех врагов вокруг Мага на 2 гекса (спасбросок Силы) и наносит 1к4 урона.', range: 1, dice: 4, pushDist: 2, aoeSelf: true, elem: 'wind', slotCost: 1, stat: 'Интеллект' }
+      ]
+    },
+    {
+      id: 'dark', name: '🌑 Чёрная магия',
+      desc: 'Тёмные проклятия, вытягивание жизни и ужас бездны. Тратит 1 ячейку магии за заклинание.',
+      skills: [
+        { id: 'life_drain', name: 'Похищение жизни', desc: '1 ячейка • Дист. 3: 1к8 + Инт урона, восстанавливает Магу половину нанесённого урона.', range: 3, dice: 8, drain: true, slotCost: 1, stat: 'Интеллект' },
+        { id: 'curse_weakness', name: 'Проклятие слабости', desc: '1 ячейка • Дист. 4: цель бьёт с помехой и получает +2 к входящему урону на 2 раунда.', range: 4, curse: 2, slotCost: 1 },
+        { id: 'abyss_fear', name: 'Ужас бездны', desc: '1 ячейка • Дист. 3: спасбросок Мудрости или враг в панике пропускает атаку.', range: 3, fearTarget: true, slotCost: 1 },
+        { id: 'bone_armor', name: 'Костяной панцирь', desc: '1 ячейка • +2 КД и возврат 2 HP врагу при атаке в ближнем бою.', range: 0, acBuff: 2, thorns: 2, slotCost: 1 },
+        { id: 'dark_bolt', name: 'Тёмная стрела', desc: '1 ячейка • Дист. 5: 1к10 + Инт тёмной энергией, блокирует лечение цели на 2 раунда.', range: 5, dice: 10, antiHeal: 2, slotCost: 1, stat: 'Интеллект' }
+      ]
+    }
   ]
 };
 const PASSIVE_SKILLS_DB = [
@@ -194,30 +215,46 @@ const MONSTERS_DB = [
   { id: 'owlbear', name: 'Совомед', sprite: 'owlbear', icon: '🦉', rank: 2, hp: 42, ac: 13, pb: 2, strMod: 5, dexMod: 1, conMod: 3, dice: 8, diceCount: 2, range: 1, heavyBlow: true, biomes: ['forest', 'mountain'], loot: { name: 'Шкура и перья Совомеда', cost: 18, type: 'material' } },
   { id: 'cultist_fanatic', name: 'Культист-фанатик', sprite: 'cultist_fanatic', icon: '🔥', rank: 2, hp: 24, ac: 13, pb: 2, strMod: 1, dexMod: 2, wisMod: 2, conMod: 1, dice: 6, range: 1, isHumanoid: true, selfDestructHp: 4, biomes: ['ruins', 'mountain'], loot: { name: 'Печать Верховного Культа', cost: 14, type: 'material' } }
 ];
-
 const CRAFT_RECIPES = [
   { id: 'wolf_cloak', name: 'Плащ из волчьей шкуры', needMat: 'Волчья шкура', needCount: 2, goldCost: 4, days: 1, unlocks: 'alpha_mantle',
     result: { name: 'Волчий плащ следопыта', slot: 'cloak', coldResist: true, stealthBonus: 1, desc: 'Защищает от ночного холода и даёт +1 к скрытности.' } },
+  { id: 'wolf_pants', name: 'Походные штаны из волчьей шкуры', needMat: 'Волчья шкура', needCount: 2, goldCost: 4, days: 1,
+    result: { name: 'Штаны из волчьей шкуры', slot: 'pants', coldResist: true, stealthBonus: 1, desc: 'Тёплые и бесшумные штаны (+1 к скрытности).' } },
   { id: 'alpha_mantle', name: 'Накидка Матёрого вожака', needMat: 'Шкура Матёрого вожака', needCount: 1, goldCost: 7, days: 2, hiddenByDefault: true,
     result: { name: 'Накидка Альфы', slot: 'cloak', packLeader: true, desc: 'Внушает страх обычным волкам (атакуют с помехой).' } },
   { id: 'fang_blade', name: 'Клыкастый тесак (1к8)', needMat: 'Клык хобгоблина', needCount: 1, goldCost: 5, days: 1,
     result: { name: 'Клыкастый тесак (1к8)', slot: 'mainHand', dice: 8, sharp: 1, wpnType: 'oneHand' } },
+  { id: 'fang_necklace', name: 'Ожерелье из клыков зверя', needMat: 'Волчий клык', needCount: 2, goldCost: 5, days: 1,
+    result: { name: 'Ожерелье из клыков зверя', slot: 'necklace', hitBonus: 1, desc: 'Охотничий талисман: +1 к броскам атаки.' } },
   { id: 'gator_armor', name: 'Панцирь аллигатора (КД 14 + Лов макс.2)', needMat: 'Толстая шкура аллигатора', needCount: 1, goldCost: 8, days: 2,
     result: { name: 'Панцирь аллигатора (КД 14 + Лов макс.2)', slot: 'chest', baseAc: 14, maxDex: 2 } },
+  { id: 'gator_belt', name: 'Пояс из кожи аллигатора', needMat: 'Толстая шкура аллигатора', needCount: 1, goldCost: 6, days: 1,
+    result: { name: 'Пояс из кожи аллигатора', slot: 'belt', healBonus: 2, desc: 'Укреплённый пояс с подсумками: +2 HP при лечении зельями и бинтами.' } },
+  { id: 'gator_ring', name: 'Кольцо из зуба аллигатора', needMat: 'Зубы аллигатора', needCount: 2, goldCost: 6, days: 1,
+    result: { name: 'Кольцо из зуба аллигатора', slot: 'ring', strSaveBonus: 1, desc: 'Даёт +1 к спасброскам Силы и сопротивлению захвату.' } },
   { id: 'bear_armor', name: 'Медвежья броня пустошей (КД 14 + Лов макс.2)', needMat: 'Медвежья шкура', needCount: 1, goldCost: 8, days: 2,
     result: { name: 'Медвежья броня пустошей (КД 14 + Лов макс.2)', slot: 'chest', baseAc: 14, maxDex: 2 } },
+  { id: 'bear_gloves', name: 'Медвежьи рукавицы пустошей', needMat: 'Медвежьи когти', needCount: 2, goldCost: 7, days: 1,
+    result: { name: 'Медвежьи рукавицы пустошей', slot: 'gloves', bonusDmg: 1, desc: 'Тяжёлые когтистые рукавицы: +1 к урону оружием.' } },
   { id: 'chitin_shield', name: 'Хитиновый башенный щит (+2 КД)', needMat: 'Паучья железа', needCount: 1, goldCost: 8, days: 2,
     result: { name: 'Хитиновый башенный щит (+2 КД)', slot: 'offHand', shieldAc: 2 } },
+  { id: 'web_strap', name: 'Перевязь из прочной паутины', needMat: 'Прочная паутина', needCount: 2, goldCost: 5, days: 1,
+    result: { name: 'Перевязь из прочной паутины', slot: 'strap', hitBonus: 1, desc: 'Лёгкая и прочная перевязь: +1 к броскам атаки.' } },
   { id: 'rat_boots', name: 'Крысиные сапоги тихого шага', needMat: 'Крысиный хвост', needCount: 3, goldCost: 3, days: 1,
     result: { name: 'Крысиные сапоги тихого шага', slot: 'boots', stealthBonus: 1, desc: 'Мягкая подошва заглушает шаги (+1 к скрытности).' } },
   { id: 'goblin_dagger', name: 'Гоблинский зазубренный кинжал (1к6)', needMat: 'Гоблинский ушной трофей', needCount: 2, goldCost: 4, days: 1,
     result: { name: 'Гоблинский зазубренный кинжал (1к6)', slot: 'mainHand', dice: 6, wpnType: 'oneHand' } },
   { id: 'poison_quiver', name: 'Перевязь охотника на тварей', needMat: 'Отравленные наконечники', needCount: 2, goldCost: 5, days: 1,
     result: { name: 'Перевязь охотника на тварей', slot: 'strap', bonusDmg: 1, desc: 'Удобная плечевая перевязь: +1 к урону оружием.' } },
-  { id: 'bone_charm', name: 'Костяное ожерелье древних', needMat: 'Древний костяной амулет', needCount: 2, goldCost: 6, days: 1,
+  { id: 'bone_charm', name: 'Костяное ожерелье древних', needMat:
+
+
+'Древний костяной амулет', needCount: 2, goldCost: 6, days: 1,
     result: { name: 'Костяное ожерелье древних', slot: 'necklace', necroticResist: true, desc: 'Оберегает владельца от страха и некротической магии.' } },
   { id: 'ghoul_claws', name: 'Перчатки с когтями упыря', needMat: 'Коготь упыря', needCount: 2, goldCost: 7, days: 2,
     result: { name: 'Перчатки с когтями упыря', slot: 'gloves', bonusDmg: 1, desc: 'Усиливают хватку в ближнем бою (+1 к урону).' } },
+  { id: 'rune_ring', name: 'Рунический перстень стража', needMat: 'Осколок рунного ядра', needCount: 1, goldCost: 12, days: 2,
+    result: { name: 'Рунический перстень стража', slot: 'ring', magicResist: true, desc: 'Древняя руна даёт +1 к спасброскам против магии и ловушек.' } },
   { id: 'totem_staff', name: 'Обережный посох тотема (1к8)', needMat: 'Посох-тотем гоблинов', needCount: 1, goldCost: 8, days: 2,
     result: { name: 'Обережный посох тотема (1к8)', slot: 'mainHand', dice: 8, range: 3, wpnType: 'staff' } },
   { id: 'troll_plate', name: 'Троллий панцирь (КД 16, тяж.)', needMat: 'Кровь и шкура тролля', needCount: 1, goldCost: 14, days: 3,
@@ -251,15 +288,22 @@ const SHOP_ITEMS = [
   { name: 'Кольчужная рубаха (КД 13 + Лов макс.2)', slot: 'chest', baseAc: 13, maxDex: 2, cost: 16 },
   { name: 'Штаны следопыта', slot: 'pants', stealthBonus: 1, cost: 7, desc: 'Прочные походные штаны из мягкой кожи (+1 к скрытности).' },
   { name: 'Кожаные перчатки лучника', slot: 'gloves', hitBonus: 1, cost: 9, desc: 'Твёрдый хват рукояти и тетивы (+1 к броскам атаки).' },
-  { name: 'Широкий пояс наёмника', slot: 'belt', carryBonus: 1, cost: 8, desc: 'Пояс с подсумками для зелий и снаряжения.' },
-  { name: 'Плечевой ремень-перевязь', slot: 'strap', desc: 'Удобная перевязь для ножен и переброски оружия.' },
+  { name: 'Наручи фехтовальщика', slot: 'gloves', bonusDmg: 1, cost: 13, desc: 'Укреплённые кожаные наручи (+1 к урону оружием).' },
+  { name: 'Широкий пояс наёмника', slot: 'belt', healBonus: 1, cost: 8, desc: 'Пояс с подсумками для зелий (+1 HP к лечению бинтами и зельями).' },
+  { name: 'Плечевой ремень-перевязь', slot: 'strap', bonusDmg: 1, cost: 10, desc: 'Удобная перевязь для ножен и быстрой смены хвата (+1 к урону).' },
   { name: 'Дорожный плащ путника', slot: 'cloak', coldResist: true, cost: 7, desc: 'Защищает от дождя и холодного ветра в пути.' },
+  { name: 'Ожерелье путника с ладанкой', slot: 'necklace', poisonResist: true, cost: 12, desc: 'Травяной оберег: снижает риск заражения и отравления.' },
   { name: 'Медный перстень стойкости', slot: 'ring', poisonResist: true, cost: 11, desc: 'Даёт +1 к спасброскам Выносливости против ядов и болезней.' },
+  { name: 'Серебряное кольцо ясности', slot: 'ring', perceptionBonus: 1, cost: 14, desc: 'Обостряет чувства (+1 к проверкам Восприятия в пути и руинах).' },
   { name: 'Короткий меч (1к6)', slot: 'mainHand', dice: 6, sharp: 0, wpnType: 'oneHand', cost: 10, desc: 'Лёгкий одноручный клинок (держится только в одной руке).' },
   { name: 'Длинный меч 1к8 (1к10)', slot: 'mainHand', dice: 8, twoHandDice: 10, sharp: 0, wpnType: 'oneHand', cost: 15, desc: 'Универсальный клинок: 1к8 одной рукой (со щитом) или 1к10 двумя руками.' },
   { name: 'Боевой топор пограничника 1к8 (1к10)', slot: 'mainHand', dice: 8, twoHandDice: 10, sharp: 0, wpnType: 'oneHand', cost: 14, desc: 'Универсальный топор: 1к8 одной рукой или 1к10 двумя руками.' },
   { name: 'Длинный тисовый лук (1к8)', slot: 'mainHand', dice: 8, sharp: 0, range: 5, wpnType: 'bow', cost: 14 },
-  { name: 'Рунический посох ученика (1к8)', slot: 'mainHand', dice: 8, sharp: 0, range: 4, wpnType: 'staff', cost: 15 }
+  { name: 'Рунический посох ученика (1к8)', slot: 'mainHand', dice: 8, sharp: 0, range: 4, wpnType: 'staff', cost: 15 },
+  { name: 'Свиток: Огненный шар', type: 'scroll', skillId: 'fireball', cost: 16, desc: 'Заклинание Элементальной магии. Можно изучить навсегда (если открыт Сосуд магии).' },
+  { name: 'Свиток: Ледяное копьё', type: 'scroll', skillId: 'ice_lance', cost: 16, desc: 'Заклинание Элементальной магии. Замораживает землю на 3 хода.' },
+  { name: 'Свиток: Разряд молнии', type: 'scroll', skillId: 'lightning_bolt', cost: 15, desc: 'Заклинание Элементальной магии (1к10 + Инт).' },
+  { name: 'Свиток: Похищение жизни', type: 'scroll', skillId: 'life_drain', cost: 18, desc: 'Заклинание Чёрной магии: урон 1к8 + Инт и лечение на половину урона.' }
 ];
 const MAP_NODES = [
   { id: 'argus', name: 'Пограничный город (Южный)', x: 71, y: 76, biome: 'city', dist: 0, minRank: 0, desc: 'Гильдия «Щит Аргуса», таверна Гаррета, кузница и Храм Матери-Земли.' },

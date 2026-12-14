@@ -317,10 +317,9 @@ function toggleApiInput() {
 async function callLiveMaster(mode, userText) {
   const aiMode = localStorage.getItem('argus_ai_mode') || 'proxyapi';
   const testKey = atob('c2stM1ZuVUFmRzhaaVFOM3ZyRGRWdlRHamxYaWFjanI1eVU=');
-  const apiKey = localStorage.getItem('argus_api_key') || testKey;
-  const customModel = localStorage.getItem('argus_ai_model') || '';
+  const apiKey = (localStorage.getItem('argus_api_key') || testKey).trim();
+  const customModel = (localStorage.getItem('argus_ai_model') || '').trim();
   const roll = Math.floor(Math.random() * 20) + 1;
-
   if (aiMode !== 'demo' && apiKey) {
     const endpoints = {
       proxyapi: { url: 'https://api.proxyapi.ru' + '/v1/chat/completions', model: customModel || 'gpt-4o-mini' },
@@ -331,43 +330,63 @@ async function callLiveMaster(mode, userText) {
     const nearNode = typeof getNearestMapNode === 'function' ? getNearestMapNode(worldState.px, worldState.py) : null;
     const locContext = nearNode ? (nearNode.name + ' (' + nearNode.desc + ')') : 'Дикие земли Пограничья';
     const questContext = activeQuest ? ('Активный контракт: ' + activeQuest.title) : 'Свободная разведка';
+    const socialBonus = (hero.equipped && hero.equipped.head && hero.equipped.head.socialBonus ? hero.equipped.head.socialBonus : 0) +
+      (hero.equipped && hero.equipped.chest && hero.equipped.chest.socialBonus ? hero.equipped.chest.socialBonus : 0);
 
-    const sysPrompt = mode === 'tavern'
-      ? `Ты — трактирщик Гаррет в гильдии «Щит Аргуса». Герой: ${hero.name} (${hero.race}, ${hero.cls}). Отвечай кратко, по делу и строго на русском языке без художественной воды.`
-      : `Ты — суровый тактический Мастер настольной RPG (дух Goblin Slayer).
+    let sysPrompt = '';
+    if (mode === 'tavern') {
+      sysPrompt = `Ты — Гаррет, опытный ветеран-наёмник и хозяин таверны и гильдии «Щит Аргуса» в пограничном городе.
+Собеседник: ${hero.name} (${hero.race}, ${hero.cls}, Ранг: ${getRankObj(hero.rep || 0).name}, Золото: ${hero.gold} з., Бонус уважения стражи: +${socialBonus}).
+Текущий контракт: ${questContext}.
+Отвечай живым, характерным голосом сурового, но справедливого трактирщика (2–4 предложения, строго на русском языке). Можешь рассказать свежие слухи Пограничья, дать совет по снаряжению, зельям или монстрам, отреагировать на реплику игрока.`;
+    } else if (mode === 'board_gen') {
+      sysPrompt = 'Ты — писарь гильдии «Щит Аргуса». Отвечай строго валидным JSON-массивом без лишних пояснений.';
+    } else {
+      sysPrompt = `Ты — суровый тактический Мастер настольной RPG (дух Goblin Slayer и Darkest Dungeon).
 Место: ${locContext}. Время: ${TIMES_OF_DAY[worldState.timeSlot || 0]}. ${questContext}.
 Герой: ${hero.name} (${hero.race}, ${hero.cls}), Восприятие: ${hero.stats['Восприятие'] || 1}. Бросок d20 = ${roll}.
 ПРАВИЛА:
 1. Пиши строго на русском, 3–4 конкретных предложения без поэтической воды.
-2. При осмотре местности чётко назови следы (лапы волков, следы гоблинов, сапоги разбойников), куда ведут и есть ли угроза.
-3. Опирайся на d20 (${roll}). Учитывай прошлые реплики диалога.
-4. Разрешённые теги в конце: [NEW_SKILL:Название|Описание] (при крутом приёме и d20 14+), [HP:-X], [REVEAL_MAP:3], [AMBUSH:rear].`;
+2. Опирайся на d20 (${roll}) и учитывай прошлые реплики диалога.
+3. Разрешённые теги в конце: [NEW_SKILL:Название|Описание], [HP:+X], [HP:-X], [GOLD:+X], [REVEAL_MAP], [MOVE:id], [AMBUSH:biом], [CHOICES: Вар1 | Вар2 | Вар3 | Вар4].`;
+    }
 
     if (!hero.tavernHistory) hero.tavernHistory = [];
     if (!worldState.history) worldState.history = [];
     if (!battleState.history) battleState.history = [];
     const historyArr = mode === 'tavern' ? hero.tavernHistory : (battleState.active ? battleState.history : worldState.history);
-    const apiMessages = [{ role: 'system', content: sysPrompt }].concat(historyArr.slice(-4)).concat([
-      { role: 'user', content: userText + ' (Бросок d20: ' + roll + ')' }
-    ]);
+    const userContent = (mode === 'tavern' || mode === 'board_gen') ? userText : (userText + ' (Бросок d20: ' + roll + ')');
+    const apiMessages = mode === 'board_gen'
+      ? [{ role: 'system', content: sysPrompt }, { role: 'user', content: userContent }]
+      : [{ role: 'system', content: sysPrompt }].concat(historyArr.slice(-6)).concat([{ role: 'user', content: userContent }]);
 
     try {
       const res = await fetch(cfg.url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-        body: JSON.stringify({ model: cfg.model, messages: apiMessages, temperature: 0.65, max_tokens: 700 })
+        body: JSON.stringify({ model: cfg.model, messages: apiMessages, temperature: 0.7, max_tokens: 700 })
       });
       if (res.ok) {
         const data = await res.json();
         const reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
         if (reply) {
-          historyArr.push({ role: 'user', content: userText });
-          historyArr.push({ role: 'assistant', content: reply });
-          if (historyArr.length > 10) historyArr.splice(0, 2);
+          if (mode !== 'board_gen') {
+            historyArr.push({ role: 'user', content: userText });
+            historyArr.push({ role: 'assistant', content: reply });
+            if (historyArr.length > 12) historyArr.splice(0, 2);
+            saveAll();
+          }
           return reply;
+        }
+      } else {
+        const errText = await res.text().catch(() => '');
+        console.warn('API error:', res.status, errText);
+        if (mode === 'tavern') {
+          return 'Гаррет хмурится (Ошибка API ' + res.status + ' — проверьте баланс или ключ в Настройках ИИ-Мастера): «Связь с магистрами гильдии сейчас прервана...»';
         }
       }
     } catch (e) {
+      console.warn('Network error:', e);
       return '[Ошибка сети] ' + fallbackReply(mode, userText, roll);
     }
   }
@@ -376,7 +395,14 @@ async function callLiveMaster(mode, userText) {
 
 function fallbackReply(mode, userText, roll) {
   const low = userText.toLowerCase();
-  if (mode === 'tavern') return 'Гаррет протирает кружку: «В Пограничье неспокойно, ' + hero.name + '. Проверь доску контрактов, а перед вылазкой загляни в кузню и Храм на улицах города».';
+  if (mode === 'tavern') {
+    const rumors = [
+      'Гаррет понижает голос: «Говорят, у Затопленных руин ночью видели бледные огни. Без святой воды и факелов туда лучше не соваться».',
+      'Гаррет ставит на стойку кружку эля: «Хобгоблин в лесу утащил старый двуручник у одного из паладинов. Клинок проклят, но жрец в Храме знает, как его очистить».',
+      'Гаррет кивает на доску объявлений: «Начни с простых заказов у Старого тракта, подкопи золота на кольчугу и щит — в Пограничье слабых не жалеют».'
+    ];
+    return rumors[Math.floor(Math.random() * rumors.length)];
+  }
   if (low.includes('дерев') || low.includes('уступ')) {
     return roll >= 8
       ? 'Бросок разведки (d20: ' + roll + '): Вы забрались наверх и оглядели окрестности. Туман войны рассеялся! [REVEAL_MAP:3]'
@@ -387,3 +413,197 @@ function fallbackReply(mode, userText, roll) {
   }
   return 'Бросок разведки (d20: ' + roll + '): На сырой земле видны свежие отпечатки волчьих лап, уходящие в сторону зарослей.';
 }
+/* === ЗВУКОВЫЕ ЭФФЕКТЫ (WEB AUDIO API БЕЗ ВНЕШНИХ ФАЙЛОВ) === */
+let sfxEnabled = localStorage.getItem('argus_sfx_enabled') !== 'false';
+let sharedAudioCtx = null;
+
+function getSfxCtx() {
+  if (!sharedAudioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) sharedAudioCtx = new Ctx();
+  }
+  if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+    sharedAudioCtx.resume().catch(() => {});
+  }
+  return sharedAudioCtx;
+}
+
+function toggleGameSfx() {
+  sfxEnabled = !sfxEnabled;
+  localStorage.setItem('argus_sfx_enabled', sfxEnabled ? 'true' : 'false');
+  const btn = document.getElementById('btnSfxToggle');
+  if (btn) btn.innerText = sfxEnabled ? '🔊' : '🔇';
+  if (sfxEnabled) playSfx('coin');
+}
+
+function playSfx(type) {
+  if (!sfxEnabled) return;
+  try {
+    const ctx = getSfxCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (type === 'coin') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1320, now);
+      osc.frequency.setValueAtTime(1760, now + 0.07);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now); osc.stop(now + 0.28);
+    } else if (type === 'hit') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(65, now + 0.16);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      osc.start(now); osc.stop(now + 0.17);
+    } else if (type === 'bow') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (type === 'block') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.11);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.start(now); osc.stop(now + 0.12);
+    } else if (type === 'magic' || type === 'heal') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(type === 'heal' ? 440 : 587, now);
+      osc.frequency.exponentialRampToValueAtTime(type === 'heal' ? 880 : 1174, now + 0.32);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.start(now); osc.stop(now + 0.34);
+    } else if (type === 'forge') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(980, now);
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.25);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.start(now); osc.stop(now + 0.26);
+    } else if (type === 'dice') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.setValueAtTime(460, now + 0.06);
+      osc.frequency.setValueAtTime(390, now + 0.12);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now); osc.stop(now + 0.18);
+    }
+  } catch (e) {}
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const topRes = document.getElementById('topResources');
+  if (topRes && topRes.parentElement && !document.getElementById('btnSfxToggle')) {
+    const b = document.createElement('button');
+    b.id = 'btnSfxToggle';
+    b.className = 'btn';
+    b.style.cssText = 'padding:2px 6px; font-size:12px; margin-left:4px;';
+    b.title = 'Включить/выключить звуковые эффекты';
+    b.innerText = sfxEnabled ? '🔊' : '🔇';
+    b.onclick = toggleGameSfx;
+    topRes.parentElement.appendChild(b);
+  }
+});
+const ENCRYPTED_TESTER_KEY = 'HVIbWv97ILzLW3f5I786RLLlSyWkgB9RA4q1HwoBmd5O0FiY3ezWwQzRSdcB6XB3B2YUQf1F3oJEFdbCwUpP2GNds30MY9FMfKsIB3U0mw==';
+
+async function unlockMasterKeyByPassword(passInput) {
+  const pass = (passInput || prompt('Введите секретный пароль тестера для активации ИИ-Мастера:') || '').trim();
+  if (!pass) return false;
+  try {
+    const raw = Uint8Array.from(atob(ENCRYPTED_TESTER_KEY), c => c.charCodeAt(0));
+    const salt = raw.slice(0, 16);
+    const iv = raw.slice(16, 28);
+    const data = raw.slice(28);
+    const enc = new TextEncoder();
+    const km = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const aesKey = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, data);
+    const unlockedKey = new TextDecoder().decode(dec);
+    if (unlockedKey && unlockedKey.startsWith('sk-')) {
+      localStorage.setItem('argus_api_key', unlockedKey);
+      localStorage.setItem('argus_ai_mode', 'proxyapi');
+      alert('🔓 Пароль принят! Живой ИИ-Мастер и Гаррет активированы.');
+      return true;
+    }
+  } catch (e) {
+    alert('❌ Неверный пароль тестера!');
+  }
+  return false;
+}
+// === SDK ЯНДЕКС ИГР K ЯНДЕКС ИГР И НАГРАЖДАЕМАЯ РЕКЛАМА (4 БОНУСА) === */
+let ysdkInstance = null;
+let dmgBuffUntil = parseInt(localStorage.getItem('argus_dmg_buff_until') || '0', 10);
+
+if (typeof YaGames !== 'undefined') {
+  YaGames.init().then(ysdk => {
+    ysdkInstance = ysdk;
+    if (ysdk.features && ysdk.features.LoadingAPI) {
+      ysdk.features.LoadingAPI.ready();
+    }
+  }).catch(() => {});
+}
+
+function getDmgBuffRemainingSec() {
+  return Math.max(0, Math.floor((dmgBuffUntil - Date.now()) / 1000));
+}
+
+function activateDamageBuff10Min() {
+  dmgBuffUntil = Date.now() + 10 * 60 * 1000;
+  localStorage.setItem('argus_dmg_buff_until', String(dmgBuffUntil));
+  if (typeof playSfx === 'function') playSfx('magic');
+  if (typeof updateWorldUI === 'function') updateWorldUI();
+}
+
+function showRewardedBonus(rewardType, onRewardSuccess) {
+  const grant = () => {
+    if (typeof onRewardSuccess === 'function') onRewardSuccess();
+    if (typeof saveAll === 'function') saveAll();
+    if (typeof renderAllTabs === 'function') renderAllTabs();
+    if (typeof updateWorldUI === 'function') updateWorldUI();
+  };
+  if (ysdkInstance && ysdkInstance.adv && ysdkInstance.adv.showRewardedVideo) {
+    ysdkInstance.adv.showRewardedVideo({
+      callbacks: {
+        onRewarded: () => grant(),
+        onError: () => alert('Рекламный блок сейчас недоступен. Попробуйте чуть позже.')
+      }
+    });
+  } else {
+    // Тестовый режим вне каталога Яндекс Игр (локально / GitHub)
+    if (confirm('🎬 [Тест рекламы Яндекс Игр]\nПосмотреть короткий ролик и получить выбранную награду?')) {
+      grant();
+    }
+  }
+}
+
+setInterval(() => {
+  const sec = getDmgBuffRemainingSec();
+  const topRes = document.getElementById('topResources');
+  if (!topRes) return;
+  const oldTag = document.getElementById('dmgBuffTimerBadge');
+  if (sec > 0) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    if (!oldTag) {
+      const span = document.createElement('span');
+      span.id = 'dmgBuffTimerBadge';
+      span.style.cssText = 'color:#ff9f43; font-weight:bold; margin-left:6px;';
+      span.innerText = '🔥 +10% урон (' + m + ':' + s + ')';
+      topRes.parentElement.insertBefore(span, topRes.nextSibling);
+    } else {
+      oldTag.innerText = '🔥 +10% урон (' + m + ':' + s + ')';
+    }
+  } else if (oldTag) {
+    oldTag.remove();
+  }
+}, 1000);

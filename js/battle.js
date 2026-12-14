@@ -170,7 +170,11 @@ function calcAttackDamage(attacker, isRanged, isCrit) {
       if (it && it.bonusDmg) accBonus += it.bonusDmg;
     });
     if (wpn && wpn.isOldFriend && wpn.hitStreak > 0) {
-      buffBonus += wpn.hitStreak;
+      if (typeof getDmgBuffRemainingSec === 'function' && getDmgBuffRemainingSec() > 0 && attacker.side === 'ally') {
+      const baseEst = diceCount * Math.ceil(diceSides / 2) + statMod + buffBonus;
+      buffBonus += Math.max(1, Math.round(baseEst * 0.1));
+    }
+       buffBonus += wpn.hitStreak;
     }
     passBonus = isRanged
       ? Math.floor(getPassiveLevel('bow') / 3)
@@ -1090,8 +1094,16 @@ function renderBattleHud() {
     document.getElementById('activeFighterLabel').innerText = cur.name + proneStr + ' • HP ' + cur.hp + '/' + cur.maxHp;
     document.getElementById('expBars').innerText = 'Раунд ' + battleState.round + ' • ОД: ' + cur.ap + '/' + cur.maxAp + (battleState.light ? '' : ' • Тьма');
   }
+const actBox = document.getElementById('battleActions') || document.getElementById('battleSkills');
+  const curAlly = battleState.units[battleState.activeUnitIdx];
+  if (actBox && curAlly && curAlly.side === 'ally' && curAlly.hp < curAlly.maxHp * 0.5 && !battleState.secondWindUsed) {
+    const adBtn = document.createElement('button');
+    adBtn.className = 'btn btn-gold';
+    adBtn.innerText = '❤️ Второе дыхание +4 HP [🎬]';
+    adBtn.onclick = useBattleSecondWindAd;
+    actBox.appendChild(adBtn);
+  }
 }
-
 function switchToNextAlly() {
   const nextAlly = battleState.units.findIndex(u => u.side === 'ally' && u.hp > 0 && u.ap > 0);
   if (nextAlly !== -1) {
@@ -1105,6 +1117,7 @@ function switchToNextAlly() {
     }
   }
 }
+
 function openCurrentFighterSkills() { openFighterMenu(battleState.activeUnitIdx); }
 
 function unitDefendAction() {
@@ -1250,6 +1263,30 @@ document.addEventListener('DOMContentLoaded', () => {
       cur.ap--;
       if (activeSkill) {
         activeSkill.cd = activeSkill.cdMax || 2;
+        if (activeSkill.slotCost && cur.isHero) {
+        if ((hero.spellSlots || 0) < activeSkill.slotCost) {
+          cur.ap++; activeSkill.cd = 0;
+          return addExpLog('sys', '🔮 Недостаточно ячеек магии! Отдохните в таверне или расширьте источник у Наставника.');
+        }
+        hero.spellSlots -= activeSkill.slotCost;
+      }
+      if (activeSkill.elem === 'fire') {
+        spawnElementalGround(target.gx, target.gy, 'fire', 2);
+        addExpLog('sys', '🔥 Земля вокруг цели вспыхивает пламенем на 2 хода!');
+      } else if (activeSkill.elem === 'ice') {
+        spawnElementalGround(target.gx, target.gy, 'ice', 3);
+        addExpLog('sys', '❄️ Земля вокруг цели покрывается льдом на 3 хода!');
+      }
+      if (activeSkill.aoeDice) {
+        const dcSave = 10 + ((hero.stats && hero.stats['Интеллект']) || 0);
+        battleState.units.filter(nb => nb.side === 'enemy' && nb.hp > 0 && nb !== target && hexDist(nb.gx, nb.gy, target.gx, target.gy) <= 1).forEach(nb => {
+          const dexSave = 1 + Math.floor(Math.random() * 20) + ((nb.stats && nb.stats['Ловкость']) || 0);
+          let splash = 1 + Math.floor(Math.random() * activeSkill.aoeDice);
+          if (dexSave >= dcSave) splash = Math.floor(splash / 2);
+          nb.hp = Math.max(0, nb.hp - splash);
+          addExpLog('sys', '💥 Осколки задевают ' + nb.name + ' (спас Лов ' + dexSave + ' vs ' + dcSave + '): -' + splash + ' HP!');
+        });
+      }
         gainSkillXp(activeSkill, 1, cur.isHero ? null : cur.name);
         if (!cur.isHero && cur.allyRef) cur.allyRef.skillLvl = activeSkill.lvl;
       }
@@ -1267,9 +1304,12 @@ document.addEventListener('DOMContentLoaded', () => {
         triggerUnitAnim(cur, atkRange > 1 ? 'shot' : 'strike', target.gx, target.gy);
         if (roll === 20) triggerScreenShake(9, 0.35);  
         const atkRes = calcAttackDamage(cur, atkRange > 1, roll === 20);
-        const rawPlayerDmg = activeSkill ? ((activeSkill.dmg || 4) * (roll === 20 ? 2 : 1)) : atkRes.total;
+        const skStatMod = (activeSkill && activeSkill.stat && cur.isHero && hero.stats) ? (hero.stats[activeSkill.stat] || 0) : 0;
+      const skDiceRoll = (activeSkill && activeSkill.dice) ? (1 + Math.floor(Math.random() * activeSkill.dice) + skStatMod) : (activeSkill ? (activeSkill.dmg || 4) : 0);
+      const rawPlayerDmg = activeSkill ? (Math.max(1, skDiceRoll) * (roll === 20 ? 2 : 1)) : atkRes.total;
         if (!activeSkill && cur.isHero) triggerRustyFriendOnAttack(cur);
         const dmg = modifyIncomingDamageDnd(target, rawPlayerDmg, activeSkill ? 'magic' : 'phys', atkRange > 1 && cur.wpnType === 'bow');
+        if (typeof playSfx === 'function') playSfx(activeSkill ? 'magic' : (atkRange > 1 ? 'bow' : 'hit'));
         target.hp = Math.max(0, target.hp - dmg);
         addFloatingText(target.gx, target.gy, (roll === 20 ? 'КРИТ -' : '-') + dmg, roll === 20 ? '#f0c850' : '#ff5555');
         let msg = '⚔️ ' + cur.name + (activeSkill ? ' [' + activeSkill.name + ']' : '') + ' → «' + target.name + '»: -' + dmg + ' HP' + (activeSkill ? '!' : ' (' + atkRes.breakdown + ')!');       
@@ -1440,6 +1480,7 @@ const hitBonus = (en.pb || 2) + (en.strMod != null ? en.strMod : 2) + (en.auraHi
         const enAtk = calcAttackDamage(en, (en.range || 1) > 1, rawRoll === 20);
         const rawDmg = enAtk.total + (usedPounce ? 1 : 0);
         const dmg = modifyIncomingDamageDnd(target, rawDmg, 'phys', (en.range || 1) > 1);
+        if (typeof playSfx === 'function') playSfx((en.range || 1) > 1 ? 'bow' : 'hit');
         target.hp = Math.max(0, target.hp - dmg);
         if (target.isHero) hero.hp = target.hp;
         else if (target.allyRef) target.allyRef.hp = target.hp;
@@ -1476,6 +1517,7 @@ const hitBonus = (en.pb || 2) + (en.strMod != null ? en.strMod : 2) + (en.auraHi
           else gainPassiveXp('dodge', 1);
         }
         addFloatingText(target.gx, target.gy, 'Блок!', '#60a5fa');
+        if (typeof playSfx === 'function') playSfx('block');
         addExpLog('gm', en.name + ' атакует ' + target.name + ', но защита держит удар (' + roll + ' vs КД ' + effAc + ')!');
       }
     }
@@ -1516,8 +1558,8 @@ const hitBonus = (en.pb || 2) + (en.strMod != null ? en.strMod : 2) + (en.auraHi
   });
   const firstAlive = battleState.units.findIndex(u => u.side === 'ally' && u.hp > 0);
   battleState.activeUnitIdx = firstAlive !== -1 ? firstAlive : 0;
-  if (hero.hp <= 0) addExpLog('sys', '💀 Герой пал! Нажмите «Отступить».');
-  else addExpLog('sys', '--- Раунд ' + battleState.round + '. Ход вашего отряда ---');
+  if (handleAllyDeathAndSwitch()) return;
+  addExpLog('sys', '--- Раунд ' + battleState.round + '. Ход вашего отряда ---');  
   renderBattleHud(); drawIsoArena(); saveAll();
 }
 function retreatFromBattle() {
@@ -1887,6 +1929,11 @@ function triggerRustyFriendOnAttack(u) {
 
 function modifyIncomingDamageDnd(target, rawDmg, dmgType = 'phys', isArrow = false) {
   let dmg = Math.max(1, rawDmg);
+  if (dmg > 0 && dmgType === 'phys' && hasUnitPassive(target, 'iron_skin')) {
+    const blockRoll = 1 + Math.floor(Math.random() * 6);
+    dmg = Math.max(0, dmg - blockRoll);
+    addExpLog('sys', '🛡️ Железная кожа (' + target.name + ') поглощает ' + blockRoll + ' физ. урона!');
+  }
   if (dmgType === 'phys') {
     if (target.rustyRage > 0) {
       dmg = Math.max(1, Math.floor(dmg / 2));
@@ -2157,4 +2204,166 @@ function executeSpecialEnemyAbility(enemy, target) {
   }
 
   return false;
+}
+function handleAllyDeathAndSwitch() {
+  if (!battleState || !battleState.units) return false;
+  const aliveAllies = battleState.units.filter(u => u.side === 'ally' && u.hp > 0);
+
+  // 1. Погиб весь отряд — окончательный конец игры (удаление сохранения)
+  if (aliveAllies.length === 0) {
+    battleState.active = false;
+    addExpLog('sys', '💀 Весь отряд пал в бою... Летопись обрывается.');
+    setTimeout(() => {
+      alert('💀 Весь ваш отряд погиб! Игра окончена.');
+      if (typeof deleteHeroNoConfirm === 'function') deleteHeroNoConfirm();
+      else {
+        localStorage.removeItem('argus_hero_save');
+        location.reload();
+      }
+    }, 400);
+    return true;
+  }
+
+  // 2. Погиб главный герой, но в команде есть выживший наёмник — переключаемся на него!
+  const heroUnit = battleState.units.find(u => u.isHero);
+  if (heroUnit && heroUnit.hp <= 0) {
+    const survivor = aliveAllies[0];
+    addExpLog('sys', '🕯️ ' + hero.name + ' пал смертью храбрых! Командование отрядом принимает ' + survivor.name + '!');
+    hero.name = survivor.name;
+    hero.cls = survivor.cls || hero.cls;
+    hero.clsIcon = survivor.icon || hero.clsIcon;
+    hero.school = survivor.school || '';
+    hero.hp = survivor.hp;
+    hero.maxHp = survivor.maxHp;
+    if (survivor.skill) {
+      hero.skills = [{
+        name: survivor.skill,
+        desc: survivor.skillDesc || 'Боевой приём наёмника',
+        range: survivor.range || 1,
+        dmg: survivor.dmg || 4,
+        heal: survivor.heal || 0,
+        cdMax: survivor.cdMax || 2,
+        cd: survivor.cd || 0,
+        lvl: survivor.skillLvl || 1,
+        xp: 0
+      }];
+    }
+    hero.party = (hero.party || []).filter(p => p.name !== survivor.name && p.hp > 0);
+    survivor.isHero = true;
+    survivor.allyRef = null;
+    const deadIdx = battleState.units.indexOf(heroUnit);
+    if (deadIdx !== -1) battleState.units.splice(deadIdx, 1);
+    saveAll();
+  }
+
+  // 3. Убираем погибших наёмников из списка отряда и переключаем ход на живого бойца
+  if (hero && Array.isArray(hero.party)) {
+    hero.party = hero.party.filter(p => p.hp > 0);
+  }
+  const cur = battleState.units[battleState.activeUnitIdx];
+  if (!cur || cur.side !== 'ally' || cur.hp <= 0) {
+    const nextIdx = battleState.units.findIndex(u => u.side === 'ally' && u.hp > 0);
+    if (nextIdx !== -1) {
+      battleState.activeUnitIdx = nextIdx;
+      addExpLog('sys', '⚔️ Управление переключено на: ' + battleState.units[nextIdx].name + '.');
+    }
+  }
+  return false;
+}
+function useBattleSecondWindAd() {
+  if (!battleState || !battleState.active) return;
+  if (battleState.secondWindUsed) return alert('Второе дыхание уже использовано в этом бою!');
+  const u = battleState.units[battleState.activeUnitIdx];
+  if (!u || u.side !== 'ally') return;
+  showRewardedBonus('second_wind', () => {
+    battleState.secondWindUsed = true;
+    u.hp = Math.min(u.maxHp, u.hp + 4);
+    if (u.isHero) hero.hp = u.hp;
+    else if (u.allyRef) u.allyRef.hp = u.hp;
+    if (typeof playSfx === 'function') playSfx('heal');
+    addExpLog('sys', '❤️ Второе дыхание! ' + u.name + ' восстанавливает +4 HP без траты ОД!');
+    renderBattleHud(); drawIsoArena();
+  });
+}
+/* === НОВАЯ БОЕВАЯ МЕХАНИКА: ЯЧЕЙКИ МАГИИ, СТИХИЙНАЯ ЗЕМЛЯ, ЖЕЛЕЗНАЯ КОЖА И CR === */
+function hasUnitPassive(u, passiveId) {
+  if (!u) return false;
+  if (u.isHero && hero && Array.isArray(hero.passives)) {
+    return hero.passives.some(p => p.id === passiveId);
+  }
+  return Array.isArray(u.passives) && u.passives.some(p => p.id === passiveId);
+}
+
+function getMonsterCR(mob) {
+  if (mob.cr !== undefined) return mob.cr;
+  const r = mob.rank || 0;
+  if (r === 0) return mob.maxHp <= 7 ? 0.25 : 0.5;
+  if (r === 1) return 1;
+  if (r === 2) return 2;
+  return r + 1;
+}
+
+function buildBalancedEncounter(biome, baseRank) {
+  const partySize = 1 + (hero.party ? hero.party.filter(p => p.hp > 0).length : 0);
+  const heroPower = 1 + Math.floor((hero.rep || 0) / 60) + (hero.lvl || 1) * 0.5;
+  let crBudget = Math.max(0.75, (heroPower * 0.65) + (partySize - 1) * 0.65 + baseRank * 0.5);
+
+  const pool = MONSTERS_DB.filter(m => m.biomes.includes(biome) && m.rank <= baseRank + 1);
+  const candidates = pool.length ? pool : MONSTERS_DB.slice(0, 6);
+  const spawned = [];
+  let guard = 0;
+
+  while (crBudget > 0.15 && spawned.length < 6 && guard < 25) {
+    guard++;
+    const affordable = candidates.filter(m => getMonsterCR(m) <= crBudget + 0.25);
+    const pick = affordable.length
+      ? affordable[Math.floor(Math.random() * affordable.length)]
+      : candidates[0];
+    const cr = getMonsterCR(pick);
+    spawned.push(Object.assign({}, pick, { cr }));
+    crBudget -= cr;
+  }
+  return spawned.length ? spawned : [candidates[0]];
+}
+
+function spawnElementalGround(centerX, centerY, type, turns) {
+  if (!battleState) return;
+  const zones = ensureBattleZones();
+  const dirs = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
+  dirs.forEach(([dx, dy]) => {
+    const gx = centerX + dx, gy = centerY + dy;
+    if (gx >= 0 && gx < HEX_COLS && gy >= 0 && gy < HEX_ROWS) {
+      for (let i = zones.length - 1; i >= 0; i--) {
+        if (zones[i].gx === gx && zones[i].gy === gy) zones.splice(i, 1);
+      }
+      zones.push({ gx: gx, gy: gy, type: type, turns: turns });
+    }
+  });
+}
+
+function checkUnitHazardStepOrTurn(u) {
+  if (!u || u.hp <= 0 || !battleState) return;
+  const zones = ensureBattleZones();
+  const z = zones.find(zone => zone.gx === u.gx && zone.gy === u.gy && (zone.type === 'fire' || zone.type === 'ice'));
+  if (!z) return;
+  const dexMod = (u.stats && u.stats['Ловкость']) || 0;
+  const saveRoll = 1 + Math.floor(Math.random() * 20) + dexMod;
+  if (z.type === 'fire') {
+    if (saveRoll < 12) {
+      const dmg = 1 + Math.floor(Math.random() * 4);
+      u.hp = Math.max(0, u.hp - dmg);
+      if (u.isHero && hero) hero.hp = u.hp;
+      else if (u.allyRef) u.allyRef.hp = u.hp;
+      addExpLog('sys', '🔥 ' + u.name + ' обжигается в горящей земле (спас Лов ' + saveRoll + ' < 12): -' + dmg + ' HP!');
+    } else {
+      addExpLog('sys', '🔥 ' + u.name + ' уклоняется от языков пламени на земле (спас Лов ' + saveRoll + ' >= 12).');
+    }
+  } else if (z.type === 'ice') {
+    if (saveRoll < 12) {
+      u.prone = 1;
+      addExpLog('sys', '❄️ ' + u.name + ' поскальзывается на льду и падает с ног (спас Лов ' + saveRoll + ' < 12)!');
+    } else {
+      addExpLog('sys', '❄️ ' + u.name + ' удерживает равновесие на льду (спас Лов ' + saveRoll + ' >= 12).');
+    }
+  }
 }

@@ -114,3 +114,12 @@ max-height: 560px and (orientation: landscape) {
   background: #181c26 !important;
   padding: 6px 4px !important;
 }
+#screenWorld.log-expanded #worldCanvas {
+  display: none !important;
+}
+#screenWorld.log-expanded #worldLog {
+  height: 62vh !important;
+  max-height: 62vh !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
