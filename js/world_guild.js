@@ -1619,4 +1619,24 @@ function learnSpellFromScroll(bagIdx) {
     alert('💨 Проверка Интеллекта (' + roll + ' vs КС 10) — Руны рассыпались в пыль, заклинание не удалось переписать.');
   }
   saveAll(); renderAllTabs();
-}    
+}  
+function openWorldBackpack() {
+  window._openedBagFromWorld = true;
+  openMenuSub('guildHub');
+  const invBtn = document.querySelector('.nav-tab[onclick*="tabInv"]');
+  switchTab('tabInv', invBtn);
+  const retBar = document.getElementById('worldCampReturnBar');
+  if (retBar) retBar.style.display = 'block';
+  const navTabs = document.querySelector('#guildHub .nav-tabs');
+  if (navTabs) navTabs.style.display = 'none';
+}
+
+function returnFromBackpackToWorld() {
+  window._openedBagFromWorld = false;
+  const retBar = document.getElementById('worldCampReturnBar');
+  if (retBar) retBar.style.display = 'none';
+  const navTabs = document.querySelector('#guildHub .nav-tabs');
+  if (navTabs) navTabs.style.display = 'flex';
+  openMenuSub('screenWorld');
+  if (typeof updateWorldUI === 'function') updateWorldUI();
+}  

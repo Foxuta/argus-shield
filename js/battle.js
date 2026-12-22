@@ -717,7 +717,7 @@ function drawIsoArena() {
   const bgImg = getArenaBgImage(battleState.biome);
   if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
     ctx.drawImage(bgImg, 0, 0, W, H);
-    ctx.fillStyle = 'rgba(10, 12, 16, 0.25)';
+    ctx.fillStyle = 'rgba(10, 12, 16, 0.10)';
     ctx.fillRect(0, 0, W, H);
   } else {
     const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 30, W * 0.5, H * 0.5, W * 0.65);
@@ -926,10 +926,15 @@ function drawIsoArena() {
         ctx.beginPath(); ctx.arc(0, 0, occ.isAlpha ? 27 : 23, 0, Math.PI * 2); ctx.lineWidth = occ.isAlpha ? 4.5 : 3.5;
         ctx.strokeStyle = occ === cur ? '#f5d376' : isTarget ? '#ff3b3b' : occ.isAlpha ? '#f97316' : occ.side === 'ally' ? '#3b82f6' : 'rgba(239,68,68,0.6)';
         ctx.stroke(); ctx.restore();
-
+        if (!battleState.light && occ.side === 'enemy') {
+      ctx.filter = 'grayscale(100%) brightness(0.28)';
+    } else if (!battleState.light && occ.side === 'ally') {
+      ctx.filter = 'drop-shadow(0 0 8px rgba(255, 225, 130, 0.7))';
+    }
         const spKey = getUnitSpriteKey(occ);
         const sp = spKey ? getCleanUnitSprite(spKey) : null;
         ctx.save();
+
         if (occ.prone) { ctx.translate(drawX, drawY); ctx.rotate(Math.PI / 2); ctx.translate(-drawX, -drawY); }
         if (tiltAngle) { ctx.translate(drawX, drawY + 8); ctx.rotate(tiltAngle); ctx.translate(-drawX, -drawY - 8); }
         if (flashHit) { ctx.filter = 'brightness(1.85) sepia(0.4)'; }
@@ -975,7 +980,7 @@ function drawIsoArena() {
     ctx.restore();
   });
 
-  if (!battleState.light) { ctx.fillStyle = 'rgba(6, 9, 18, 0.52)'; ctx.fillRect(0, 0, W, H); }
+  if (!battleState.light) { ctx.fillStyle = 'rgba(6, 9, 18, 0.08)'; ctx.fillRect(0, 0, W, H); }
   vfxList.forEach(v => {
     const p1 = hexToScreen(v.gx, v.gy);
     if (v.t < 0.35 && v.kind !== 'shot') return;
