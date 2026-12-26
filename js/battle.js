@@ -435,7 +435,7 @@ function getArenaPropImg(name) {
       const st = [0, w - 1, (h - 1) * w, h * w - 1];
       const bgR = d[0], bgG = d[1], bgB = d[2];
       const cornerMax = Math.max(bgR, bgG, bgB);
-      const isCornerDark = cornerMax < 45;
+      const isCornerDark = cornerMax < 65;
       const isCornerLight = Math.min(bgR, bgG, bgB) > 200;
       while (st.length) {
         const p = stackPop(st);
@@ -615,7 +615,7 @@ function buildAllyUnits() {
         id: p.id, isHero: false, allyRef: p, name: p.name, side: 'ally',
         gx: 0, gy: idx === 0 ? 1 : (idx === 1 ? 3 : 4),
         hp: p.hp, maxHp: p.maxHp, ap: 2, maxAp: 2, ac: 12, defBonus: 0, prone: false, debuffs: {}, dmg: 3,
-        range: p.cls === 'Следопыт' ? 4 : p.cls === 'Маг' ? 3 : 1,
+        range: (p.cls === 'Следопыт' || p.cls === 'Маг') ? 4 : 1,
         icon: p.icon || '⚔️',
         skills: [{ name: p.skill, desc: p.skillDesc, range: p.range || 1, dmg: p.dmg || 4, heal: p.heal || 0, cdMax: p.cdMax || 2, cd: 0, lvl: p.skillLvl || 1, xp: p.skillXp || 0 }]
       });
@@ -772,7 +772,7 @@ function drawIsoArena() {
         }
       } else if (cell === 2) {
         const pImg = getArenaPropImg('bush');
-        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
+        if (pImg instanceof HTMLCanvasElement) {
           ctx.drawImage(pImg, sx - 25, sy - 36, 125, 108);
         } else {
           ctx.save();
@@ -788,7 +788,7 @@ function drawIsoArena() {
         }
       } else if (cell === 4) {
         const pImg = getArenaPropImg('chest');
-        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
+        if (pImg instanceof HTMLCanvasElement) {
           ctx.drawImage(pImg, sx - 22, sy - 26, 44, 38);
         } else {
           ctx.save();
@@ -801,7 +801,7 @@ function drawIsoArena() {
         }
       } else if (cell === 5) {
         const pImg = getArenaPropImg('skeleton');
-        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
+        if (pImg instanceof HTMLCanvasElement) {
           ctx.drawImage(pImg, sx - 26, sy - 24, 52, 40);
         } else {
           ctx.save();
@@ -813,7 +813,7 @@ function drawIsoArena() {
         }
       } else if (cell === 6) {
         const pImg = getArenaPropImg('bones');
-        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
+        if (pImg instanceof HTMLCanvasElement) {
           ctx.drawImage(pImg, sx - 26, sy - 26, 52, 42);
         } else {
           ctx.save();
@@ -827,7 +827,7 @@ function drawIsoArena() {
     }
       } else if (cell === 7) {
         const pImg = getArenaPropImg('log');
-        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
+        if (pImg instanceof HTMLCanvasElement) {
           ctx.drawImage(pImg, sx - 28, sy - 52, 210, 105);
         } else {
           ctx.save();
@@ -1081,6 +1081,10 @@ function drawIsoArena() {
 function renderBattleHud() {
   const hUnit = battleState.units.find(u => u.isHero);
   if (hUnit) hero.hp = hUnit.hp;
+  const topRes = document.getElementById('topResources');
+const timeStr = (typeof TIMES_OF_DAY !== 'undefined' && worldState) ? TIMES_OF_DAY[worldState.timeSlot || 0] : 'День';
+const infShort = hero.infection ? (' | 🤢 Инф: ' + hero.infection.daysLeft + 'д.') : '';
+if (topRes) topRes.innerText = 'День ' + (hero.day || 1) + ' (' + timeStr + ') | HP: ' + hero.hp + '/' + hero.maxHp + ' | ' + hero.gold + ' з.' + infShort;
   const medBox = document.getElementById('partyMedallions');
   if (medBox) {
     medBox.innerHTML = '';
@@ -1198,6 +1202,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const cvs = document.getElementById('isoArena');
   if (!cvs) return;
   cvs.addEventListener('click', e => {
+    if (battleState.enemyTurnActive) return;
     const rect = cvs.getBoundingClientRect();
     const cellPos = screenToHex(((e.clientX - rect.left) / rect.width) * cvs.width, ((e.clientY - rect.top) / rect.height) * cvs.height);
     if (!cellPos) return;
@@ -1253,7 +1258,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const r1 = Math.floor(Math.random() * 20) + 1;
       const r2 = Math.floor(Math.random() * 20) + 1;
       const hasArmInf = cur.isHero && hero.infection && hero.infection.part === 'руку';
-      const roll = hasArmInf ? Math.min(r1, r2) : r1;
+      const isPointBlankRanged = atkRange > 1 && dist === 1;
+const roll = (hasArmInf || isPointBlankRanged) ? Math.min(r1, r2) : r1;
 
       const statBonus = cur.isHero ? Math.max(hero.stats['Сила'] || 0, hero.stats['Ловкость'] || 0, hero.stats['Интеллект'] || 0) : 2;
       const wpnPassive = cur.isHero ? Math.floor(getPassiveLevel(cur.wpnType || 'oneHand') / 2) : 0;
@@ -1387,186 +1393,208 @@ function checkBattleVictory() {
   }
 }
 
-function endBattleRound() {
-  battleState.round++;
-  document.getElementById('fighterSkillPopup').style.display = 'none';
-  processStartOfRoundZonesAndAuras();
-  const enemies = battleState.units.filter(u => u.side === 'enemy' && u.hp > 0);
-  enemies.forEach(en => {
-    en.ap = en.maxAp || 2;
-    if (en.lungeCd > 0) en.lungeCd--;
-    if (en.trait === 'regen' && en.hp < en.maxHp) {
-      if (en.regenBlocked > 0) {
-        en.regenBlocked--;
-        addExpLog('sys', '🔥 Ожог мешает ' + en.name + ' регенерировать в этом раунде!');
-      } else {
-        en.hp = Math.min(en.maxHp, en.hp + 3);
-        addExpLog('sys', en.name + ' регенерирует +3 HP!');
+
+const battleSleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function endBattleRound() {
+  if (!battleState.active || battleState.enemyTurnActive) return;
+  battleState.enemyTurnActive = true;
+  try {
+    battleState.round++;
+    document.getElementById('fighterSkillPopup').style.display = 'none';
+    processStartOfRoundZonesAndAuras();
+    const enemies = battleState.units.filter(u => u.side === 'enemy' && u.hp > 0);
+    for (const en of enemies) {
+      if (!battleState.active || en.hp <= 0) continue;
+      en.ap = en.maxAp || 2;
+      if (en.lungeCd > 0) en.lungeCd--;
+      if (en.trait === 'regen' && en.hp < en.maxHp) {
+        if (en.regenBlocked > 0) {
+          en.regenBlocked--;
+          addExpLog('sys', '🔥 Ожог мешает ' + en.name + ' регенерировать в этом раунде!');
+        } else {
+          en.hp = Math.min(en.maxHp, en.hp + 3);
+          addExpLog('sys', en.name + ' регенерирует +3 HP!');
+        }
       }
-    }
-    if (en.aggressiveRush && en.ap > 0) {
-      const aliveAllies = battleState.units.filter(u => u.side === 'ally' && u.hp > 0);
-      if (aliveAllies.length) {
-        let nearA = aliveAllies[0], minD = 99;
-        aliveAllies.forEach(a => { const d = hexDist(en.gx, en.gy, a.gx, a.gy); if (d < minD) { minD = d; nearA = a; } });
-        if (minD > 1) {
-          for (let r = 0; r < HEX_ROWS; r++) {
-            for (let c = 0; c < HEX_COLS; c++) {
-              if (!isHexBlocked(r, c) && !battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0) && hexDist(en.gx, en.gy, c, r) === 1 && hexDist(c, r, nearA.gx, nearA.gy) < minD) {
-                en.gx = c; en.gy = r;
-                addExpLog('sys', '⚡ ' + en.name + ' совершает Агрессивный рывок вперёд!');
-                r = HEX_ROWS; break;
+      if (en.aggressiveRush && en.ap > 0) {
+        const aliveAllies = battleState.units.filter(u => u.side === 'ally' && u.hp > 0);
+        if (aliveAllies.length) {
+          let nearA = aliveAllies[0], minD = 99;
+          aliveAllies.forEach(a => { const d = hexDist(en.gx, en.gy, a.gx, a.gy); if (d < minD) { minD = d; nearA = a; } });
+          if (minD > 1) {
+            for (let r = 0; r < HEX_ROWS; r++) {
+              for (let c = 0; c < HEX_COLS; c++) {
+                if (!isHexBlocked(r, c) && !battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0) && hexDist(en.gx, en.gy, c, r) === 1 && hexDist(c, r, nearA.gx, nearA.gy) < minD) {
+                  en.gx = c; en.gy = r;
+                  addExpLog('sys', '⚡ ' + en.name + ' совершает Агрессивный рывок вперёд!');
+                  drawIsoArena();
+                  await battleSleep(420);
+                  r = HEX_ROWS; break;
+                }
               }
             }
           }
         }
       }
-    }
-    while (en.ap > 0) {
-      const aliveAllies = battleState.units.filter(u => u.side === 'ally' && u.hp > 0);
-      if (!aliveAllies.length) break;
-      let target = aliveAllies[0], bestD = 99;
-      aliveAllies.forEach(a => {
-        const d = hexDist(en.gx, en.gy, a.gx, a.gy);
-        if (d < bestD) { bestD = d; target = a; }
-      });
-      if (executeSpecialEnemyAbility(en, target)) {
+      while (en.ap > 0 && battleState.active) {
+        const aliveAllies = battleState.units.filter(u => u.side === 'ally' && u.hp > 0);
+        if (!aliveAllies.length) break;
+        let target = aliveAllies[0], bestD = 99;
+        aliveAllies.forEach(a => {
+          const d = hexDist(en.gx, en.gy, a.gx, a.gy);
+          if (d < bestD) { bestD = d; target = a; }
+        });
+        if (executeSpecialEnemyAbility(en, target)) {
+          en.ap = 0;
+          renderBattleHud(); drawIsoArena();
+          await battleSleep(800);
+          break;
+        }
+        let usedPounce = false;
+        if (en.isWolf && bestD === 2 && en.ap === 2 && !en.lungeCd) {
+          let landHex = null;
+          for (let r = 0; r < HEX_ROWS; r++) {
+            for (let c = 0; c < HEX_COLS; c++) {
+              if (isHexBlocked(r, c) || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
+              if (hexDist(en.gx, en.gy, c, r) === 1 && hexDist(c, r, target.gx, target.gy) === 1) {
+                landHex = { c, r }; break;
+              }
+            }
+            if (landHex) break;
+          }
+          if (landHex) {
+            en.gx = landHex.c; en.gy = landHex.r;
+            en.lungeCd = 2; usedPounce = true; bestD = 1;
+            addExpLog('sys', '🐺 ' + en.name + ' совершает «Наскок» на ' + target.name + '!');
+            drawIsoArena();
+            await battleSleep(380);
+          }
+        }
+        if (bestD > en.range) {
+          let bestHex = null, minD = bestD;
+          for (let r = 0; r < HEX_ROWS; r++) {
+            for (let c = 0; c < HEX_COLS; c++) {
+              if (isHexBlocked(r, c) || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
+              if (hexDist(en.gx, en.gy, c, r) === 1) {
+                const d2 = hexDist(c, r, target.gx, target.gy);
+                if (d2 <= minD) { minD = d2; bestHex = { c, r }; }
+              }
+            }
+          }
+          if (bestHex) {
+            en.gx = bestHex.c; en.gy = bestHex.r; en.ap--;
+            drawIsoArena(); await battleSleep(420);
+            continue;
+          } else break;
+        }
         en.ap = 0;
-        break;
-      }
-      let usedPounce = false;
-      if (en.isWolf && bestD === 2 && en.ap === 2 && !en.lungeCd) {
-        let landHex = null;
-        for (let r = 0; r < HEX_ROWS; r++) {
-          for (let c = 0; c < HEX_COLS; c++) {
-            if (isHexBlocked(r, c) || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
-            if (hexDist(en.gx, en.gy, c, r) === 1 && hexDist(c, r, target.gx, target.gy) === 1) {
-              landHex = { c, r }; break;
-            }
-          }
-          if (landHex) break;
-        }
-        if (landHex) {
-          en.gx = landHex.c; en.gy = landHex.r;
-          en.lungeCd = 2; usedPounce = true; bestD = 1;
-          addExpLog('sys', '🐺 ' + en.name + ' совершает «Наскок» на ' + target.name + '!');
-        }
-      }
-      if (bestD > en.range) {
-        let bestHex = null, minD = bestD;
-        for (let r = 0; r < HEX_ROWS; r++) {
-          for (let c = 0; c < HEX_COLS; c++) {
-            if (isHexBlocked(r, c) || battleState.units.some(u => u.gx === c && u.gy === r && u.hp > 0)) continue;
-            if (hexDist(en.gx, en.gy, c, r) === 1) {
-              const d2 = hexDist(c, r, target.gx, target.gy);
-              if (d2 <= minD) { minD = d2; bestHex = { c, r }; }
-            }
-          }
-        }
-        if (bestHex) { en.gx = bestHex.c; en.gy = bestHex.r; en.ap--; continue; }
-        else break;
-      }
-      en.ap = 0;
-      const packAlly = en.isWolf && battleState.units.some(u => u !== en && u.isWolf && u.hp > 0 && hexDist(u.gx, u.gy, target.gx, target.gy) <= 1);
-      const inSmoke = (battleState.zones || new Array()).some(z => z.type === 'smoke' && ((z.gx === target.gx && z.gy === target.gy) || (z.gx === en.gx && z.gy === en.gy)));
-      const smokePen = inSmoke ? ((en.range || 1) > 1 ? -4 : -2) : 0;
-      const hasAdv = packAlly || target.prone || target.grappled;
-      const r1 = Math.floor(Math.random() * 20) + 1;
-      const r2 = Math.floor(Math.random() * 20) + 1;
-      const rawRoll = hasAdv ? Math.max(r1, r2) : r1;
-const hitBonus = (en.pb || 2) + (en.strMod != null ? en.strMod : 2) + (en.auraHitBonus || 0) + (usedPounce ? 1 : 0) + smokePen - (en.stinkDebuff ? 2 : 0);
-      const roll = rawRoll + hitBonus;
-      if (!target.debuffs) target.debuffs = {};
-      const effAc = (target.isHero ? getHeroAc().total : target.ac) + (target.defBonus || 0);
-      if (roll >= effAc) {
-        triggerRustyFriendOnAttack(en);
-        triggerUnitAnim(en, usedPounce ? 'pounce' : 'bite', target.gx, target.gy);
-        if (usedPounce) triggerScreenShake(6, 0.25);
-        const enAtk = calcAttackDamage(en, (en.range || 1) > 1, rawRoll === 20);
-        const rawDmg = enAtk.total + (usedPounce ? 1 : 0);
-        const dmg = modifyIncomingDamageDnd(target, rawDmg, 'phys', (en.range || 1) > 1);
-        if (typeof playSfx === 'function') playSfx((en.range || 1) > 1 ? 'bow' : 'hit');
-        target.hp = Math.max(0, target.hp - dmg);
-        if (target.isHero) hero.hp = target.hp;
-        else if (target.allyRef) target.allyRef.hp = target.hp;
-        addFloatingText(target.gx, target.gy, '-' + dmg, '#ff4444');
-        let extraTxt = (packAlly ? ' [Тактика стаи!]' : '') + ' (' + enAtk.breakdown + ')';
-        if (en.isLeech && !en.leechTargetId) {
-          en.leechTargetId = target.id;
-          target.grappled = true;
-          extraTxt += ' 🩸 Пиявка намертво присосалась!';
-        }
-        if ((usedPounce || en.isGator) && !target.grappled) {
-          const athlSave = rollDice(20, 1) + (target.isHero ? ((hero.stats['Сила'] || 0) + getPassiveLevel('athletics')) : (target.str || 1));
-          const dcGrab = getMonsterSaveDc(en, 'strMod');
-          if (athlSave < dcGrab) {
-            if (usedPounce) target.prone = true;
+        const packAlly = en.isWolf && battleState.units.some(u => u !== en && u.isWolf && u.hp > 0 && hexDist(u.gx, u.gy, target.gx, target.gy) <= 1);
+        const inSmoke = (battleState.zones || new Array()).some(z => z.type === 'smoke' && ((z.gx === target.gx && z.gy === target.gy) || (z.gx === en.gx && z.gy === en.gy)));
+        const smokePen = inSmoke ? ((en.range || 1) > 1 ? -4 : -2) : 0;
+        const hasAdv = packAlly || target.prone || target.grappled;
+        const r1 = Math.floor(Math.random() * 20) + 1;
+        const r2 = Math.floor(Math.random() * 20) + 1;
+        const rawRoll = hasAdv ? Math.max(r1, r2) : r1;
+        const hitBonus = (en.pb || 2) + (en.strMod != null ? en.strMod : 2) + (en.auraHitBonus || 0) + (usedPounce ? 1 : 0) + smokePen - (en.stinkDebuff ? 2 : 0);
+        const roll = rawRoll + hitBonus;
+        if (!target.debuffs) target.debuffs = {};
+        const effAc = (target.isHero ? getHeroAc().total : target.ac) + (target.defBonus || 0);
+        if (roll >= effAc) {
+          triggerRustyFriendOnAttack(en);
+          triggerUnitAnim(en, usedPounce ? 'pounce' : ((en.range || 1) > 1 ? 'shot' : 'bite'), target.gx, target.gy);
+          if (usedPounce) triggerScreenShake(6, 0.25);
+          const enAtk = calcAttackDamage(en, (en.range || 1) > 1, rawRoll === 20);
+          const rawDmg = enAtk.total + (usedPounce ? 1 : 0);
+          const dmg = modifyIncomingDamageDnd(target, rawDmg, 'phys', (en.range || 1) > 1);
+          if (typeof playSfx === 'function') playSfx((en.range || 1) > 1 ? 'bow' : 'hit');
+          target.hp = Math.max(0, target.hp - dmg);
+          if (target.isHero) hero.hp = target.hp;
+          else if (target.allyRef) target.allyRef.hp = target.hp;
+          addFloatingText(target.gx, target.gy, '-' + dmg, '#ff4444');
+          let extraTxt = (packAlly ? ' [Тактика стаи!]' : '') + ' (' + enAtk.breakdown + ')';
+          if (en.isLeech && !en.leechTargetId) {
+            en.leechTargetId = target.id;
             target.grappled = true;
-            en.grabbedTargetId = target.id;
-            extraTxt += ' 💥 Схвачен (на следующий ход потащит)!';
-          } else if (target.isHero) gainPassiveXp('athletics', 1);
-        }
-        if (en.isWolf || en.isUndead) {
-          if (en.isWolf && Math.random() < 0.35 && !target.debuffs.bleed) { target.debuffs.bleed = 3; extraTxt += ' 🩸 Кровотечение!'; }
-          const infChance = en.isAlpha ? 0.20 : (en.isUndead ? 0.15 : 0.10);
-          if (Math.random() < infChance && target.isHero && !hero.infection) {
-            const part = Math.random() < 0.5 ? 'руку' : 'ногу';
-            hero.infection = { part, daysLeft: 3 };
-            extraTxt += ' 🤢 Инфекция (поражена ' + part + ', 3 дн. — срочно в Храм)!';
+            extraTxt += ' 🩸 Пиявка намертво присосалась!';
           }
+          if ((usedPounce || en.isGator) && !target.grappled) {
+            const athlSave = rollDice(20, 1) + (target.isHero ? ((hero.stats['Сила'] || 0) + getPassiveLevel('athletics')) : (target.str || 1));
+            const dcGrab = getMonsterSaveDc(en, 'strMod');
+            if (athlSave < dcGrab) {
+              if (usedPounce) target.prone = true;
+              target.grappled = true;
+              en.grabbedTargetId = target.id;
+              extraTxt += ' 💥 Схвачен (на следующий ход потащит)!';
+            } else if (target.isHero) gainPassiveXp('athletics', 1);
+          }
+          if (en.isWolf || en.isUndead) {
+            if (en.isWolf && Math.random() < 0.35 && !target.debuffs.bleed) { target.debuffs.bleed = 3; extraTxt += ' 🩸 Кровотечение!'; }
+            const infChance = en.isAlpha ? 0.20 : (en.isUndead ? 0.15 : 0.10);
+            if (Math.random() < infChance && target.isHero && !hero.infection) {
+              const part = Math.random() < 0.5 ? 'руку' : 'ногу';
+              hero.infection = { part, daysLeft: 3 };
+              extraTxt += ' 🤢 Инфекция (поражена ' + part + ', 3 дн. — срочно в Храм)!';
+            }
+          }
+          addExpLog('gm', '⚠️ ' + en.name + ' атакует ' + target.name + ' (-' + dmg + ' HP)!' + extraTxt);
+        } else {
+          if (target.isHero) {
+            if (hero.equipped && hero.equipped.offHand) gainPassiveXp('shield', 1);
+            else gainPassiveXp('dodge', 1);
+          }
+          addFloatingText(target.gx, target.gy, 'Блок!', '#60a5fa');
+          if (typeof playSfx === 'function') playSfx('block');
+          addExpLog('gm', en.name + ' атакует ' + target.name + ', но защита держит удар (' + roll + ' vs КД ' + effAc + ')!');
         }
-        addExpLog('gm', '⚠️ ' + en.name + ' атакует ' + target.name + ' (-' + dmg + ' HP)!' + extraTxt);
-      } else {
-        if (target.isHero) {
-          if (hero.equipped && hero.equipped.offHand) gainPassiveXp('shield', 1);
-          else gainPassiveXp('dodge', 1);
-        }
-        addFloatingText(target.gx, target.gy, 'Блок!', '#60a5fa');
-        if (typeof playSfx === 'function') playSfx('block');
-        addExpLog('gm', en.name + ' атакует ' + target.name + ', но защита держит удар (' + roll + ' vs КД ' + effAc + ')!');
+        renderBattleHud(); drawIsoArena();
+        await battleSleep(800);
       }
     }
-  });
-  battleState.units.forEach(u => {
-    if (u.side === 'ally' && u.hp > 0) {
-      if (!u.debuffs) u.debuffs = {};
-      u.ap = u.maxAp; u.defBonus = 0; u.stinkDebuff = 0;
-      if (u.fracture) u.ap = Math.max(1, u.ap - 1);
-      if (u.debuffs.burn > 0) {
-        u.hp = Math.max(0, u.hp - 2);
-        if (u.isHero) hero.hp = u.hp; else if (u.allyRef) u.allyRef.hp = u.hp;
-        u.debuffs.burn--;
-        addFloatingText(u.gx, u.gy, '-2 (Огонь)', '#f97316');
-        addExpLog('sys', '🔥 ' + u.name + ' горит и теряет 2 HP!');
+    battleState.units.forEach(u => {
+      if (u.side === 'ally' && u.hp > 0) {
+        if (!u.debuffs) u.debuffs = {};
+        u.ap = u.maxAp; u.defBonus = 0; u.stinkDebuff = 0;
+        if (u.fracture) u.ap = Math.max(1, u.ap - 1);
+        if (u.debuffs.burn > 0) {
+          u.hp = Math.max(0, u.hp - 2);
+          if (u.isHero) hero.hp = u.hp; else if (u.allyRef) u.allyRef.hp = u.hp;
+          u.debuffs.burn--;
+          addFloatingText(u.gx, u.gy, '-2 (Огонь)', '#f97316');
+          addExpLog('sys', '🔥 ' + u.name + ' горит и теряет 2 HP!');
+        }
+        if (u.debuffs.poison > 0) {
+          u.hp = Math.max(0, u.hp - 1);
+          if (u.isHero) hero.hp = u.hp; else if (u.allyRef) u.allyRef.hp = u.hp;
+          u.debuffs.poison--;
+          addFloatingText(u.gx, u.gy, '-1 (Яд)', '#84cc16');
+          addExpLog('sys', '🧪 ' + u.name + ' страдает от яда (-1 HP)!');
+        }
+        if (u.debuffs.bleed > 0) {
+          u.hp = Math.max(0, u.hp - 1);
+          if (u.isHero) hero.hp = u.hp; else if (u.allyRef) u.allyRef.hp = u.hp;
+          u.debuffs.bleed--;
+          addFloatingText(u.gx, u.gy, '-1 (Кровь)', '#dc2626');
+          addExpLog('sys', '🩸 ' + u.name + ' теряет 1 HP от кровотечения!');
+        }
+        if (u.debuffs.rabies > 0) {
+          u.ap = Math.max(1, u.ap - 1);
+          u.debuffs.rabies--;
+          addExpLog('sys', '🌀 ' + u.name + ' в приступе бешенства (-1 ОД)!');
+        }
+        (u.skills || new Array()).forEach(sk => { if (sk.cd > 0) sk.cd--; });
       }
-      if (u.debuffs.poison > 0) {
-        u.hp = Math.max(0, u.hp - 1);
-        if (u.isHero) hero.hp = u.hp; else if (u.allyRef) u.allyRef.hp = u.hp;
-        u.debuffs.poison--;
-        addFloatingText(u.gx, u.gy, '-1 (Яд)', '#84cc16');
-        addExpLog('sys', '🧪 ' + u.name + ' страдает от яда (-1 HP)!');
-      }
-      if (u.debuffs.bleed > 0) {
-        u.hp = Math.max(0, u.hp - 1);
-        if (u.isHero) hero.hp = u.hp; else if (u.allyRef) u.allyRef.hp = u.hp;
-        u.debuffs.bleed--;
-        addFloatingText(u.gx, u.gy, '-1 (Кровь)', '#dc2626');
-        addExpLog('sys', '🩸 ' + u.name + ' теряет 1 HP от кровотечения!');
-      }
-      if (u.debuffs.rabies > 0) {
-        u.ap = Math.max(1, u.ap - 1);
-        u.debuffs.rabies--;
-        addExpLog('sys', '🌀 ' + u.name + ' в приступе бешенства (-1 ОД)!');
-      }
-      (u.skills || new Array()).forEach(sk => { if (sk.cd > 0) sk.cd--; });
-    }
-  });
-  const firstAlive = battleState.units.findIndex(u => u.side === 'ally' && u.hp > 0);
-  battleState.activeUnitIdx = firstAlive !== -1 ? firstAlive : 0;
-  if (handleAllyDeathAndSwitch()) return;
-  addExpLog('sys', '--- Раунд ' + battleState.round + '. Ход вашего отряда ---');  
-  renderBattleHud(); drawIsoArena(); saveAll();
+    });
+    const firstAlive = battleState.units.findIndex(u => u.side === 'ally' && u.hp > 0);
+    battleState.activeUnitIdx = firstAlive !== -1 ? firstAlive : 0;
+    if (handleAllyDeathAndSwitch()) return;
+    addExpLog('sys', '--- Раунд ' + battleState.round + '. Ход вашего отряда ---');  
+    renderBattleHud(); drawIsoArena(); saveAll();
+  } finally {
+    battleState.enemyTurnActive = false;
+  }
 }
+         
 function retreatFromBattle() {
   if (hero.hp <= 0) hero.hp = 1;
   battleState.active = false;

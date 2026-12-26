@@ -205,6 +205,11 @@ function finishCreation(withTest) {
 
   questBoard = []; activeQuest = null; contractOffer = null;
   worldState = { px: 71, py: 76, timeSlot: 0, fogCleared: [{ x: 71, y: 76, r: 18 }], history: [], masterTravelMode: true, currentScreen: 'guildHub', currentTab: 'tabHero' };
+  if (battleState) battleState.history = [];
+  ['tavernChat', 'worldLog', 'expLog'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '';
+  });
   ensureQuestBoard();
   saveAll();
   if (withTest) { testIdx = 0; openMenuSub('screenTest'); renderQuestion(); }
@@ -936,14 +941,18 @@ function updateWorldUI() {
   const isMasterOn = worldState.masterTravelMode !== false;
   const isExpanded = document.getElementById('screenWorld')?.classList.contains('log-expanded');
   const qTxt = activeQuest ? (activeQuest.currentKills + '/' + activeQuest.targetKills) : 'Нет';
+  const foodColor = hero.food <= 20 ? '#ff6b6b' : hero.food <= 45 ? '#facc15' : '#6ee7a8';
+  const waterColor = hero.water <= 20 ? '#ff6b6b' : hero.water <= 45 ? '#facc15' : '#38bdf8';
+  const needSupplies = hero.food <= 30 || hero.water <= 30 || hero.hp < hero.maxHp * 0.6;
   document.getElementById('worldBars').innerHTML =
     '<span class="exp-pill">Время: <b>' + timeStr + '</b></span>' +
-    '<span class="exp-pill">🍖 <b>' + hero.food + '%</b> | 💧 <b>' + hero.water + '%</b></span>' +
+    '<span class="exp-pill" style="border-color:' + foodColor + '; color:' + foodColor + ';">🍖 Сытость: <b>' + hero.food + '%</b></span>' +
+    '<span class="exp-pill" style="border-color:' + waterColor + '; color:' + waterColor + ';">💧 Вода: <b>' + hero.water + '%</b></span>' +
     '<span class="exp-pill">Контракт: <b>' + qTxt + '</b></span>' +
+    '<button class="btn ' + (needSupplies ? 'btn-red' : 'btn-gold') + '" style="padding:4px 9px; font-size:11px; font-weight:bold;" onclick="openWorldBackpack()">🎒 Рюкзак' + (needSupplies ? ' (!)' : '') + '</button>' +
     '<button class="btn" style="padding:3px 8px; font-size:11px; margin-left:auto;" onclick="toggleWorldLogExpand()">' + (isExpanded ? '🗺️ Карта' : '📖 На весь экран') + '</button>' +
     '<button class="btn ' + (isMasterOn ? 'btn-gold' : '') + '" style="padding:3px 8px; font-size:11px;" onclick="toggleMasterTravelMode()">🎭 Мастер: ' + (isMasterOn ? 'ВКЛ' : 'ВЫКЛ') + '</button>';
 }
-
 function addWorldLog(cls, text) { 
   const log = document.getElementById('worldLog');
   if (!log) return;

@@ -55,7 +55,7 @@ const CLASSES = [
       { id: 'aim_shot', name: 'Меткий выстрел', desc: 'Выстрел из лука (дист. 5, 1к8 + Лов), игнорирующий укрытия.', range: 5, dice: 8, stat: 'Ловкость', ignoreCover: true, cdMax: 2 },
       { id: 'backstab', name: 'Удар в спину из тени', desc: 'Удар клинком с преимуществом (+1к6 урона, если цель рядом с союзником).', range: 1, dice: 6, bonusDice: 6, stat: 'Ловкость', cdMax: 2 },
       { id: 'set_trap', name: 'Постановка капкана', desc: 'Устанавливает охотничий капкан на соседний гекс без расхода предметов.', range: 1, isTrapSkill: true, cdMax: 3 },
-      { id: 'smoke_veil', name: 'Дымовая завеса', desc: 'Создаёт облако дыма на 2 раунда вокруг отряда (укрытие от стрелков).', range: 3, isSmokeSkill: true, cdMax: 3 },
+      { id: 'smoke_veil', name: 'Дымовая завеса', desc: 'Создаёт облако дыма на 2 раунда вокруг отряда (укрытие от стрелков).', range: 4, isSmokeSkill: true, cdMax: 3 },
       { id: 'scout_sense', name: 'Чутьё следопыта (Пассивка)', desc: 'Пассивно: +2 к Восприятию и Скрытности, увеличенный обзор на карте мира.', isPassive: true, passiveId: 'scout_sense' }
     ]
   },
@@ -86,8 +86,8 @@ const CLASSES = [
       { name: 'Факел (2 шт.)', type: 'torch', count: 2, cost: 2 }
     ],
     poolSkills: [
-      { id: 'flash_bomb', name: 'Ослепляющая вспышка', desc: 'Ослепляет врага на дист. 3 гекса (помеха на атаки на 2 раунда).', range: 3, blind: 2, cdMax: 2 },
-      { id: 'alch_bomb', name: 'Алхимическая бомба', desc: 'Бросок зажигательной склянки (дист. 3, 1к6 урона + поджог цели).', range: 3, dice: 6, burn: 2, stat: 'Интеллект', cdMax: 3 },
+      { id: 'flash_bomb', name: 'Ослепляющая вспышка', desc: 'Ослепляет врага на Дист. 4 гекса (помеха на атаки на 2 раунда).', range: 4, blind: 2, cdMax: 2 },
+      { id: 'alch_bomb', name: 'Алхимическая бомба', desc: 'Бросок зажигательной склянки (Дист. 4, 1к6 урона + поджог цели).', range: 4, dice: 6, burn: 2, stat: 'Интеллект', cdMax: 3 },
       { id: 'field_repair', name: 'Полевая закалка брони', desc: 'Укрепляет доспехи союзника вблизи: +2 КД на 2 раунда.', range: 1, acBuff: 2, cdMax: 3 },
       { id: 'field_medic', name: 'Полевой лекарь', desc: 'Перевязывает союзника вплотную на 1к6 + Инт HP и снимает кровотечение.', range: 1, healDice: 6, stat: 'Интеллект', cdMax: 2 },
       { id: 'master_crafter', name: 'Секрет мастера (Пассивка)', desc: 'Пассивно: скидка 20% в кузне и +2 HP к эффективности всех зелий и бинтов.', isPassive: true, passiveId: 'master_crafter' }
@@ -159,9 +159,9 @@ const CLASS_SCHOOLS = {
       id: 'dark', name: '🌑 тёмная магия',
       desc: 'Тёмные проклятия, вытягивание жизни и ужас бездны. Тратит 1 ячейку магии за заклинание.',
       skills: [
-        { id: 'life_drain', name: 'Похищение жизни', desc: '1 ячейка • Дист. 3: 1к8 + Инт урона, восстанавливает Магу половину нанесённого урона.', range: 3, dice: 8, drain: true, slotCost: 1, stat: 'Интеллект' },
+        { id: 'life_drain', name: 'Похищение жизни', desc: '1 ячейка • Дист. 4: 1к8 + Инт урона, восстанавливает Магу половину нанесённого урона.', range: 4, dice: 8, drain: true, slotCost: 1, stat: 'Интеллект' },
         { id: 'curse_weakness', name: 'Проклятие слабости', desc: '1 ячейка • Дист. 4: цель бьёт с помехой и получает +2 к входящему урону на 2 раунда.', range: 4, curse: 2, slotCost: 1 },
-        { id: 'abyss_fear', name: 'Ужас бездны', desc: '1 ячейка • Дист. 3: спасбросок Мудрости или враг в панике пропускает атаку.', range: 3, fearTarget: true, slotCost: 1 },
+        { id: 'abyss_fear', name: 'Ужас бездны', desc: '1 ячейка • Дист. 4: спасбросок Мудрости или враг в панике пропускает атаку.', range: 4, fearTarget: true, slotCost: 1 },
         { id: 'bone_armor', name: 'Костяной панцирь', desc: '1 ячейка • +2 КД и возврат 2 HP врагу при атаке в ближнем бою.', range: 0, acBuff: 2, thorns: 2, slotCost: 1 },
         { id: 'dark_bolt', name: 'Тёмная стрела', desc: '1 ячейка • Дист. 5: 1к10 + Инт тёмной энергией, блокирует лечение цели на 2 раунда.', range: 5, dice: 10, antiHeal: 2, slotCost: 1, stat: 'Интеллект' }
       ]
@@ -191,11 +191,11 @@ const PASSIVE_SKILLS_DB = [
 const MONSTERS_DB = [
   { id: 'marauder', name: 'Мародёр', sprite: 'marauder', icon: '🗡️', rank: 0, hp: 14, ac: 12, pb: 2, strMod: 2, dexMod: 1, conMod: 1, dice: 6, range: 1, isHumanoid: true, biomes: ['road', 'forest'], loot: { name: 'Вещмешок мародёра', cost: 6, type: 'material' } },
   { id: 'marauder_archer', name: 'Мародёр-лучник', sprite: 'marauder_archer', icon: '🏹', rank: 0, hp: 11, ac: 14, pb: 2, strMod: 0, dexMod: 3, conMod: 1, dice: 6, range: 4, isHumanoid: true, biomes: ['road', 'forest'], loot: { name: 'Вещмешок мародёра', cost: 6, type: 'material' } },
-  { id: 'marauder_mage', name: 'Мародёр-маг', sprite: 'marauder_mage', icon: '🔮', rank: 1, hp: 12, ac: 11, pb: 2, strMod: 0, dexMod: 1, intMod: 3, conMod: 1, dice: 8, range: 3, isHumanoid: true, biomes: ['road', 'ruins'], loot: { name: 'Кристалл маны', cost: 9, type: 'material' } },
+  { id: 'marauder_mage', name: 'Мародёр-маг', sprite: 'marauder_mage', icon: '🔮', rank: 1, hp: 12, ac: 11, pb: 2, strMod: 0, dexMod: 1, intMod: 3, conMod: 1, dice: 8, range: 4, isHumanoid: true, biomes: ['road', 'ruins'], loot: { name: 'Кристалл маны', cost: 9, type: 'material' } },
   { id: 'goblin_scout', name: 'Гоблин', sprite: 'goblin', icon: '🗡️', rank: 0, hp: 8, ac: 13, pb: 2, strMod: 0, dexMod: 2, conMod: 0, dice: 4, range: 1, isGoblin: true, isHumanoid: true, biomes: ['cave', 'forest', 'ruins'], loot: { name: 'Гоблинский ушной трофей', cost: 2, type: 'material' } },
   { id: 'goblin_archer', name: 'Гоблин-лучник', sprite: 'goblin_archer', icon: '🏹', rank: 0, hp: 8, ac: 13, pb: 2, strMod: 0, dexMod: 2, conMod: 0, dice: 6, range: 4, isGoblin: true, isHumanoid: true, biomes: ['cave', 'forest', 'ruins'], loot: { name: 'Отравленные наконечники', cost: 3, type: 'material' } },
   { id: 'goblin_warrior', name: 'Гоблин-воин', sprite: 'goblin_warrior', icon: '🛡️', rank: 0, hp: 13, ac: 15, pb: 2, strMod: 2, dexMod: 2, conMod: 1, dice: 6, range: 1, isGoblin: true, isHumanoid: true, hasShield: true, biomes: ['cave', 'forest', 'road'], loot: { name: 'Гоблинский ушной трофей', cost: 2, type: 'material' } },
-  { id: 'goblin_shaman', name: 'Гоблин-шаман', sprite: 'goblin_shaman', icon: '🔮', rank: 1, hp: 11, ac: 12, pb: 2, strMod: -1, dexMod: 2, intMod: 3, conMod: 0, dice: 4, range: 3, isGoblin: true, isHumanoid: true, auraBlood: true, biomes: ['cave', 'ruins', 'swamp'], loot: { name: 'Посох-тотем гоблинов', cost: 8, type: 'material' } },
+  { id: 'goblin_shaman', name: 'Гоблин-шаман', sprite: 'goblin_shaman', icon: '🔮', rank: 1, hp: 11, ac: 12, pb: 2, strMod: -1, dexMod: 2, intMod: 3, conMod: 0, dice: 4, range: 4, isGoblin: true, isHumanoid: true, auraBlood: true, biomes: ['cave', 'ruins', 'swamp'], loot: { name: 'Посох-тотем гоблинов', cost: 8, type: 'material' } },
   { id: 'hobgoblin', name: 'Хобгоблин', sprite: 'hobgoblin', icon: '🪓', rank: 1, hp: 24, ac: 15, pb: 2, strMod: 3, dexMod: 1, conMod: 2, dice: 8, range: 1, isGoblin: true, isHumanoid: true, hasRustyFriend: true, auraCommander: true, biomes: ['cave', 'ruins', 'mountain'], loot: { name: 'Клык хобгоблина', cost: 6, type: 'material' } },
   { id: 'dire_wolf', name: 'Пограничный волк', sprite: 'wolf', icon: '🐺', rank: 0, hp: 11, ac: 13, pb: 2, strMod: 2, dexMod: 2, conMod: 1, dice: 4, diceCount: 2, range: 1, isWolf: true, biomes: ['forest', 'road'], loot: { name: 'Волчья шкура', cost: 4, type: 'material' } },
   { id: 'alpha_wolf', name: 'Матёрый вожак', sprite: 'wolf_alpha', icon: '🐺', rank: 1, hp: 26, ac: 14, pb: 2, strMod: 3, dexMod: 2, conMod: 2, dice: 6, diceCount: 2, range: 1, isWolf: true, isAlpha: true, biomes: ['lair_wolf'], loot: { name: 'Шкура Матёрого вожака', cost: 10, type: 'material' } },
@@ -210,7 +210,7 @@ const MONSTERS_DB = [
   { id: 'giant_bat', name: 'Гигантская летучая мышь', sprite: 'giant_bat', icon: '🦇', rank: 0, hp: 22, ac: 13, pb: 2, strMod: 2, dexMod: 3, conMod: 0, dice: 6, range: 1, biomes: ['cave', 'mountain', 'forest'], loot: { name: 'Крыло нетопыря', cost: 3, type: 'material' } },
   { id: 'cultist', name: 'Культист Тьмы', sprite: 'cultist', icon: '🕯️', rank: 1, hp: 16, ac: 12, pb: 2, strMod: 0, dexMod: 1, wisMod: 2, conMod: 1, dice: 4, range: 1, isHumanoid: true, selfDestructHp: 3, biomes: ['ruins', 'mountain'], loot: { name: 'Медальон Тёмного Культа', cost: 8, type: 'material' } },
   { id: 'orc', name: 'Орк', sprite: 'orc', icon: '🪓', rank: 1, hp: 15, ac: 13, pb: 2, strMod: 3, dexMod: 1, conMod: 3, dice: 12, range: 1, isHumanoid: true, aggressiveRush: true, biomes: ['road', 'forest', 'mountain'], loot: { name: 'Орочьи клыки', cost: 5, type: 'material' } },
-  { id: 'necromancer', name: 'Некромант', sprite: 'necromancer', icon: '💀', rank: 2, hp: 22, ac: 12, pb: 2, strMod: 0, dexMod: 2, intMod: 4, conMod: 1, dice: 6, diceCount: 2, range: 3, isHumanoid: true, canRaiseDead: true, biomes: ['ruins', 'swamp'], loot: { name: 'Череп с рунами', cost: 15, type: 'material' } },
+  { id: 'necromancer', name: 'Некромант', sprite: 'necromancer', icon: '💀', rank: 2, hp: 22, ac: 12, pb: 2, strMod: 0, dexMod: 2, intMod: 4, conMod: 1, dice: 6, diceCount: 2, range: 4, isHumanoid: true, canRaiseDead: true, biomes: ['ruins', 'swamp'], loot: { name: 'Череп с рунами', cost: 15, type: 'material' } },
   { id: 'giant_leech', name: 'Гигантская пиявка', sprite: 'giant_leech', icon: '🪱', rank: 0, hp: 14, ac: 11, pb: 2, strMod: 2, dexMod: 1, conMod: 2, dice: 6, range: 1, isLeech: true, biomes: ['swamp', 'flooded'], loot: { name: 'Железа пиявки', cost: 4, type: 'material' } },
   { id: 'owlbear', name: 'Совомед', sprite: 'owlbear', icon: '🦉', rank: 2, hp: 42, ac: 13, pb: 2, strMod: 5, dexMod: 1, conMod: 3, dice: 8, diceCount: 2, range: 1, heavyBlow: true, biomes: ['forest', 'mountain'], loot: { name: 'Шкура и перья Совомеда', cost: 18, type: 'material' } },
   { id: 'cultist_fanatic', name: 'Культист-фанатик', sprite: 'cultist_fanatic', icon: '🔥', rank: 2, hp: 24, ac: 13, pb: 2, strMod: 1, dexMod: 2, wisMod: 2, conMod: 1, dice: 6, range: 1, isHumanoid: true, selfDestructHp: 4, biomes: ['ruins', 'mountain'], loot: { name: 'Печать Верховного Культа', cost: 14, type: 'material' } }
@@ -256,7 +256,7 @@ const CRAFT_RECIPES = [
   { id: 'rune_ring', name: 'Рунический перстень стража', needMat: 'Осколок рунного ядра', needCount: 1, goldCost: 12, days: 2,
     result: { name: 'Рунический перстень стража', slot: 'ring', magicResist: true, desc: 'Древняя руна даёт +1 к спасброскам против магии и ловушек.' } },
   { id: 'totem_staff', name: 'Обережный посох тотема (1к8)', needMat: 'Посох-тотем гоблинов', needCount: 1, goldCost: 8, days: 2,
-    result: { name: 'Обережный посох тотема (1к8)', slot: 'mainHand', dice: 8, range: 3, wpnType: 'staff' } },
+    result: { name: 'Обережный посох тотема (1к8)', slot: 'mainHand', dice: 8, range: 4, wpnType: 'staff' } },
   { id: 'troll_plate', name: 'Троллий панцирь (КД 16, тяж.)', needMat: 'Кровь и шкура тролля', needCount: 1, goldCost: 14, days: 3,
     result: { name: 'Троллий панцирь (КД 16, тяж.)', slot: 'chest', baseAc: 16, maxDex: 0 } },
   { id: 'rune_plate', name: 'Рунный нагрудник стража (КД 17, тяж.)', needMat: 'Пластины закалённой стали', needCount: 2, goldCost: 16, days: 3,

@@ -7,8 +7,10 @@
   <link rel="stylesheet" href="js/style.css?v=2">
   <script>
   document.write('<scr' + 'ipt src="https://unpkg.com' + '/@vkontakte/vk-bridge/dist/browser.min.js"></scr' + 'ipt>');
-  document.write('<scr' + 'ipt src="https://yandex.ru' + '/games/sdk/v2"></scr' + 'ipt>');
-</script>
+  if (location.hostname.includes('yandex')) {
+    document.write('<scr' + 'ipt src="https://yandex.ru' + '/games/sdk/v2"></scr' + 'ipt>');
+  }
+</script>  
 <script>
   if (typeof vkBridge !== 'undefined' && vkBridge.send) {
     vkBridge.send('VKWebAppInit').catch(() => {});

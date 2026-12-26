@@ -60,7 +60,7 @@
 }
 
 /* === ГОРИЗОНТАЛЬНЫЙ БОЙ НА ТЕЛЕФОНЕ === */
-max-height: 560px and (orientation: landscape) {
+  @media screen and (max-height: 560px) and (orientation: landscape) {
   .top-bar { display: none !important; }
   .app { max-width: 100% !important; padding-bottom: 0 !important; }
   #screenExpedition.active {
@@ -122,4 +122,29 @@ max-height: 560px and (orientation: landscape) {
   max-height: 62vh !important;
   font-size: 14px !important;
   line-height: 1.5 !important;
+}
+
+/* === УДОБНАЯ НИЖНЯЯ ПАНЕЛЬ БОЯ НА УЗКИХ ЭКРАНАХ === */
+@media screen and (max-width: 540px) {
+  .kb-hud {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+  }
+  .kb-side {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+  }
+  .kb-btn-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 5px !important;
+  }
+  .kb-log {
+    height: 118px !important;
+    font-size: 12px !important;
+  }
+  #expCustomInput {
+    font-size: 12px !important;
+    min-width: 0 !important;
+  }
 }
