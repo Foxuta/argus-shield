@@ -83,6 +83,10 @@ function getCleanUnitSprite(key) {
           if (py < h - 1) stack.push(p + w);
         }
       }
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (r > 235 && g > 235 && b > 235) d[i + 3] = 0;
+      }
       x.putImageData(id, 0, 0);
     } catch (e) {}
     entry.canvas = c;
@@ -122,11 +126,10 @@ function getUnitSpriteKey(occ) {
     if (/пиявк/i.test(occ.name)) return 'giant_leech';
     return null;
   }
-  const cls = occ.isHero ? hero.cls : (occ.allyRef ? occ.allyRef.cls : 'Воин');
-  if (cls === 'Следопыт') return 'ranger';
-  if (cls === 'Ремесленник') return 'warrior';
-  if (cls === 'Маг') return 'mage';
-  if (cls === 'Жрец') return 'mage';
+  const cls = occ.isHero ? hero.cls : (occ.allyRef ? occ.allyRef.cls : (occ.cls || 'Воин'));
+  if (cls === 'Разведчик' || cls === 'Следопыт' || occ.clsId === 'scout') return 'ranger';
+  if (cls === 'Ремесленник' || occ.clsId === 'artisan') return 'warrior';
+  if (cls === 'Маг' || cls === 'Жрец' || occ.clsId === 'mage') return 'mage';
   const hasShield = occ.isHero
     ? !!(hero.equipped && hero.equipped.offHand && /щит/i.test(hero.equipped.offHand.name))
     : true;
@@ -509,9 +512,15 @@ function animateFloatingTexts() {
 }
 
 function hexToScreen(col, row) {
-  const ox = 86, oy = 115;
+  const cvs = document.getElementById('isoArena');
+  const W = cvs ? cvs.width : 720;
+  const H = cvs ? cvs.height : 460;
   const dx = HEX_R * 1.65;
   const dy = HEX_R * 1.18;
+  const gridW = (HEX_COLS - 0.5) * dx;
+  const gridH = (HEX_ROWS - 1) * dy;
+  const ox = Math.max(54, (W - gridW) * 0.5);
+  const oy = Math.max(85, (H - gridH) * 0.52);
   const sx = ox + col * dx + (row % 2 === 1 ? dx * 0.5 : 0);
   const sy = oy + row * dy;
   return { sx, sy };
@@ -598,31 +607,38 @@ function generateBiomeTerrain(biome, nodeId = null) {
   }
   return t;
 }
+
 function buildAllyUnits() {
   const units = [];
-  const wpn = hero.equipped && hero.equipped.mainHand ? hero.equipped.mainHand : { dmg: 3, range: 1, wpnType: 'oneHand' };
+  const clsMap = { 'Воин': 'warrior', 'Разведчик': 'scout', 'Следопыт': 'scout', 'Маг': 'mage', 'Ремесленник': 'artisan' };
+  const wpn = hero.equipped && hero.equipped.mainHand ? hero.equipped.mainHand : { dmg: 3, range: 1 };
   const legInfected = hero.infection && hero.infection.part === 'ногу';
   const heroMaxAp = legInfected ? 1 : 2;
   units.push({
-    id: 'hero', isHero: true, name: hero.name, side: 'ally', gx: 1, gy: 2,
-    hp: hero.hp, maxHp: hero.maxHp, ap: heroMaxAp, maxAp: heroMaxAp, ac: getHeroAc(0).total, defBonus: 0,
-    prone: false, debuffs: {}, dmg: wpn.dmg || 3, range: wpn.range || 1, wpnType: wpn.wpnType || 'oneHand',
+    id: 'hero', isHero: true, name: hero.name, side: 'ally',
+    cls: hero.cls, clsId: hero.clsId || clsMap[hero.cls] || 'warrior',
+    gx: 1, gy: 2,
+    hp: hero.hp, maxHp: hero.maxHp, ap: heroMaxAp, maxAp: heroMaxAp, ac: getHeroAc().total,
+    prone: false, debuffs: {}, dmg: wpn.dmg || 3, range: wpn.range || 1, wpnType: wpn.wpnType || '',
     icon: hero.clsIcon || '🛡️', skills: hero.skills || []
   });
   (hero.party || []).forEach((p, idx) => {
     if (p.hp > 0 && !p.captured) {
+      const effRange = (p.cls === 'Разведчик' || p.cls === 'Следопыт' || p.cls === 'Маг') ? Math.max(4, p.range || 4) : (p.range || 1);
       units.push({
         id: p.id, isHero: false, allyRef: p, name: p.name, side: 'ally',
+        cls: p.cls, clsId: p.clsId || clsMap[p.cls] || 'warrior',
         gx: 0, gy: idx === 0 ? 1 : (idx === 1 ? 3 : 4),
-        hp: p.hp, maxHp: p.maxHp, ap: 2, maxAp: 2, ac: 12, defBonus: 0, prone: false, debuffs: {}, dmg: 3,
-        range: (p.cls === 'Следопыт' || p.cls === 'Маг') ? 4 : 1,
+        hp: p.hp, maxHp: p.maxHp, ap: 2, maxAp: 2, ac: 12, defBonus: 0, prone: false, debuffs: {},
+        dmg: p.dmg || 4, range: effRange,
         icon: p.icon || '⚔️',
-        skills: [{ name: p.skill, desc: p.skillDesc, range: p.range || 1, dmg: p.dmg || 4, heal: p.heal || 0, cdMax: p.cdMax || 2, cd: 0, lvl: p.skillLvl || 1, xp: p.skillXp || 0 }]
+        skills: [{ name: p.skill, desc: p.skillDesc, range: effRange, dmg: p.dmg || 4, heal: p.heal || 0, cdMax: p.cdMax || 2, cd: 0, lvl: p.skillLvl || 1, xp: p.skillXp || 0 }]
       });
     }
   });
   return units;
 }
+
 
   function startIsoBattle(biome, title, isNight, stage = 1, nodeId = null) {
   const hasTorch = hero.bag.some(it => it.type === 'torch' && it.count > 0);
