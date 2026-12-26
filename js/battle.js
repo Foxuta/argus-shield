@@ -425,50 +425,62 @@ if (actor.isHero) gainPassiveXp('shield', 1);
 const arenaPropCache = {};
 
 function getArenaPropImg(name) {
-  if (arenaPropCache[name]) return arenaPropCache[name];
+  if (arenaPropCache[name] !== undefined) return arenaPropCache[name];
   const img = new Image();
+  img.crossOrigin = 'anonymous';
   img.src = 'images/prop_' + name + '.png';
   img.onload = () => {
     try {
       const c = document.createElement('canvas');
-      c.width = img.width; c.height = img.height;
-      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
-      const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
-      const w = c.width, h = c.height, vis = new Uint8Array(w * h);
+      c.width = img.width;
+      c.height = img.height;
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0);
+      const id = x.getImageData(0, 0, c.width, c.height);
+      const d = id.data;
+      const w = c.width, h = c.height;
+      const vis = new Uint8Array(w * h);
       const st = [0, w - 1, (h - 1) * w, h * w - 1];
       const bgR = d[0], bgG = d[1], bgB = d[2];
-      const cornerMax = Math.max(bgR, bgG, bgB);
-      const isCornerDark = cornerMax < 65;
-      const isCornerLight = Math.min(bgR, bgG, bgB) > 200;
+      const isCornerDark = Math.max(bgR, bgG, bgB) < 110;
+      const isCornerLight = Math.min(bgR, bgG, bgB) > 190;
+
       while (st.length) {
         const p = stackPop(st);
         if (p < 0 || p >= w * h || vis[p]) continue;
-        vis[p] = 1; const i = p * 4;
-        if (d[i + 3] < 20) continue;
+        vis[p] = 1;
+        const i = p * 4;
+       
         const r = d[i], g = d[i + 1], b = d[i + 2];
         const min = Math.min(r, g, b), max = Math.max(r, g, b);
         const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
-        const matchBg = diff < 55 || (isCornerDark && max < 38) || (isCornerLight && min > 210 && max - min < 25);
-        if (matchBg) {
+        const matchBg = diff < 85 || (isCornerDark && max < 95) || (isCornerLight && min > 200 && max - min < 30);
+        if (d[i + 3] < 20 || matchBg) {
           d[i + 3] = 0;
           const px = p % w, py = (p / w) | 0;
-          if (px > 0) st.push(p - 1); if (px < w - 1) st.push(p + 1);
-          if (py > 0) st.push(p - w); if (py < h - 1) st.push(p + w);
+          if (px > 0) st.push(p - 1);
+          if (px < w - 1) st.push(p + 1);
+          if (py > 0) st.push(p - w);
+          if (py < h - 1) st.push(p + w);
         }
       }
       x.putImageData(id, 0, 0);
       const out = document.createElement('canvas');
-      out.width = w; out.height = h;
+      out.width = w;
+      out.height = h;
       const ox = out.getContext('2d');
       ox.filter = 'brightness(1.25) saturate(1.15)';
       ox.drawImage(c, 0, 0);
       arenaPropCache[name] = out;
-    } catch (e) {}
+    } catch (e) {
+      arenaPropCache[name] = null;
+    }
     if (battleState.active) drawIsoArena();
   };
   arenaPropCache[name] = img;
   return img;
 }
+
 function stackPop(st) { return st.pop(); }
 
 function getArenaBgImage(biome) {
@@ -771,7 +783,7 @@ function drawIsoArena() {
       }
        if (cell === 1) {
         const pImg = getArenaPropImg('rock');
-        if (pImg instanceof HTMLCanvasElement || (pImg.complete && pImg.naturalWidth > 0)) {
+          if (pImg && pImg instanceof HTMLCanvasElement) {
           ctx.drawImage(pImg, sx - 25, sy - 38, 125, 110);
         } else {
           ctx.save();
