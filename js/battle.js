@@ -1763,8 +1763,34 @@ function addExpLog(cls, text) {
 
 function sendCustomExp() {
   const inp = document.getElementById('expCustomInput');
-  const v = inp.value.trim(); if (!v) return;
-  inp.value = ''; sendCustomBattleAction(v);
+  const v = inp.value.trim();
+  if (!v) return;
+  inp.value = '';
+  if (/^(\/)?(убить всех|kill\s*all)$/i.test(v)) {
+    if (!battleState || !battleState.active) {
+      return addExpLog('sys', 'Команда работает только во время боя.');
+    }
+    const enemies = (battleState.units || []).filter(u => u.side === 'enemy' && u.hp > 0);
+    if (!enemies.length) {
+      return addExpLog('sys', 'На поле боя уже не осталось живых врагов.');
+    }
+    enemies.forEach(en => {
+      en.hp = 0;
+      battleState.killsThisRun = (battleState.killsThisRun || 0) + 1;
+      addBattleCorpse(en);
+      addFloatingText(en.gx, en.gy, '💀 Убит', '#ef4444');
+      if (typeof activeQuest !== 'undefined' && activeQuest && (en.tplId === activeQuest.mobId || (activeQuest.mobId === 'dire_wolf' && en.isWolf))) {
+        activeQuest.currentKills = Math.min(activeQuest.targetKills, activeQuest.currentKills + 1);
+      }
+    });
+    addExpLog('sys', '⚡ Команда «убить всех»: повержено врагов — ' + enemies.length + '!');
+    checkBattleVictory();
+    renderBattleHud();
+    drawIsoArena();
+    saveAll();
+    return;
+  }
+  sendCustomBattleAction(v);
 }
 
 async function sendCustomBattleAction(actionText) {
