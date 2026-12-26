@@ -954,14 +954,14 @@ function drawIsoArena() {
         ctx.beginPath(); ctx.arc(0, 0, occ.isAlpha ? 27 : 23, 0, Math.PI * 2); ctx.lineWidth = occ.isAlpha ? 4.5 : 3.5;
         ctx.strokeStyle = occ === cur ? '#f5d376' : isTarget ? '#ff3b3b' : occ.isAlpha ? '#f97316' : occ.side === 'ally' ? '#3b82f6' : 'rgba(239,68,68,0.6)';
         ctx.stroke(); ctx.restore();
+        ctx.save();
         if (!battleState.light && occ.side === 'enemy') {
-      ctx.filter = 'grayscale(100%) brightness(0.28)';
-    } else if (!battleState.light && occ.side === 'ally') {
-      ctx.filter = 'drop-shadow(0 0 8px rgba(255, 225, 130, 0.7))';
-    }
+          ctx.filter = 'grayscale(100%) brightness(0.28)';
+        } else if (!battleState.light && occ.side === 'ally') {
+          ctx.filter = 'drop-shadow(0 0 8px rgba(255, 225, 130, 0.7))';
+        }
         const spKey = getUnitSpriteKey(occ);
         const sp = spKey ? getCleanUnitSprite(spKey) : null;
-        ctx.save();
 
         if (occ.prone) { ctx.translate(drawX, drawY); ctx.rotate(Math.PI / 2); ctx.translate(-drawX, -drawY); }
         if (tiltAngle) { ctx.translate(drawX, drawY + 8); ctx.rotate(tiltAngle); ctx.translate(-drawX, -drawY - 8); }
@@ -977,15 +977,14 @@ function drawIsoArena() {
           const h = occ.isAlpha ? 94 : 82;
           const w = h * (sp.canvas.width / sp.canvas.height);
           ctx.drawImage(sp.canvas, drawX - w / 2, drawY - h + 14, w, h);
-        }
-          else {
+        } else {
           ctx.fillStyle = '#ffffff';
           ctx.font = (occ.isAlpha ? '28px' : '24px') + ' "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(occ.icon || '⚔️', drawX, drawY + 2);
         }
         ctx.restore();
-
+        ctx.filter = 'none';
         if (occ.isAlpha) {
           ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👑', drawX, drawY - 20);
         }
